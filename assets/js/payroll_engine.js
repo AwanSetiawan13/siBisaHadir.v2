@@ -802,20 +802,10 @@
     let totalBruto = 0;
     let totalThp = 0;
     const employeeDetails = [];
-    const pbSet = [];
-    const pbSeen = new Set();
 
     draftItems.forEach(function (item) {
       const bruto = parseNumber(item.bebanBruto);
       const thp = parseNumber(item.takeHomePay);
-      const rawPb = String(item.projectBrand || '').trim();
-      if (rawPb && rawPb !== '-' && rawPb.toLowerCase() !== '- tanpa project / brand -') {
-        const pbKey = rawPb.toLowerCase();
-        if (!pbSeen.has(pbKey)) {
-          pbSeen.add(pbKey);
-          pbSet.push(rawPb);
-        }
-      }
       totalBruto += bruto;
       totalThp += thp;
       employeeDetails.push({
@@ -825,13 +815,13 @@
         nik: item.nik || '-',
         nama: item.nama || '-',
         divisi: item.divisi || '-',
-        projectBrand: rawPb || '-',
+        projectBrand: '-',
         bebanBruto: bruto,
         takeHomePay: thp
       });
     });
 
-    const collectiveProjectBrand = pbSet.length > 0 ? pbSet.join(', ') : '-';
+    const collectiveProjectBrand = '-';
 
     const empCount = draftItems.length;
     const yymm = extractYymmFromPeriode(cleanPeriod);

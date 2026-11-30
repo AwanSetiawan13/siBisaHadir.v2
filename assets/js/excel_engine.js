@@ -26,6 +26,7 @@
     const segments = normalizedPath.split('/').filter(Boolean);
     const folderIndex = segments.findIndex(s => ['bm', 'spvkol', 'staffkol', 'accounting'].includes(s.toLowerCase()));
     if (folderIndex !== -1) {
+      
       depth = segments.length - folderIndex - 1;
     }
     return depth > 0 ? '../'.repeat(depth) : '';
