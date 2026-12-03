@@ -1636,7 +1636,6 @@
                 <th style="min-width: 190px;">Project/Brand</th>
                 <th style="min-width: 140px;">Pendapatan</th>
                 <th style="min-width: 110px;">Beban</th>
-                <th style="min-width: 110px;">Payroll</th>
                 <th style="min-width: 110px;">Penyusutan</th>
                 <th style="min-width: 150px;">Laba Sebelum Pajak</th>
                 <th style="min-width: 100px; text-align: center;">Margin</th>
@@ -1696,16 +1695,12 @@
           <div class="modal-field-value" id="detailBeban">Rp. 0</div>
         </div>
 
-        <!-- Baris 2: 3 Kolom (Payroll, Penyusutan, Laba Sebelum Pajak) -->
-        <div class="modal-field col-span-2">
-          <span class="modal-field-label">Payroll</span>
-          <div class="modal-field-value" id="detailPayroll">Rp. 0</div>
-        </div>
-        <div class="modal-field col-span-2">
+        <!-- Baris 2: 2 Kolom (Penyusutan, Laba Sebelum Pajak) -->
+        <div class="modal-field col-span-3">
           <span class="modal-field-label">Penyusutan</span>
           <div class="modal-field-value" id="detailPenyusutan">Rp. 0</div>
         </div>
-        <div class="modal-field col-span-2">
+        <div class="modal-field col-span-3">
           <span class="modal-field-label">Laba Sebelum Pajak</span>
           <div class="modal-field-value" id="detailLabaSebelumPajak">Rp. 0</div>
         </div>
@@ -1759,16 +1754,12 @@
             <input type="text" id="editBeban" class="modal-field-input is-readonly" readonly tabindex="-1" />
           </div>
 
-          <!-- Baris 2: 3 Kolom (Payroll, Penyusutan, Laba Sebelum Pajak) - Read Only Abu -->
-          <div class="modal-field col-span-2">
-            <label class="modal-field-label" for="editPayroll">Payroll</label>
-            <input type="text" id="editPayroll" class="modal-field-input is-readonly" readonly tabindex="-1" />
-          </div>
-          <div class="modal-field col-span-2">
+          <!-- Baris 2: 2 Kolom (Penyusutan, Laba Sebelum Pajak) - Read Only Abu -->
+          <div class="modal-field col-span-3">
             <label class="modal-field-label" for="editPenyusutan">Penyusutan</label>
             <input type="text" id="editPenyusutan" class="modal-field-input is-readonly" readonly tabindex="-1" />
           </div>
-          <div class="modal-field col-span-2">
+          <div class="modal-field col-span-3">
             <label class="modal-field-label" for="editLabaSebelumPajak">Laba Sebelum Pajak</label>
             <input type="text" id="editLabaSebelumPajak" class="modal-field-input is-readonly" readonly tabindex="-1" />
           </div>
@@ -1811,8 +1802,7 @@
       const PENDAPATAN_STORAGE_KEY = 'accounting_pendapatan_data_v1';
       const BEBAN_STORAGE_KEY = 'accounting_pengeluaran_beban_data_v5';
       const APPROVAL_STORAGE_KEY = 'BISA_APPROVAL_PENGELUARAN_DATA_V5';
-      const PAYROLL_STORAGE_KEY = 'bisa_payroll_data_v1';
-      const PAYROLL_FALLBACK_KEY = 'accounting_payroll_data_v1';
+
       const PENYUSUTAN_STORAGE_KEY = 'accounting_penyusutan_aset_data';
       const DAFTAR_ASET_STORAGE_KEYS = ['bisa_accounting_daftar_aset_data_v4', 'accounting_daftar_aset_data'];
 
@@ -2050,80 +2040,7 @@
         return resultMap;
       }
 
-      function getPayrollBebanBrutoMapByBrand() {
-        const resultMap = new Map();
-        let expList = [];
-        try {
-          const rawExp = localStorage.getItem(BEBAN_STORAGE_KEY);
-          if (rawExp) {
-            const parsedExp = JSON.parse(rawExp);
-            if (Array.isArray(parsedExp)) expList = parsedExp;
-          }
-        } catch (eExp) {}
 
-        // Kumpulkan seluruh referensi Uang Keluar dari Kas & Bank agar Payroll hanya masuk Profit setelah dikeluarkan dari Kas & Bank
-        const kbOutflowRefs = new Set();
-        try {
-          const rawKb = localStorage.getItem(KB_STORAGE_KEY);
-          const kbList = rawKb ? (JSON.parse(rawKb) || []) : [];
-          if (Array.isArray(kbList)) {
-            kbList.forEach(function (kb) {
-              if (!kb || parseNumericNominal(kb.uangKeluar || 0) <= 0) return;
-              [kb.referensi, kb.referensiDokumen, kb.idDokumen, kb.idApproval, kb.noInvoice, kb.invoice].forEach(function (r) {
-                const k = String(r || '').trim().toLowerCase();
-                if (k) kbOutflowRefs.add(k);
-              });
-            });
-          }
-        } catch (eKb) {}
-
-        // Kolom Payroll di Profit Project & Brand diambil dari item ID Payroll (PR-...) di Pengeluaran & Beban yang SUDAH dikeluarkan dari Kas & Bank
-        expList.forEach(function (item) {
-          if (!isPayrollExpenseRecord(item)) return;
-          const emps = Array.isArray(item.payroll_employees) ? item.payroll_employees : [];
-          const itemRefs = [item.idDokumen, item.idApproval, item.id, item.invoice]
-            .map(function (r) { return String(r || '').trim().toLowerCase(); })
-            .filter(Boolean);
-          emps.forEach(function (emp) {
-            if (emp && emp.idPayroll) itemRefs.push(String(emp.idPayroll).trim().toLowerCase());
-          });
-
-          const hasKasBankOutflow = (Number(item.terbayarKas) || 0) > 0 || itemRefs.some(function (r) { return kbOutflowRefs.has(r); });
-          if (!hasKasBankOutflow) return;
-
-          const hasEmpBrands = emps.some(function (emp) {
-            const pb = normalizeProjectBrandName(emp && emp.projectBrand);
-            return pb && pb !== '-' && pb.toLowerCase() !== '- tanpa project / brand -';
-          });
-
-          if (hasEmpBrands) {
-            emps.forEach(function (emp) {
-              if (!emp) return;
-              const rawEmpPb = emp.projectBrand && emp.projectBrand !== '-' ? emp.projectBrand : item.projectBrand;
-              const cleanPb = normalizeProjectBrandName(rawEmpPb);
-              if (!cleanPb || cleanPb === '-' || cleanPb.toLowerCase() === '- tanpa project / brand -') return;
-              const key = cleanPb.toLowerCase();
-              const val = parseNumericNominal(emp.bebanBruto !== undefined ? emp.bebanBruto : (emp.takeHomePay || 0));
-              resultMap.set(key, (resultMap.get(key) || 0) + val);
-            });
-          } else {
-            const rawPb = String(item.projectBrand || '').trim();
-            if (!rawPb || rawPb === '-') return;
-            const brands = rawPb.split(',').map(function (s) { return normalizeProjectBrandName(s); }).filter(function (b) {
-              return b && b !== '-' && b.toLowerCase() !== '- tanpa project / brand -';
-            });
-            if (brands.length === 0) return;
-            const totalVal = parseNumericNominal(item.total_beban_bruto !== undefined ? item.total_beban_bruto : (item.bebanDiAkui !== undefined ? item.bebanDiAkui : (item.dpp || 0)));
-            const perBrand = brands.length > 1 ? Math.round(totalVal / brands.length) : totalVal;
-            brands.forEach(function (b) {
-              const key = b.toLowerCase();
-              resultMap.set(key, (resultMap.get(key) || 0) + perBrand);
-            });
-          }
-        });
-
-        return resultMap;
-      }
 
       function getPenyusutanAsetList() {
         try {
@@ -2274,19 +2191,17 @@
         const key = String(opts.projectBrand || '').toLowerCase();
         const pendapatanDpp = opts.dppMap ? (opts.dppMap.get(key) || 0) : 0;
         const beban = opts.bebanMap ? (opts.bebanMap.get(key) || 0) : 0;
-        const payroll = opts.payrollMap ? (opts.payrollMap.get(key) || 0) : 0;
         const penyusutan = opts.penyusutanMap ? (opts.penyusutanMap.get(key) || 0) : 0;
-        const laba = pendapatanDpp - (beban + payroll + penyusutan);
+        const laba = pendapatanDpp - (beban + penyusutan);
         const limitasi = opts.limitasi !== undefined ? (Number(opts.limitasi) || 0) : getLimitasiForBrand(opts);
         const margin = calculateMarginPercent(beban, limitasi);
-        const status = computeLimitasiStatus(limitasi, beban, payroll, penyusutan);
+        const status = computeLimitasiStatus(limitasi, beban, 0, penyusutan);
         return {
           id: opts.id,
           projectBrand: opts.projectBrand,
           rawProjectBrand: opts.rawProjectBrand,
           pendapatan: pendapatanDpp,
           beban: beban,
-          payroll: payroll,
           penyusutan: penyusutan,
           labaSebelumPajak: laba,
           margin: margin,
@@ -2303,7 +2218,6 @@
       function buildRealtimeProfitFromKasBank() {
         const dppMap = getPendapatanDppMapByBrand();
         const bebanMap = getPengeluaranBebanDiakuiMapByBrand();
-        const payrollMap = getPayrollBebanBrutoMapByBrand();
         const penyusutanMap = getPenyusutanBebanBulanIniMapByBrand();
 
         const aggMap = new Map();
@@ -2350,75 +2264,7 @@
           console.error('Error reading Kas & Bank data:', e);
         }
 
-        // 2. Kumpulkan project/brand dari item ID Payroll (PR-...) di Pengeluaran & Beban agar otomatis muncul di Profit Project/Brand
-        try {
-          const rawExpPr = localStorage.getItem(BEBAN_STORAGE_KEY);
-          if (rawExpPr) {
-            const parsedExpPr = JSON.parse(rawExpPr);
-            if (Array.isArray(parsedExpPr)) {
-              parsedExpPr.forEach(function (ex) {
-                if (!isPayrollExpenseRecord(ex)) return;
-                const candBrands = [];
-                if (Array.isArray(ex.payroll_employees)) {
-                  ex.payroll_employees.forEach(function (emp) {
-                    if (emp && emp.projectBrand) candBrands.push(emp.projectBrand);
-                  });
-                }
-                if (ex.projectBrand) {
-                  String(ex.projectBrand).split(',').forEach(function (b) { candBrands.push(b); });
-                }
-                candBrands.forEach(function (rawPb) {
-                  const cleanPb = normalizeProjectBrandName(rawPb);
-                  if (!cleanPb || cleanPb === '-' || cleanPb.toLowerCase() === '- tanpa project / brand -') return;
-                  const key = cleanPb.toLowerCase();
-                  if (!payrollMap.has(key)) return;
-                  if (!aggMap.has(key)) {
-                    aggMap.set(key, {
-                      projectBrand: cleanPb,
-                      rawProjectBrand: String(rawPb).trim(),
-                      tanggal: ex.tanggalPengakuan || new Date().toISOString().split('T')[0],
-                      jenisSet: new Set(['Payroll']),
-                      txIds: []
-                    });
-                  } else {
-                    aggMap.get(key).jenisSet.add('Payroll');
-                  }
-                });
-              });
-            }
-          }
-        } catch (ePr) {}
 
-        // 2b. Kumpulkan project/brand dari modul Payroll jika belum diposting
-        try {
-          const rawPay = localStorage.getItem(PAYROLL_STORAGE_KEY) || localStorage.getItem(PAYROLL_FALLBACK_KEY);
-          if (rawPay) {
-            const parsedPay = JSON.parse(rawPay);
-            if (Array.isArray(parsedPay)) {
-              parsedPay.forEach(function (py) {
-                if (!py) return;
-                const rawPb = String(py.projectBrand || '').trim();
-                const cleanPb = normalizeProjectBrandName(rawPb);
-                if (!cleanPb || cleanPb === '-' || cleanPb.toLowerCase() === '- tanpa project / brand -') return;
-
-                const key = cleanPb.toLowerCase();
-                if (!aggMap.has(key)) {
-                  aggMap.set(key, {
-                    projectBrand: cleanPb,
-                    rawProjectBrand: rawPb,
-                    tanggal: new Date().toISOString().split('T')[0],
-                    jenisSet: new Set(['Payroll']),
-                    txIds: []
-                  });
-                } else {
-                  aggMap.get(key).jenisSet.add('Payroll');
-                }
-              });
-            }
-          }
-        } catch (ePay) {
-          console.error('Error reading Payroll brands:', ePay);
-        }
 
         // 3. Kumpulkan project/brand dari modul Penyusutan Aset agar otomatis muncul di Profit Project/Brand
         try {
@@ -2457,7 +2303,6 @@
                   const cleanPb = normalizeProjectBrandName(b.projectBrand || b.rawProjectBrand);
                   if (!cleanPb) return;
                   const key = cleanPb.toLowerCase();
-                  if (!payrollMap.has(key)) return;
                   if (!aggMap.has(key)) {
                     aggMap.set(key, {
                       projectBrand: cleanPb,
@@ -2473,6 +2318,26 @@
           } catch (eRel) {}
         }
 
+        // 5. Pastikan setiap Project/Brand yang sudah memiliki Beban (yang sudah keluar dari Kas & Bank) atau Pendapatan tetap masuk ke tabel Profit
+        const ensureBrandInAgg = function (mapObj, labelJenis) {
+          if (!mapObj) return;
+          mapObj.forEach(function (val, key) {
+            if (!val || val <= 0 || !key) return;
+            if (!aggMap.has(key)) {
+              const pretty = key.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+              aggMap.set(key, {
+                projectBrand: pretty,
+                rawProjectBrand: pretty,
+                tanggal: new Date().toISOString().split('T')[0],
+                jenisSet: new Set([labelJenis]),
+                txIds: []
+              });
+            }
+          });
+        };
+        ensureBrandInAgg(bebanMap, 'Beban');
+        ensureBrandInAgg(dppMap, 'Pendapatan');
+
         const list = [];
         let idx = 1;
         aggMap.forEach(function (entry) {
@@ -2484,7 +2349,6 @@
             rawProjectBrand: entry.rawProjectBrand,
             dppMap: dppMap,
             bebanMap: bebanMap,
-            payrollMap: payrollMap,
             penyusutanMap: penyusutanMap,
             tanggal: entry.tanggal || new Date().toISOString().split('T')[0],
             periode: formatPeriodeFromDate(entry.tanggal),
@@ -2547,7 +2411,7 @@
       const detailProjectBrand = document.getElementById('detailProjectBrand');
       const detailPendapatan = document.getElementById('detailPendapatan');
       const detailBeban = document.getElementById('detailBeban');
-      const detailPayroll = document.getElementById('detailPayroll');
+
       const detailPenyusutan = document.getElementById('detailPenyusutan');
       const detailLabaSebelumPajak = document.getElementById('detailLabaSebelumPajak');
       const detailMargin = document.getElementById('detailMargin');
@@ -2562,7 +2426,7 @@
       const editProjectBrand = document.getElementById('editProjectBrand');
       const editPendapatan = document.getElementById('editPendapatan');
       const editBeban = document.getElementById('editBeban');
-      const editPayroll = document.getElementById('editPayroll');
+
       const editPenyusutan = document.getElementById('editPenyusutan');
       const editLabaSebelumPajak = document.getElementById('editLabaSebelumPajak');
       const editMargin = document.getElementById('editMargin');
@@ -2624,7 +2488,7 @@
 
         data.forEach(function (item) {
           const p = Number(item.pendapatan) || 0;
-          const b = (Number(item.beban) || 0) + (Number(item.payroll) || 0) + (Number(item.penyusutan) || 0);
+          const b = (Number(item.beban) || 0) + (Number(item.penyusutan) || 0);
           const l = item.labaSebelumPajak !== undefined ? (Number(item.labaSebelumPajak) || 0) : (p - b);
           const lim = item.limitasi !== undefined ? (Number(item.limitasi) || 0) : getLimitasiForBrand(item);
           const m = calculateMarginPercent(item.beban, lim);
@@ -2663,7 +2527,7 @@
         const filtered = getFilteredData();
 
         if (filtered.length === 0) {
-          tableBody.innerHTML = '<tr><td colspan="11" style="text-align: center; color: #94a3b8; font-style: italic; padding: 24px;">Belum ada data Project/Brand dari modul Kas &amp; Bank.</td></tr>';
+          tableBody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: #94a3b8; font-style: italic; padding: 24px;">Belum ada data Project/Brand dari modul Kas &amp; Bank.</td></tr>';
           updateSummaryCards(filtered);
           return;
         }
@@ -2685,7 +2549,6 @@
             '<td class="pnd-cell-italic" style="font-weight: 500;">' + escapeHtml(item.projectBrand || '-') + '</td>',
             '<td class="pnd-cell-italic" style="color: #16a34a; font-weight: 600;">' + (Number(item.pendapatan) === 0 ? 'Rp. 0' : escapeHtml(formatRupiah(item.pendapatan))) + '</td>',
             '<td class="pnd-cell-italic" style="color: ' + (Number(item.beban) > 0 ? '#dc2626' : '#64748b') + '; font-weight: 600;">' + (Number(item.beban) === 0 ? 'Rp. 0' : escapeHtml(formatRupiah(item.beban))) + '</td>',
-            '<td class="pnd-cell-italic" style="color: ' + (Number(item.payroll) > 0 ? '#dc2626' : '#64748b') + '; font-weight: 600;">' + (Number(item.payroll) === 0 ? 'Rp. 0' : escapeHtml(formatRupiah(item.payroll))) + '</td>',
             '<td class="pnd-cell-italic" style="color: ' + (Number(item.penyusutan) > 0 ? '#dc2626' : '#64748b') + '; font-weight: 600;">' + (Number(item.penyusutan) === 0 ? 'Rp. 0' : escapeHtml(formatRupiah(item.penyusutan))) + '</td>',
             '<td class="pnd-cell-italic" style="' + labaStyle + '">' + (labaVal === 0 ? 'Rp. 0' : escapeHtml(formatRupiah(labaVal))) + '</td>',
             '<td class="pnd-cell-italic" style="text-align: center;"><span class="margin-badge" style="' + marginStyle + '">' + formatMarginPercent(marginVal) + '</span></td>',
@@ -2722,11 +2585,7 @@
           detailBeban.style.color = Number(item.beban) > 0 ? '#dc2626' : '#64748b';
           detailBeban.style.fontWeight = '600';
         }
-        if (detailPayroll) {
-          detailPayroll.textContent = Number(item.payroll) === 0 ? 'Rp. 0' : formatRupiah(item.payroll);
-          detailPayroll.style.color = Number(item.payroll) > 0 ? '#dc2626' : '#64748b';
-          detailPayroll.style.fontWeight = '600';
-        }
+
         if (detailPenyusutan) {
           detailPenyusutan.textContent = Number(item.penyusutan) === 0 ? 'Rp. 0' : formatRupiah(item.penyusutan);
           detailPenyusutan.style.color = Number(item.penyusutan) > 0 ? '#dc2626' : '#64748b';
@@ -2785,7 +2644,7 @@
         if (editProjectBrand) editProjectBrand.value = item.projectBrand || '-';
         if (editPendapatan) editPendapatan.value = Number(item.pendapatan) === 0 ? 'Rp. 0' : formatRupiah(item.pendapatan);
         if (editBeban) editBeban.value = Number(item.beban) === 0 ? 'Rp. 0' : formatRupiah(item.beban);
-        if (editPayroll) editPayroll.value = Number(item.payroll) === 0 ? 'Rp. 0' : formatRupiah(item.payroll);
+
         if (editPenyusutan) editPenyusutan.value = Number(item.penyusutan) === 0 ? 'Rp. 0' : formatRupiah(item.penyusutan);
         if (editLabaSebelumPajak) editLabaSebelumPajak.value = labaVal === 0 ? 'Rp. 0' : formatRupiah(labaVal);
         if (editMargin) editMargin.value = formatMarginPercent(marginVal);
@@ -3155,16 +3014,15 @@
           } else {
             // Direct fallback
             const filtered = getFilteredData();
-            let csv = 'No,Project/Brand,Pendapatan,Beban,Payroll,Penyusutan,Laba Sebelum Pajak,Margin,Limitasi,Status\n';
+            let csv = 'No,Project/Brand,Pendapatan,Beban,Penyusutan,Laba Sebelum Pajak,Margin,Limitasi,Status\n';
             filtered.forEach(function (row, idx) {
               const limVal = row.limitasi !== undefined ? (Number(row.limitasi) || 0) : getLimitasiForBrand(row);
-              const stVal = computeLimitasiStatus(limVal, row.beban, row.payroll, row.penyusutan);
+              const stVal = computeLimitasiStatus(limVal, row.beban, 0, row.penyusutan);
               csv += [
                 idx + 1,
                 '"' + (row.projectBrand || '').replace(/"/g, '""') + '"',
                 row.pendapatan,
                 row.beban,
-                row.payroll,
                 row.penyusutan,
                 row.labaSebelumPajak,
                 formatMarginPercent(calculateMarginPercent(row.beban, limVal)),
@@ -3190,7 +3048,7 @@
       }
 
       window.addEventListener('storage', function (e) {
-        if (e.key === STORAGE_KEY || e.key === KB_STORAGE_KEY || e.key === KB_PROFIT_REL_KEY || e.key === PENDAPATAN_STORAGE_KEY || e.key === BEBAN_STORAGE_KEY || e.key === APPROVAL_STORAGE_KEY || e.key === PAYROLL_STORAGE_KEY || e.key === PAYROLL_FALLBACK_KEY || e.key === PENYUSUTAN_STORAGE_KEY || (DAFTAR_ASET_STORAGE_KEYS && DAFTAR_ASET_STORAGE_KEYS.indexOf(e.key) !== -1)) {
+        if (e.key === STORAGE_KEY || e.key === KB_STORAGE_KEY || e.key === KB_PROFIT_REL_KEY || e.key === PENDAPATAN_STORAGE_KEY || e.key === BEBAN_STORAGE_KEY || e.key === APPROVAL_STORAGE_KEY || e.key === PENYUSUTAN_STORAGE_KEY || (DAFTAR_ASET_STORAGE_KEYS && DAFTAR_ASET_STORAGE_KEYS.indexOf(e.key) !== -1)) {
           refreshProfitFromStorage();
         }
       });
@@ -3198,7 +3056,6 @@
       window.addEventListener('accounting_profit_project_brand_changed', refreshProfitFromStorage);
       window.addEventListener('pendapatanUpdated', refreshProfitFromStorage);
       window.addEventListener('pengeluaranBebanUpdated', refreshProfitFromStorage);
-      window.addEventListener('payroll_data_changed', refreshProfitFromStorage);
       window.addEventListener('penyusutan_data_changed', refreshProfitFromStorage);
       window.addEventListener('accounting-daftar-aset-updated', refreshProfitFromStorage);
       window.addEventListener('focus', refreshProfitFromStorage);

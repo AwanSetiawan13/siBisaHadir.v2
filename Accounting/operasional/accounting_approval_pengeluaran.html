@@ -2303,25 +2303,23 @@
                 </div>
               </div>
               <div class="pnd-field">
-                <label class="pnd-label" for="pndPemohon">Pemohon</label>
-                <input type="text" id="pndPemohon" class="pnd-input" placeholder="Tambah Pemohon" required />
-              </div>
-
-              <!-- Baris 2: Divisi, Keperluan, Nominal -->
-              <div class="pnd-field">
-                <label class="pnd-label">Divisi</label>
-                <div class="pnd-select-wrap" id="wrapDivisi">
-                  <input type="hidden" id="pndDivisi" value="" required />
-                  <button type="button" class="pnd-select-btn" id="btnTriggerDivisi">
-                    <span class="selected-text is-placeholder" id="labelDivisi">Pilih Divisi</span>
+                <label class="pnd-label">Pemohon</label>
+                <div class="pnd-select-wrap" id="wrapPemohon">
+                  <input type="hidden" id="pndPemohon" value="" />
+                  <button type="button" class="pnd-select-btn" id="btnTriggerPemohon">
+                    <span class="selected-text is-placeholder" id="labelPemohon">Pilih Pemohon</span>
                     <span class="pnd-select-arrow">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </span>
                   </button>
-                  <div class="pnd-select-dropdown" id="dropdownDivisi">
-                    <!-- Diisi dinamis dari Master Divisi -->
-                  </div>
+                  <div class="pnd-select-dropdown" id="dropdownPemohon"></div>
                 </div>
+              </div>
+
+              <!-- Baris 2: Divisi, Keperluan, Nominal -->
+              <div class="pnd-field">
+                <label class="pnd-label" for="pndDivisi">Divisi</label>
+                <input type="text" id="pndDivisi" class="pnd-input pnd-input-readonly" placeholder="Otomatis dari Pemohon" readonly tabindex="-1" required />
               </div>
               <div class="pnd-field">
                 <label class="pnd-label" for="pndKeperluan">Keperluan</label>
@@ -3542,6 +3540,112 @@
       setupModalDropdown('wrapStatusManager', 'btnTriggerStatusManager', 'labelStatusManager', 'pndStatusManager', 'optStatusManager');
       setupModalDropdown('wrapStatusDirektur', 'btnTriggerStatusDirektur', 'labelStatusDirektur', 'pndStatusDirektur', 'optStatusDirektur');
 
+      /* ===== DYNAMIC DROPDOWN DATA KARYAWAN (PEMOHON) ===== */
+      function getMasterKaryawanList() {
+        const list = [];
+        const seen = new Set();
+        const keys = ['accounting_master_karyawan_v1', 'bisa_master_karyawan_v1', 'master_karyawan_data'];
+        keys.forEach(function (k) {
+          try {
+            const rawK = localStorage.getItem(k);
+            if (!rawK) return;
+            const parsed = JSON.parse(rawK);
+            if (!Array.isArray(parsed)) return;
+            parsed.forEach(function (item) {
+              if (!item) return;
+              const nama = typeof item === 'string'
+                ? item.trim()
+                : String(item.nama || item.namaKaryawan || '').trim();
+              if (!nama || nama === '-') return;
+              const lower = nama.toLowerCase();
+              if (seen.has(lower)) return;
+              seen.add(lower);
+              list.push({
+                nama: nama,
+                divisi: typeof item === 'object' ? String(item.divisi || '').trim() : ''
+              });
+            });
+          } catch (e) {}
+        });
+
+        if (list.length === 0) {
+          return [
+            { nama: 'Ahmad Fauzi', divisi: 'MCN' },
+            { nama: 'Raka Wijaya', divisi: 'Marketing & Brand' },
+            { nama: 'Budi Santoso', divisi: 'IT' },
+            { nama: 'Dewi Lestari', divisi: 'General Affair' },
+            { nama: 'Siti Rahma', divisi: 'Finance & Accounting' }
+          ];
+        }
+        return list;
+      }
+
+      function setPemohonVal(val) {
+        const label = document.getElementById('labelPemohon');
+        if (pndPemohon) pndPemohon.value = val || '';
+        if (label) {
+          if (val) {
+            label.textContent = val;
+            label.classList.remove('is-placeholder');
+          } else {
+            label.textContent = 'Pilih Pemohon';
+            label.classList.add('is-placeholder');
+          }
+        }
+        if (form) {
+          form.querySelectorAll('input[name="optPemohon"]').forEach(function (r) {
+            r.checked = (r.value.toLowerCase() === String(val || '').toLowerCase());
+          });
+        }
+      }
+
+      function renderPemohonDropdownItems() {
+        const dropdown = document.getElementById('dropdownPemohon');
+        if (!dropdown) return;
+        dropdown.innerHTML = '';
+        const list = getMasterKaryawanList();
+        const currentVal = pndPemohon ? pndPemohon.value.trim() : '';
+
+        if (currentVal && !list.some(function (it) { return it.nama.toLowerCase() === currentVal.toLowerCase(); })) {
+          list.unshift({ nama: currentVal, divisi: '' });
+        }
+
+        list.forEach(function (emp) {
+          const label = document.createElement('label');
+          label.className = 'pnd-select-option';
+          const isChecked = currentVal && currentVal.toLowerCase() === emp.nama.toLowerCase();
+          label.innerHTML = '<input type="radio" name="optPemohon" value="' + escapeHtml(emp.nama) + '" data-divisi="' + escapeHtml(emp.divisi || '') + '"' + (isChecked ? ' checked' : '') + ' />' +
+            '<span>' + escapeHtml(emp.nama) + '</span>';
+
+          label.querySelector('input').addEventListener('change', function () {
+            if (this.checked) {
+              setPemohonVal(this.value);
+              const empDiv = this.getAttribute('data-divisi') || '';
+              if (pndDivisi) {
+                pndDivisi.value = empDiv || '-';
+              }
+              const wrap = document.getElementById('wrapPemohon');
+              if (wrap) wrap.classList.remove('is-open');
+            }
+          });
+          dropdown.appendChild(label);
+        });
+      }
+
+      const wrapPemohon = document.getElementById('wrapPemohon');
+      const btnTriggerPemohon = document.getElementById('btnTriggerPemohon');
+      if (wrapPemohon && btnTriggerPemohon) {
+        btnTriggerPemohon.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const isOpen = wrapPemohon.classList.contains('is-open');
+          closeAllModalDropdowns();
+          if (!isOpen) {
+            renderPemohonDropdownItems();
+            wrapPemohon.classList.add('is-open');
+          }
+        });
+      }
+
       /* ===== DYNAMIC DROPDOWN MASTER DIVISI ===== */
       function getMasterDivisiList() {
         try {
@@ -3620,7 +3724,7 @@
           const isOpen = wrapDivisi.classList.contains('is-open');
           closeAllModalDropdowns();
           if (!isOpen) {
-            renderDivisiDropdownItems();
+            renderPemohonDropdownItems();
             wrapDivisi.classList.add('is-open');
           }
         });
@@ -3711,8 +3815,13 @@
           pndEditId.value = item.id;
           pndIdApproval.value = item.idApproval || generateNextIdApproval();
           setBisaDateValue(pndTanggalRequest, item.tanggalRequest || todayIso);
-          pndPemohon.value = item.pemohon || '';
-          setDivisiVal(item.divisi || '');
+          setPemohonVal(item.pemohon || '');
+          if (pndDivisi) {
+            const matchedEmp = getMasterKaryawanList().find(function (emp) {
+              return emp && emp.nama.toLowerCase() === String(item.pemohon || '').trim().toLowerCase();
+            });
+            pndDivisi.value = item.divisi || (matchedEmp ? matchedEmp.divisi : '') || '';
+          }
           pndKeperluan.value = item.keperluan || '';
           pndNominal.value = formatRupiah(item.nominal || 0);
 
@@ -3733,8 +3842,8 @@
           pndEditId.value = '';
           setBisaDateValue(pndTanggalRequest, todayIso);
           pndIdApproval.value = generateNextIdApproval(todayIso);
-          pndPemohon.value = '';
-          setDivisiVal('');
+          setPemohonVal('');
+          if (pndDivisi) pndDivisi.value = '';
           pndKeperluan.value = '';
           pndNominal.value = '';
 
@@ -3776,6 +3885,20 @@
       if (form) {
         form.addEventListener('submit', function (e) {
           e.preventDefault();
+
+          if (!pndPemohon.value.trim()) {
+            if (typeof Swal !== 'undefined') {
+              Swal.fire({
+                icon: 'warning',
+                title: 'Pemohon Belum Dipilih',
+                text: 'Silakan pilih pemohon dari dropdown data karyawan.',
+                confirmButtonColor: '#0076C5'
+              });
+            } else {
+              alert('Silakan pilih pemohon terlebih dahulu!');
+            }
+            return;
+          }
 
           if (!pndDivisi.value.trim()) {
             if (typeof Swal !== 'undefined') {
@@ -4439,13 +4562,15 @@
       window.addEventListener('focus', function () {
         appData = loadData();
         renderTable();
+        renderPemohonDropdownItems();
         renderDivisiDropdownItems();
       });
 
       window.addEventListener('storage', function (e) {
-        if (!e.key || e.key === 'accounting_master_divisi_v1' || e.key === STORAGE_KEY) {
+        if (!e.key || e.key === 'accounting_master_divisi_v1' || e.key === 'accounting_master_karyawan_v1' || e.key === 'bisa_master_karyawan_v1' || e.key === 'master_karyawan_data' || e.key === STORAGE_KEY) {
           appData = loadData();
           renderTable();
+          renderPemohonDropdownItems();
           renderDivisiDropdownItems();
         }
       });

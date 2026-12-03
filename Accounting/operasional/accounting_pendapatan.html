@@ -1368,7 +1368,7 @@
     .pnd-form-subgrid-2col {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px 20px;
     }
 
@@ -3011,7 +3011,7 @@
             <input type="text" id="pndStatus" class="pnd-input pnd-input-readonly" placeholder="Lunas" readonly tabindex="-1" />
           </div>
 
-          <!-- Row 6 & 7: Grid 2-2 (Jatuh Tempo, PIC | Bukti, Divisi Pengecualian) -->
+          <!-- Row 6 & 7: Grid 2-2 (Jatuh Tempo, PIC | Bukti) -->
           <div class="pnd-form-subgrid-2col">
             <div class="pnd-field">
               <label class="pnd-label" for="pndJatuhTempo">Jatuh Tempo</label>
@@ -3060,23 +3060,6 @@
               </div>
             </div>
 
-            <div class="pnd-field">
-              <label class="pnd-label">Divisi Pengecualian (Opsional)</label>
-              <div class="pnd-select-wrap" id="wrapDivisiPengecualian">
-                <div class="pnd-select-btn" id="btnTriggerDivisiPengecualian">
-                  <span id="labelDivisiPengecualian">Pilih atau ketik divisi</span>
-                  <span class="pnd-select-arrow">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                  </span>
-                </div>
-                <input type="hidden" id="pndDivisiPengecualian" />
-                <div class="pnd-select-dropdown" id="dropdownDivisiPengecualian">
-                  <!-- Diisi dinamis dari accounting_master_divisi_v1 -->
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -3172,7 +3155,7 @@
           <input type="text" id="viewPndStatus" class="pnd-input is-muted" readonly />
         </div>
 
-        <!-- Row 6 & 7: Grid 2-2 (Jatuh Tempo, PIC | Bukti, Divisi Pengecualian) -->
+        <!-- Row 6 & 7: Grid 2-2 (Jatuh Tempo, PIC | Bukti) -->
         <div class="pnd-form-subgrid-2col">
           <div class="pnd-field">
             <label class="pnd-label">Jatuh Tempo</label>
@@ -3188,10 +3171,6 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M1 12s4-8 11-8 11 8 11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
               Lihat Bukti
             </button>
-          </div>
-          <div class="pnd-field">
-            <label class="pnd-label">Divisi Pengecualian</label>
-            <input type="text" id="viewPndDivisiPengecualian" class="pnd-input is-muted" readonly />
           </div>
         </div>
       </div>
@@ -3326,12 +3305,7 @@
       const pndPic = document.getElementById('pndPic');
       const dropdownPic = document.getElementById('dropdownPic');
 
-      // Dropdown Divisi Pengecualian in Form
-      const wrapDivisiPengecualian = document.getElementById('wrapDivisiPengecualian');
-      const btnTriggerDivisiPengecualian = document.getElementById('btnTriggerDivisiPengecualian');
-      const labelDivisiPengecualian = document.getElementById('labelDivisiPengecualian');
-      const pndDivisiPengecualian = document.getElementById('pndDivisiPengecualian');
-      const dropdownDivisiPengecualian = document.getElementById('dropdownDivisiPengecualian');
+
 
       // Auto Calc Fields in Form
       const pndDpp = document.getElementById('pndDpp');
@@ -4032,7 +4006,28 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(pndData));
           window.dispatchEvent(new CustomEvent('pendapatanUpdated', { detail: pndData }));
         } catch (e) {
-          console.error('Gagal menyimpan data pendapatan', e);
+          try {
+            const compact = (Array.isArray(pndData) ? pndData : []).map(function (it) {
+              if (!it || typeof it !== 'object') return it;
+              const copy = Object.assign({}, it);
+              if (copy.buktiDataUrl && String(copy.buktiDataUrl).length > 20000) {
+                copy.buktiDataUrl = '';
+              }
+              return copy;
+            });
+            pndData = compact;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+            window.dispatchEvent(new CustomEvent('pendapatanUpdated', { detail: pndData }));
+          } catch (e2) {
+            console.error('Gagal menyimpan data pendapatan', e2);
+            if (typeof Swal !== 'undefined') {
+              Swal.fire({
+                icon: 'error',
+                title: 'Gagal Menyimpan ke Penyimpanan Lokal',
+                text: 'Kapasitas localStorage browser penuh. Hapus sebagian lampiran/data lama agar data baru dapat tersimpan.'
+              });
+            }
+          }
         }
       }
 
@@ -4639,7 +4634,7 @@
         });
       }
 
-      /* Custom Dropdowns (Kode COA, Akun Lama, PIC, Status Lama, Divisi Pengecualian) Handling in Form */
+      /* Custom Dropdowns (Kode COA, Akun Lama, PIC, Status Lama) Handling in Form */
       function closeFormDropdowns() {
         if (wrapKodeCoa) wrapKodeCoa.classList.remove('is-open');
         const wrapDivisi = document.getElementById('wrapDivisi');
@@ -4647,7 +4642,6 @@
         if (wrapAkunLama) wrapAkunLama.classList.remove('is-open');
         if (wrapPic) wrapPic.classList.remove('is-open');
         if (wrapStatusLama) wrapStatusLama.classList.remove('is-open');
-        if (wrapDivisiPengecualian) wrapDivisiPengecualian.classList.remove('is-open');
         closeBisaDatePicker();
       }
 
@@ -4992,79 +4986,7 @@
         ];
       }
 
-      function setDivisiPengecualianValue(val) {
-        const actualVal = (val && val !== '-') ? String(val).trim() : '';
-        if (pndDivisiPengecualian) pndDivisiPengecualian.value = actualVal;
-        if (labelDivisiPengecualian) {
-          labelDivisiPengecualian.textContent = actualVal || 'Pilih atau ketik divisi';
-        }
-        if (btnTriggerDivisiPengecualian) {
-          if (actualVal) btnTriggerDivisiPengecualian.classList.add('has-value');
-          else btnTriggerDivisiPengecualian.classList.remove('has-value');
-        }
-        if (dropdownDivisiPengecualian) {
-          dropdownDivisiPengecualian.querySelectorAll('input[name="optDivisiPengecualian"]').forEach(function (radio) {
-            radio.checked = String(radio.value).trim() === actualVal;
-            const parent = radio.closest('.pnd-select-item');
-            if (parent) {
-              parent.classList.toggle('is-selected', radio.checked);
-            }
-          });
-        }
-      }
 
-      function renderDivisiPengecualianDropdownItems() {
-        if (!dropdownDivisiPengecualian) return;
-        dropdownDivisiPengecualian.innerHTML = '';
-
-        const list = getMasterDivisiList();
-        const currentVal = (pndDivisiPengecualian && pndDivisiPengecualian.value) ? pndDivisiPengecualian.value.trim() : '';
-
-        // Opsi default / tanpa pengecualian
-        const noneLabel = document.createElement('label');
-        noneLabel.className = 'pnd-select-item' + (!currentVal ? ' is-selected' : '');
-        noneLabel.innerHTML = [
-          '<input type="radio" name="optDivisiPengecualian" value=""' + (!currentVal ? ' checked' : '') + ' />',
-          '',
-          '<span class="pnd-item-label pnd-item-empty">- Tanpa Pengecualian -</span>'
-        ].join('');
-        noneLabel.querySelector('input').addEventListener('change', function () {
-          setDivisiPengecualianValue('');
-          closeFormDropdowns();
-        });
-        dropdownDivisiPengecualian.appendChild(noneLabel);
-
-        list.forEach(function (nama) {
-          const label = document.createElement('label');
-          const isChecked = String(currentVal) === String(nama);
-          label.className = 'pnd-select-item' + (isChecked ? ' is-selected' : '');
-
-          label.innerHTML = [
-            '<input type="radio" name="optDivisiPengecualian" value="' + escapeHtml(nama) + '"' + (isChecked ? ' checked' : '') + ' />',
-            '',
-            '<span class="pnd-item-label">' + escapeHtml(nama) + '</span>'
-          ].join('');
-
-          label.querySelector('input').addEventListener('change', function () {
-            setDivisiPengecualianValue(nama);
-            closeFormDropdowns();
-          });
-
-          dropdownDivisiPengecualian.appendChild(label);
-        });
-      }
-
-      if (btnTriggerDivisiPengecualian && wrapDivisiPengecualian) {
-        btnTriggerDivisiPengecualian.addEventListener('click', function (e) {
-          e.stopPropagation();
-          const isOpen = wrapDivisiPengecualian.classList.contains('is-open');
-          closeFormDropdowns();
-          if (!isOpen) {
-            renderDivisiPengecualianDropdownItems();
-            wrapDivisiPengecualian.classList.add('is-open');
-          }
-        });
-      }
 
       // Dropdown Triggers
       const wrapDivisi = document.getElementById('wrapDivisi');
@@ -5409,8 +5331,7 @@
         closeFormDropdowns();
 
         renderCoaDropdownItems();
-                renderPicDropdownItems();
-        renderDivisiPengecualianDropdownItems();
+        renderPicDropdownItems();
         updateInvoiceDatalist();
 
         tempUploadedFile = item ? (item.buktiUrl || '') : '';
@@ -5458,8 +5379,7 @@
           if (document.getElementById('pndNamaAkunCoa')) document.getElementById('pndNamaAkunCoa').value = item.namaAkunCoa || (coaItem ? coaItem.nama : '');
           if (document.getElementById('pndKelompokCoa')) document.getElementById('pndKelompokCoa').value = item.kelompokCoa || (coaItem ? coaItem.kelompok : '');
           if (document.getElementById('pndStatusCoa')) document.getElementById('pndStatusCoa').value = statusCoaDefault;
-          setDivisiPengecualianValue(item.divisiPengecualian || '');
-          renderDivisiPengecualianDropdownItems();
+
 
           autoCalcTagihan();
         } else {
@@ -5493,8 +5413,7 @@
           if (document.getElementById('pndNamaAkunCoa')) document.getElementById('pndNamaAkunCoa').value = '';
           if (document.getElementById('pndKelompokCoa')) document.getElementById('pndKelompokCoa').value = '';
           if (document.getElementById('pndStatusCoa')) document.getElementById('pndStatusCoa').value = '';
-          setDivisiPengecualianValue('');
-          renderDivisiPengecualianDropdownItems();
+
 
           autoCalcTagihan();
         }
@@ -5534,7 +5453,7 @@
         if (document.getElementById('viewPndNamaAkunCoa')) document.getElementById('viewPndNamaAkunCoa').value = item.namaAkunCoa || '-';
         if (document.getElementById('viewPndKelompokCoa')) document.getElementById('viewPndKelompokCoa').value = item.kelompokCoa || '-';
         if (document.getElementById('viewPndStatusCoa')) document.getElementById('viewPndStatusCoa').value = item.statusCoa || 'Aktif (Ya)';
-        document.getElementById('viewPndDivisiPengecualian').value = item.divisiPengecualian || '-';
+
 
         if (viewPndBuktiBtn) {
           viewPndBuktiBtn.onclick = function () {
@@ -5994,8 +5913,7 @@
           'Jatuh Tempo',
           'Project/Brand',
           'PIC',
-          'Status',
-          'Divisi Pengecualian'
+          'Status'
         ];
 
         const rows = filtered.map(function (item, idx) {
@@ -6017,8 +5935,7 @@
             formatTanggalDisplay(item.jatuhTempo || item.hatuhTempo),
             item.projectBrand || '-',
             item.pic || '-',
-            item.status || 'Lunas',
-            item.divisiPengecualian || '-'
+            item.status || 'Lunas'
           ];
         });
 
@@ -6176,7 +6093,6 @@
             namaAkunCoa: (document.getElementById('pndNamaAkunCoa') ? document.getElementById('pndNamaAkunCoa').value.trim() : ''),
             kelompokCoa: (document.getElementById('pndKelompokCoa') ? document.getElementById('pndKelompokCoa').value.trim() : ''),
             statusCoa: (document.getElementById('pndStatusCoa') ? document.getElementById('pndStatusCoa').value.trim() : 'Aktif (Ya)'),
-            divisiPengecualian: document.getElementById('pndDivisiPengecualian').value.trim() || '-',
             updatedAt: Date.now()
           };
 
@@ -6234,7 +6150,7 @@
         if (!event.target.closest('.filter-dropdown-wrapper')) {
           closePopovers();
         }
-        if (!event.target.closest('#wrapDivisi') && !event.target.closest('#wrapKodeCoa') && !event.target.closest('#wrapAkunLama') && !event.target.closest('#wrapPic') && !event.target.closest('#wrapStatusLama') && !event.target.closest('#wrapDivisiPengecualian') && !event.target.closest('#bisaDatePickerPopover') && !event.target.closest('.bisa-datepicker-wrap')) {
+        if (!event.target.closest('#wrapDivisi') && !event.target.closest('#wrapKodeCoa') && !event.target.closest('#wrapAkunLama') && !event.target.closest('#wrapPic') && !event.target.closest('#wrapStatusLama') && !event.target.closest('#bisaDatePickerPopover') && !event.target.closest('.bisa-datepicker-wrap')) {
           closeFormDropdowns();
         }
       });
@@ -6268,7 +6184,6 @@
           renderCoaDropdownItems();
           renderAkunLamaDropdownItems();
           renderPicDropdownItems();
-          renderDivisiPengecualianDropdownItems();
           updateInvoiceDatalist();
         } else if (e.key === PINNED_STORAGE_KEY) {
           const saved = getSavedPinnedCols();
@@ -6289,15 +6204,10 @@
         updateInvoiceDatalist();
       });
 
-      window.addEventListener('accounting_divisi_changed', function () {
-        renderDivisiPengecualianDropdownItems();
-      });
-
       // Render awal & inisialisasi dropdown
       renderCoaDropdownItems();
       renderAkunLamaDropdownItems();
       renderPicDropdownItems();
-      renderDivisiPengecualianDropdownItems();
       updateInvoiceDatalist();
       initPinnedColumns();
       renderTable();
