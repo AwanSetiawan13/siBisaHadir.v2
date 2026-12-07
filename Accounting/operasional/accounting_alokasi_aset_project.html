@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id" translate="no" class="notranslate">
 
 <head>
@@ -2241,53 +2241,15 @@
           bebanPerBulan: 791667,
           status: 'Aktif',
           keterangan: 'Alokasi kamera utama live stream & pembuatan short video brand'
-        },
-        {
-          id: 'ALC-003',
-          idLokasi: 'ALK-003',
-          kodeAset: 'AST-004',
-          namaAset: 'MacBook Pro M3 Max 36GB',
-          projectBrand: 'Brand Alpha Video Shoot',
-          tanggalMulai: '2026-09-01',
-          tanggalSelesai: '2026-12-31',
-          bebanPerBulan: 1208333,
-          status: 'Aktif',
-          keterangan: 'Workstation editing rendering video 4K harian'
-        },
-        {
-          id: 'ALC-004',
-          idLokasi: 'ALK-004',
-          kodeAset: 'AST-001',
-          namaAset: 'Dispenser Mini Miyako',
-          projectBrand: 'Event Workshop Kreator Tasikmalaya',
-          tanggalMulai: '2026-06-05',
-          tanggalSelesai: '2026-06-25',
-          bebanPerBulan: 5556,
-          status: 'Selesai',
-          keterangan: 'Penyediaan fasilitas konsumsi crew workshop'
-        },
-        {
-          id: 'ALC-005',
-          idLokasi: 'ALK-005',
-          kodeAset: 'AST-006',
-          namaAset: 'AC Daikin Inverter 2 PK Multi-S',
-          projectBrand: 'Studio Podcast Utama',
-          tanggalMulai: '2026-01-01',
-          tanggalSelesai: '2026-12-31',
-          bebanPerBulan: 158333,
-          status: 'Diperpanjang',
-          keterangan: 'Alokasi pendingin ruangan studio podcast eksklusif'
         }
       ];
 
       function isDefaultMockItem(item) {
         if (!item || !item.id) return false;
-        const mockIds = ['ALC-001', 'ALC-002', 'ALC-003', 'ALC-004', 'ALC-005'];
-        const mockLocations = ['ALK-001', 'ALK-002', 'ALK-003', 'ALK-004', 'ALK-005'];
+        const mockIds = ['ALC-003', 'ALC-004', 'ALC-005'];
+        const mockLocations = ['ALK-003', 'ALK-004', 'ALK-005'];
         const isIdMatch = mockIds.indexOf(item.id) !== -1 || mockLocations.indexOf(item.idLokasi) !== -1;
         return isIdMatch && (
-          item.keterangan === 'Alokasi TV Studio untuk display shoot & preview konten' ||
-          item.keterangan === 'Alokasi kamera utama live stream & pembuatan short video brand' ||
           item.keterangan === 'Workstation editing rendering video 4K harian' ||
           item.keterangan === 'Penyediaan fasilitas konsumsi crew workshop' ||
           item.keterangan === 'Alokasi pendingin ruangan studio podcast eksklusif'
@@ -2297,23 +2259,24 @@
       function loadData() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          const hasCleaned = localStorage.getItem('accounting_alokasi_aset_project_clean_v1');
+          const hasCleaned = localStorage.getItem('accounting_alokasi_aset_project_demo2_v1');
           if (raw !== null && raw !== undefined) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
               if (!hasCleaned) {
-                // Pembersihan data dummy bawaan hanya dilakukan 1x di awal agar siap untuk input data real bertahap
                 const cleaned = parsed.filter(function (x) { return !isDefaultMockItem(x); });
-                try { localStorage.setItem('accounting_alokasi_aset_project_clean_v1', 'true'); } catch (e) {}
-                saveData(cleaned);
-                return cleaned;
+                const next = cleaned.length > 0 ? cleaned : defaultAlokasiData.slice();
+                try { localStorage.setItem('accounting_alokasi_aset_project_demo2_v1', 'true'); } catch (e) {}
+                saveData(next);
+                return next;
               }
               return parsed;
             }
           } else {
-            try { localStorage.setItem('accounting_alokasi_aset_project_clean_v1', 'true'); } catch (e) {}
-            saveData([]);
-            return [];
+            try { localStorage.setItem('accounting_alokasi_aset_project_demo2_v1', 'true'); } catch (e) {}
+            const seeded = defaultAlokasiData.slice();
+            saveData(seeded);
+            return seeded;
           }
         } catch (e) {
           console.error('Gagal memuat data alokasi:', e);

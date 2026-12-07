@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 
 <html lang="id" translate="no" class="notranslate">
 
@@ -3269,79 +3269,6 @@
           jatuhTempo: '2026-11-18',
           status: 'Terlewat 1 - 7 Hari',
           keterangan: 'Koneksi internet dedicated 150 Mbps kantor pusat lt. 2'
-        },
-        {
-          id: 'TB-003',
-          itemTagihan: 'Google Workspace Enterprise',
-          umurEkonomis: '3 Bulan',
-          aksesTipe: 'Email',
-          akses: 'billing@bisamedia.id',
-          harga: 12150000,
-          tanggalBayar: '2026-10-01',
-          jatuhTempo: '2027-01-01',
-          status: 'Berlangganan',
-          keterangan: 'Email corporate, Google Drive & Meet 45 akun karyawan'
-        },
-        {
-          id: 'TB-004',
-          itemTagihan: 'Langganan Figma Organization',
-          umurEkonomis: '6 Bulan',
-          aksesTipe: 'Email',
-          akses: 'design-lead@bisamedia.id',
-          harga: 8400000,
-          tanggalBayar: '2026-05-10',
-          jatuhTempo: '2026-11-10',
-          status: 'Berhenti Berlangganan',
-          keterangan: 'Lisensi tools desain kolaborasi tim UI/UX & Creative'
-        },
-        {
-          id: 'TB-005',
-          itemTagihan: 'Zoom Workplace Pro Business',
-          umurEkonomis: '2 Minggu',
-          aksesTipe: 'Email',
-          akses: 'zoom-admin@bisamedia.id',
-          harga: 850000,
-          tanggalBayar: '2026-11-15',
-          jatuhTempo: '2026-11-29',
-          status: 'Berlangganan',
-          keterangan: 'Akun premium video conference meeting klien & internal'
-        },
-        {
-          id: 'TB-006',
-          itemTagihan: 'Sewa Gedung & Ruang Kantor Lt. 2',
-          umurEkonomis: '6 Bulan',
-          aksesTipe: 'Lainnya',
-          akses: 'Pengelola Gedung Wisma Bisa Lt. 2',
-          harga: 45000000,
-          tanggalBayar: '2026-05-30',
-          jatuhTempo: '2026-11-30',
-          status: 'Berlangganan',
-          keterangan: 'Biaya sewa operasional ruang kantor lt. 2 dan sinking fund'
-        },
-        {
-          id: 'TB-007',
-          itemTagihan: 'Langganan API SMS Gateway & OTP',
-          umurEkonomis: '2 Minggu',
-          aksesTipe: 'Nomor',
-          akses: '085711223344',
-          harga: 650000,
-          tanggalBayar: '2026-11-03',
-          jatuhTempo: '2026-11-17',
-          status: 'Terlewat 1 - 7 Hari',
-          keterangan: 'Saldo broadcast SMS notifikasi & kode OTP aplikasi'
-        },
-        {
-          id: 'TB-008',
-          itemTagihan: 'Sewa SSL EV Wildcard Security',
-          umurEkonomis: 'Costom',
-          umurEkonomisCustomDays: 45,
-          aksesTipe: 'Lainnya',
-          akses: 'Sectigo Portal ID: 44921-SEC',
-          harga: 2750000,
-          tanggalBayar: '2026-09-20',
-          jatuhTempo: '2026-11-04',
-          status: 'Berhenti Berlangganan',
-          keterangan: 'Sertifikat SSL EV enkripsi perbankan web aplikasi'
         }
       ];
 
@@ -3349,8 +3276,14 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw);
+            let parsed = JSON.parse(raw);
             if (Array.isArray(parsed) && parsed.length > 0) {
+              if (!localStorage.getItem(STORAGE_KEY + '_demo2_v1')) {
+                const removedTbIds = new Set(['TB-003', 'TB-004', 'TB-005', 'TB-006', 'TB-007', 'TB-008']);
+                parsed = parsed.filter(function (x) { return !x || !removedTbIds.has(x.id); });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+                localStorage.setItem(STORAGE_KEY + '_demo2_v1', 'true');
+              }
               return parsed;
             }
           }
@@ -3358,6 +3291,7 @@
           console.error('Error loading data from localStorage', e);
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(initialMockData));
+        localStorage.setItem(STORAGE_KEY + '_demo2_v1', 'true');
         return initialMockData;
       }
 

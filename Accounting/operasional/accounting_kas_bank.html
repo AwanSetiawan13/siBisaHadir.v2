@@ -3826,97 +3826,15 @@
                 buktiUrl: 'detail_tracking_jualan.png',
                 statusCoa: 'Aktif',
                 akunBankLama: 'BCA (Bank Central Asia)'
-              },
-              {
-                id: 'kb-3',
-                tanggal: '2026-09-05',
-                idTransaksi: 'KB-2609-003',
-                jenis: 'Beban',
-                kodeCoa: '1002',
-                keterangan: 'Admin Bank BCA',
-                uangMasuk: 0,
-                uangKeluar: 30000,
-                saldoAkun: 465470000,
-                referensi: 'EXP-2609-001',
-                rekonsiliasi: 'Sesuai',
-                projectBrand: '7691348184035411735 | Shopee Mega Sale',
-                divisi: 'General',
-                arusKas: 'Operasional',
-                namaBank: coa1002.namaBank || 'BCA',
-                nomorRekening: coa1002.nomorRekening || '2092026028',
-                atasNama: coa1002.atasNama || 'PT BISA MEDIA GRUP',
-                buktiUrl: 'detail_tracking_jualan.png',
-                statusCoa: 'Aktif',
-                akunBankLama: 'BCA (Bank Central Asia)'
-              },
-              {
-                id: 'kb-4',
-                tanggal: '2026-09-10',
-                idTransaksi: 'KB-2609-004',
-                jenis: 'Beban',
-                kodeCoa: '1005',
-                keterangan: 'Iklan Digital Campaign Meta Ads',
-                uangMasuk: 0,
-                uangKeluar: 1665000,
-                saldoAkun: 123335000,
-                referensi: 'EXP-2609-002',
-                rekonsiliasi: 'Sesuai',
-                projectBrand: '7691348184035411735 | Shopee Mega Sale',
-                divisi: 'Marketing',
-                arusKas: 'Operasional',
-                namaBank: coa1005.namaBank || 'SEABANK',
-                nomorRekening: coa1005.nomorRekening || '901631003438',
-                atasNama: coa1005.atasNama || 'SYAHRUL MUHARROM',
-                buktiUrl: 'detail_tracking_jualan.png',
-                statusCoa: 'Aktif',
-                akunBankLama: 'Bank Mandiri'
-              },
-              {
-                id: 'kb-5',
-                tanggal: '2026-09-12',
-                idTransaksi: 'KB-2609-005',
-                jenis: 'Pendapatan',
-                kodeCoa: '1006',
-                keterangan: 'Jasa Live Streaming Affiliate',
-                uangMasuk: 14000000,
-                uangKeluar: 0,
-                saldoAkun: 109000000,
-                referensi: 'INV-202609-003',
-                rekonsiliasi: 'Sesuai',
-                projectBrand: '7691348184035411736 | Shopee Affiliate Mall',
-                divisi: 'MCN',
-                arusKas: 'Operasional',
-                namaBank: coa1006.namaBank || 'BNI',
-                nomorRekening: coa1006.nomorRekening || '2049368973',
-                atasNama: coa1006.atasNama || 'SYAHRUL MUHARROM',
-                buktiUrl: 'detail_tracking_jualan.png',
-                statusCoa: 'Aktif',
-                akunBankLama: 'BNI (Bank Negara Indonesia)'
-              },
-              {
-                id: 'kb-6',
-                tanggal: '2026-10-19',
-                idTransaksi: 'KB-2609-006',
-                jenis: 'Beban',
-                kodeCoa: '1002',
-                keterangan: 'Server & Cloud Hosting Database',
-                uangMasuk: 0,
-                uangKeluar: 943500,
-                saldoAkun: 464526500,
-                referensi: 'EXP-2609-005',
-                rekonsiliasi: 'Sesuai',
-                projectBrand: '7691348184035411733 | Seluruh Kreator MCN',
-                divisi: 'IT',
-                arusKas: 'Operasional',
-                namaBank: coa1002.namaBank || 'BCA',
-                nomorRekening: coa1002.nomorRekening || '2092026028',
-                atasNama: coa1002.atasNama || 'PT BISA MEDIA GRUP',
-                buktiUrl: 'detail_tracking_jualan.png',
-                statusCoa: 'Aktif',
-                akunBankLama: 'BCA (Bank Central Asia)'
               }
             ];
             localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+            localStorage.setItem(STORAGE_KEY + '_demo2_v1', 'true');
+          } else if (Array.isArray(parsed) && !localStorage.getItem(STORAGE_KEY + '_demo2_v1')) {
+            const removedKbIds = new Set(['kb-3', 'kb-4', 'kb-5', 'kb-6']);
+            parsed = parsed.filter(function (x) { return !x || !removedKbIds.has(x.id); });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+            localStorage.setItem(STORAGE_KEY + '_demo2_v1', 'true');
           }
 
           // Sinkronisasi realtime bank, nomor rekening, rekonsiliasi, dan project/brand dari Pendapatan secara real
@@ -4085,9 +4003,7 @@
       function getPendapatanDppMapForProfit() {
         return getBrandNominalMapForProfit('accounting_pendapatan_data_v1', [
           { projectBrand: 'Seluruh Kreator MCN', dpp: 748155 },
-          { projectBrand: 'Campaign Brand A', dpp: 15500000 },
-          { projectBrand: 'Shopee Affiliate Mall', dpp: 5000000 },
-          { projectBrand: 'Cosmo Endorse', dpp: 2000000 }
+          { projectBrand: 'Campaign Brand A', dpp: 15500000 }
         ], function (p) { return p.dpp; });
       }
 
@@ -4183,8 +4099,7 @@
         const coveredRefs = new Set();
         const resultMap = getBrandNominalMapForProfit('accounting_pengeluaran_beban_data_v5', [
           { idDokumen: 'EXP-2609-001', projectBrand: '7691348184035411735 | Shopee Mega Sale', bebanDiAkui: 30000, dpp: 30000, terbayarKas: 30000 },
-          { idDokumen: 'EXP-2609-002', projectBrand: '7691348184035411735 | Shopee Mega Sale', bebanDiAkui: 1500000, dpp: 1500000, terbayarKas: 1665000 },
-          { idDokumen: 'EXP-2609-005', projectBrand: '7691348184035411733 | Seluruh Kreator MCN', bebanDiAkui: 850000, dpp: 850000, terbayarKas: 943500 }
+          { idDokumen: 'EXP-2609-002', projectBrand: '7691348184035411735 | Shopee Mega Sale', bebanDiAkui: 1500000, dpp: 1500000, terbayarKas: 1665000 }
         ], function (b) {
           if (!b) return 0;
           const src = String(b.source_type || b.sourceType || '').trim().toLowerCase();
