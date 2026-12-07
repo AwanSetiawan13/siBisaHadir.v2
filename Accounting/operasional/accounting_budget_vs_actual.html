@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id" translate="no" class="notranslate">
 
 <head>
@@ -2338,30 +2338,6 @@
           namaAkunCoa: 'Beban Pemasaran & Iklan',
           bebanDiAkui: 1500000,
           statusApproval: 'Disetujui'
-        },
-        {
-          idDokumen: 'EXP-2609-003',
-          tanggalPengakuan: '2026-09-15',
-          kodeCoa: '5002',
-          namaAkunCoa: 'Beban Sewa Gedung',
-          bebanDiAkui: 4500000,
-          statusApproval: 'Disetujui'
-        },
-        {
-          idDokumen: 'EXP-2609-004',
-          tanggalPengakuan: '2026-09-20',
-          kodeCoa: '5009',
-          namaAkunCoa: 'Beban Administrasi Kantor',
-          bebanDiAkui: 450000,
-          statusApproval: 'Disetujui'
-        },
-        {
-          idDokumen: 'EXP-2609-005',
-          tanggalPengakuan: '2026-10-18',
-          kodeCoa: '5010',
-          namaAkunCoa: 'Beban Server & IT',
-          bebanDiAkui: 850000,
-          statusApproval: 'Disetujui'
         }
       ];
 
@@ -2548,81 +2524,6 @@
           divisiPengecualian: '-',
           kelompokCOA: 'Beban',
           statusCOA: 'Aktif'
-        },
-        {
-          id: 3,
-          periode: '2026-09-10',
-          kodeCOA: '5007',
-          namaAkunCOA: 'Beban Sewa',
-          divisi: 'General',
-          budget: 20000000,
-          actualBeban: 0,
-          sisaBudget: 20000000,
-          persenTerpakai: 0.00,
-          status: 'Dalam Budget',
-          divisiPengecualian: '-',
-          kelompokCOA: 'Beban',
-          statusCOA: 'Aktif'
-        },
-        {
-          id: 4,
-          periode: '2026-09-15',
-          kodeCOA: '5002',
-          namaAkunCOA: 'Beban Internet',
-          divisi: 'General',
-          budget: 5000000,
-          actualBeban: 4500000,
-          sisaBudget: 500000,
-          persenTerpakai: 90.00,
-          status: 'Dalam Budget',
-          divisiPengecualian: 'Dev Special',
-          kelompokCOA: 'Beban',
-          statusCOA: 'Aktif'
-        },
-        {
-          id: 5,
-          periode: '2026-09-18',
-          kodeCOA: '5004',
-          namaAkunCOA: 'Beban Pentry',
-          divisi: 'Pentry',
-          budget: 8000000,
-          actualBeban: 0,
-          sisaBudget: 8000000,
-          persenTerpakai: 0.00,
-          status: 'Dalam Budget',
-          divisiPengecualian: '-',
-          kelompokCOA: 'Beban',
-          statusCOA: 'Aktif'
-        },
-        {
-          id: 6,
-          periode: '2026-09-22',
-          kodeCOA: '5009',
-          namaAkunCOA: 'Beban Berlangganan',
-          divisi: 'General',
-          budget: 400000,
-          actualBeban: 480000,
-          sisaBudget: -80000,
-          persenTerpakai: 120.00,
-          status: 'Over Budget',
-          divisiPengecualian: '-',
-          kelompokCOA: 'Beban',
-          statusCOA: 'Aktif'
-        },
-        {
-          id: 7,
-          periode: '2026-10-01',
-          kodeCOA: '5010',
-          namaAkunCOA: 'Beban Project',
-          divisi: 'Agency',
-          budget: 1000000,
-          actualBeban: 850000,
-          sisaBudget: 150000,
-          persenTerpakai: 85.00,
-          status: 'Dalam Budget',
-          divisiPengecualian: '-',
-          kelompokCOA: 'Beban',
-          statusCOA: 'Aktif'
         }
       ];
 
@@ -2633,6 +2534,12 @@
             let parsed = JSON.parse(raw);
             if (Array.isArray(parsed) && parsed.length > 0) {
               let needsSave = false;
+              if (!localStorage.getItem(STORAGE_KEY + '_demo2_v1')) {
+                const removedIds = new Set([3, 4, 5, 6, 7]);
+                parsed = parsed.filter(function (x) { return !x || !removedIds.has(x.id); });
+                localStorage.setItem(STORAGE_KEY + '_demo2_v1', 'true');
+                needsSave = true;
+              }
               // Migrasi otomatis jika data di browser masih format teks seperti 'Sep 2026'
               // serta sinkronisasi Actual Beban dari modul Pengeluaran & Beban (syarat: kode & bulan sama)
               parsed = parsed.map(function (item, idx) {
