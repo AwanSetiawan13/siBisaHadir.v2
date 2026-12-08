@@ -2217,8 +2217,54 @@
 
         const aggMap = new Map();
 
-        // 1. Utamakan membaca langsung dari transaksi Kas & Bank (hanya kolom projectBrand yang diambil)
-        //    Kolom Pendapatan mengambil jumlah DPP dari modul Pendapatan; kolom Beban mengambil jumlah Beban Diakui dari modul Pengeluaran & Beban; kolom Payroll mengambil Beban Bruto dari Payroll; kolom Penyusutan mengambil Beban Bulan Ini dari Penyusutan Aset.
+        // 1. Utamakan membaca langsung dari modul Pendapatan (accounting_pendapatan_data_v1)
+        //    Begitu data dimasukkan ke Pendapatan, langsung masuk ke Profit Project & Brand tanpa perlu lewat Kas & Bank dulu.
+        try {
+          const rawPnd = localStorage.getItem(PENDAPATAN_STORAGE_KEY);
+          if (rawPnd !== null) {
+            const parsedPnd = JSON.parse(rawPnd);
+            if (Array.isArray(parsedPnd)) {
+              parsedPnd.forEach(function (pnd) {
+                if (!pnd) return;
+                const rawPb = String(pnd.projectBrand || '').trim();
+                const cleanPb = normalizeProjectBrandName(rawPb);
+                if (!cleanPb || cleanPb === '-' || cleanPb.toLowerCase() === '- tanpa project / brand -') return;
+
+                const idBayar = String(pnd.idPembayaran || '').trim();
+                const fullRawPb = rawPb.includes(' | ') ? rawPb : (idBayar ? (idBayar + ' | ' + cleanPb) : cleanPb);
+                const tglPnd = pnd.tanggalPengakuan || pnd.tanggal || '';
+                const key = cleanPb.toLowerCase();
+
+                if (!aggMap.has(key)) {
+                  aggMap.set(key, {
+                    projectBrand: cleanPb,
+                    rawProjectBrand: fullRawPb,
+                    tanggal: tglPnd,
+                    jenisSet: new Set(['Pendapatan']),
+                    txIds: []
+                  });
+                } else {
+                  const entry = aggMap.get(key);
+                  if (fullRawPb.includes(' | ') && !String(entry.rawProjectBrand || '').includes(' | ')) {
+                    entry.rawProjectBrand = fullRawPb;
+                  }
+                  if (tglPnd && (!entry.tanggal || String(tglPnd) > String(entry.tanggal))) {
+                    entry.tanggal = tglPnd;
+                  }
+                  entry.jenisSet.add('Pendapatan');
+                }
+                if (pnd.noInvoice || pnd.idPendapatan) {
+                  aggMap.get(key).txIds.push(pnd.noInvoice || pnd.idPendapatan);
+                }
+              });
+            }
+          }
+        } catch (ePnd) {
+          console.error('Error reading Pendapatan data:', ePnd);
+        }
+
+        // 2. Lengkapi juga dari transaksi Kas & Bank jika ada Project/Brand tambahan
+        //    Kolom Pendapatan mengambil jumlah DPP dari modul Pendapatan; kolom Beban mengambil jumlah Beban Diakui dari modul Pengeluaran & Beban; kolom Penyusutan mengambil Beban Bulan Ini dari Penyusutan Aset.
         try {
           const rawKb = localStorage.getItem(KB_STORAGE_KEY);
           if (rawKb !== null) {

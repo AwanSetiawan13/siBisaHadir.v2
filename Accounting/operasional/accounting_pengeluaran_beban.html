@@ -2802,7 +2802,7 @@
 
       <div class="pnd-modal-divider"></div>
 
-      <form id="pndForm" autocomplete="off">
+      <form id="pndForm" autocomplete="off" novalidate>
         <input type="hidden" id="pndEditId" />
 
         <div class="pnd-form-grid">
@@ -4123,24 +4123,26 @@
             const isPbj = apr.source === 'pbj' || /^PBJ-/i.test(String(item.idApproval));
 
             if (isPbj) {
-              // 3. Tanggal Pengakuan -> Auto Fill dari Modul Pengajuan Barang & Jasa {Periode Request}
-              item.tanggalPengakuan = apr.tanggalRequest || normalizeDateToIso(apr.periodeRequest) || item.tanggalPengakuan;
-              // 4. Vendor / Karyawan -> Auto Fill dari Modul Pengajuan Barang & Jasa {Kategori}
-              item.vendorKaryawan = apr.kategori || apr.pemohon || item.vendorKaryawan;
-              // 5. Divisi -> Auto Fill dari Modul Pengajuan Barang & Jasa {PIC}
-              item.divisi = apr.pic || apr.divisi || item.divisi;
-              // 6. Keterangan -> Auto Fill dari Modul Pengajuan Barang & Jasa {Nama Barang / Jasa}
-              item.keterangan = apr.namaBarang || apr.keperluan || item.keterangan;
-              // 7. Status Approval -> Auto Fill dari Modul Pengajuan Barang & Jasa {Status Final}
-              item.statusApproval = apr.statusFinal || item.statusApproval || 'Menunggu';
-              // 11. Tagihan Bruto -> Auto Fill dari Modul Pengajuan Barang & Jasa {Estimasi Biaya}
-              if (apr.estimasiBiaya !== undefined) {
-                item.tagihanBruto = Number(apr.estimasiBiaya) || 0;
-                item.syncedApprovalNominal = item.tagihanBruto;
-              }
-              // 16. Jenis -> Auto Fill dari Modul Pengajuan Barang & Jasa {Jenis}
-              if (apr.jenis) {
-                item.jenis = apr.jenis;
+              if (!item.isEditedInPengeluaran) {
+                // 3. Tanggal Pengakuan -> Auto Fill dari Modul Pengajuan Barang & Jasa {Periode Request}
+                item.tanggalPengakuan = apr.tanggalRequest || normalizeDateToIso(apr.periodeRequest) || item.tanggalPengakuan;
+                // 4. Vendor / Karyawan -> Auto Fill dari Modul Pengajuan Barang & Jasa {Kategori}
+                item.vendorKaryawan = apr.kategori || apr.pemohon || item.vendorKaryawan;
+                // 5. Divisi -> Auto Fill dari Modul Pengajuan Barang & Jasa {PIC}
+                item.divisi = apr.pic || apr.divisi || item.divisi;
+                // 6. Keterangan -> Auto Fill dari Modul Pengajuan Barang & Jasa {Nama Barang / Jasa}
+                item.keterangan = apr.namaBarang || apr.keperluan || item.keterangan;
+                // 7. Status Approval -> Auto Fill dari Modul Pengajuan Barang & Jasa {Status Final}
+                item.statusApproval = apr.statusFinal || item.statusApproval || 'Menunggu';
+                // 11. Tagihan Bruto -> Auto Fill dari Modul Pengajuan Barang & Jasa {Estimasi Biaya}
+                if (apr.estimasiBiaya !== undefined) {
+                  item.tagihanBruto = Number(apr.estimasiBiaya) || 0;
+                  item.syncedApprovalNominal = item.tagihanBruto;
+                }
+                // 16. Jenis -> Auto Fill dari Modul Pengajuan Barang & Jasa {Jenis}
+                if (apr.jenis) {
+                  item.jenis = apr.jenis;
+                }
               }
             } else {
               item.statusApproval = apr.statusFinal || item.statusApproval || 'Disetujui';
@@ -4167,9 +4169,11 @@
           }
         }
 
-        // 17. Beban Diakui -> ~ Otomatis dari DPP/Beban
+        // 17. Beban Diakui -> ~ Otomatis dari DPP/Beban jika belum diisi/diedit manual
         const dppNum = Number(item.dpp || 0);
-        item.bebanDiAkui = dppNum;
+        if (!item.isEditedInPengeluaran || item.bebanDiAkui === undefined || item.bebanDiAkui === null || item.bebanDiAkui === '') {
+          item.bebanDiAkui = dppNum;
+        }
 
         // 18. Terbayar Kas -> ~ Mengambil Uang Keluar dari tab Kas & Bank yang nomor dokumennya cocok
         const terbayar = getTerbayarKasForDoc(item.idDokumen, item.idApproval);
@@ -4632,7 +4636,21 @@
           localStorage.setItem('sibisahadir_expenses', JSON.stringify(pndData));
           window.dispatchEvent(new CustomEvent('pengeluaranBebanUpdated', { detail: pndData }));
         } catch (e) {
-          console.error('Gagal menyimpan data pengeluaran & beban', e);
+          try {
+            const compact = (Array.isArray(pndData) ? pndData : []).map(function (it) {
+              if (!it || typeof it !== 'object') return it;
+              const copy = Object.assign({}, it);
+              if (copy.buktiDataUrl && String(copy.buktiDataUrl).length > 20000) copy.buktiDataUrl = '';
+              if (copy.invoiceDataUrl && String(copy.invoiceDataUrl).length > 20000) copy.invoiceDataUrl = '';
+              return copy;
+            });
+            pndData = compact;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+            localStorage.setItem('sibisahadir_expenses', JSON.stringify(compact));
+            window.dispatchEvent(new CustomEvent('pengeluaranBebanUpdated', { detail: pndData }));
+          } catch (e2) {
+            console.error('Gagal menyimpan data pengeluaran & beban', e2);
+          }
         }
       }
 
@@ -5517,7 +5535,7 @@
         const label = document.getElementById(labelId);
         const hidden = document.getElementById(hiddenId);
 
-        let finalVal = val || '';
+        let finalVal = (val && String(val).trim() !== '-') ? String(val).trim() : '';
         if (radioName === 'optProjectBrand' && finalVal) {
           finalVal = normalizeProjectBrandName(finalVal);
         }
@@ -6207,8 +6225,9 @@
       form.addEventListener('submit', function (e) {
         e.preventDefault();
 
+        const editId = document.getElementById('pndEditId').value;
         const idApprovalVal = pndIdApproval ? pndIdApproval.value.trim() : '';
-        if (!idApprovalVal) {
+        if (!idApprovalVal && !editId) {
           if (typeof Swal !== 'undefined') {
             Swal.fire({
               icon: 'warning',
@@ -6227,7 +6246,6 @@
           return;
         }
 
-        const editId = document.getElementById('pndEditId').value;
         const dppVal = parseRupiah(pndDpp ? pndDpp.value : 0);
         const ppnCalc = recalcPpnFromDpp();
         const ppnVal = ppnCalc.ppnNominal;
@@ -6244,6 +6262,8 @@
           : tagihanBruto;
 
         const existingItem = editId ? (pndData.find(function (d) { return String(d.id) === String(editId); }) || null) : null;
+        const rawCoaSubmit = pndKodeCoa ? pndKodeCoa.value.trim() : '';
+        const cleanCoaSubmit = (rawCoaSubmit && rawCoaSubmit !== '-') ? rawCoaSubmit : '';
         const record = Object.assign({}, existingItem || {}, {
           id: editId || ('exp-' + Date.now()),
           idDokumen: pndIdDokumen.value.trim(),
@@ -6253,8 +6273,8 @@
           divisi: pndDivisi.value.trim(),
           keterangan: pndKeterangan.value.trim(),
           statusApproval: pndStatusApproval.value.trim() || 'Disetujui',
-          kodeCoa: pndKodeCoa.value.trim() || (existingItem && isPayrollCollectiveItem(existingItem) ? '' : '5009'),
-          isManuallyEditedCoa: Boolean(pndKodeCoa.value.trim()),
+          kodeCoa: cleanCoaSubmit || (existingItem && isPayrollCollectiveItem(existingItem) ? '' : '5009'),
+          isManuallyEditedCoa: Boolean(cleanCoaSubmit),
           source_type: existingItem && existingItem.source_type ? existingItem.source_type : undefined,
           sourceType: existingItem && existingItem.sourceType ? existingItem.sourceType : undefined,
           payroll_period: existingItem && existingItem.payroll_period ? existingItem.payroll_period : undefined,
@@ -6297,10 +6317,13 @@
         if (editId) {
           const idx = pndData.findIndex(function (d) { return String(d.id) === String(editId); });
           if (idx !== -1) {
-            pndData.splice(idx, 1);
+            pndData[idx] = record;
+          } else {
+            pndData.unshift(record);
           }
+        } else {
+          pndData.unshift(record);
         }
-        pndData.unshift(record);
 
         if (typeof window.recordAccountingReferensiUpdate === 'function' && record.idDokumen) {
           window.recordAccountingReferensiUpdate(record.idDokumen);

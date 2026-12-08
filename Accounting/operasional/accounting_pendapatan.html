@@ -3845,10 +3845,80 @@
         }
       }
 
+      function syncPendapatanToProfitProjectBrand(list) {
+        try {
+          const pndArr = Array.isArray(list) ? list : [];
+          const existingRaw = localStorage.getItem('bisa_profit_project_brand_data');
+          let existingList = [];
+          if (existingRaw) {
+            try {
+              const parsed = JSON.parse(existingRaw);
+              if (Array.isArray(parsed)) existingList = parsed;
+            } catch (e) {}
+          }
+
+          const brandMap = new Map();
+          existingList.forEach(function (it) {
+            if (!it || !it.projectBrand) return;
+            const clean = String(it.projectBrand).replace(/^[A-Za-z0-9._-]+\s*\|\s*/, '').replace(/\s+/g, ' ').trim();
+            if (!clean || clean === '-') return;
+            brandMap.set(clean.toLowerCase(), Object.assign({}, it, { projectBrand: clean }));
+          });
+
+          const pndDppTotals = new Map();
+          pndArr.forEach(function (pnd) {
+            if (!pnd) return;
+            const rawPb = String(pnd.projectBrand || '').trim();
+            const cleanPb = rawPb.replace(/^[A-Za-z0-9._-]+\s*\|\s*/, '').replace(/\s+/g, ' ').trim();
+            if (!cleanPb || cleanPb === '-' || cleanPb.toLowerCase() === '- tanpa project / brand -') return;
+
+            const key = cleanPb.toLowerCase();
+            pndDppTotals.set(key, (pndDppTotals.get(key) || 0) + (Number(pnd.dpp) || 0));
+
+            const idBayar = String(pnd.idPembayaran || '').trim();
+            const fullRaw = rawPb.includes(' | ') ? rawPb : (idBayar ? (idBayar + ' | ' + cleanPb) : cleanPb);
+            const tgl = pnd.tanggalPengakuan || new Date().toISOString().split('T')[0];
+
+            if (!brandMap.has(key)) {
+              brandMap.set(key, {
+                id: 'PRF-PND-' + (brandMap.size + 1),
+                projectBrand: cleanPb,
+                rawProjectBrand: fullRaw,
+                pendapatan: 0,
+                beban: 0,
+                payroll: 0,
+                penyusutan: 0,
+                labaSebelumPajak: 0,
+                margin: 0,
+                tanggal: tgl,
+                keterangan: 'Relasi Project/Brand dari modul Pendapatan',
+                source: 'pendapatan'
+              });
+            } else if (fullRaw.includes(' | ') && !String(brandMap.get(key).rawProjectBrand || '').includes(' | ')) {
+              brandMap.get(key).rawProjectBrand = fullRaw;
+            }
+          });
+
+          pndDppTotals.forEach(function (totalDpp, key) {
+            const entry = brandMap.get(key);
+            if (!entry) return;
+            entry.pendapatan = totalDpp;
+            const totalCost = (Number(entry.beban) || 0) + (Number(entry.payroll) || 0) + (Number(entry.penyusutan) || 0);
+            entry.labaSebelumPajak = totalDpp - totalCost;
+          });
+
+          localStorage.setItem('bisa_profit_project_brand_data', JSON.stringify(Array.from(brandMap.values())));
+          window.dispatchEvent(new CustomEvent('accounting_profit_project_brand_changed'));
+        } catch (errSync) {
+          console.warn('syncPendapatanToProfitProjectBrand error:', errSync);
+        }
+      }
+
       function saveData() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(pndData));
           window.dispatchEvent(new CustomEvent('pendapatanUpdated', { detail: pndData }));
+          syncPendapatanToProfitProjectBrand(pndData);
         } catch (e) {
           try {
             const compact = (Array.isArray(pndData) ? pndData : []).map(function (it) {
