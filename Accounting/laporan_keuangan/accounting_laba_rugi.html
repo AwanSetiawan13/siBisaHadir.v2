@@ -714,12 +714,37 @@
     .lr-table-wrap {
       width: 100%;
       overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
     }
 
     .lr-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
+    }
+
+    /* Pada tampilan utama tabel Laba Rugi, 4 kolom pertama mengisi 100% lebar container dan kolom Catatan berada di kanan (muncul saat scroll ke samping) */
+    #labaRugiTable {
+      width: calc(100% + 360px);
+      min-width: 980px;
+      table-layout: fixed;
+    }
+
+    #labaRugiTable th.col-num,
+    #labaRugiTable td.col-num {
+      width: 52px;
+    }
+
+    #labaRugiTable th.col-amount,
+    #labaRugiTable td.col-amount {
+      width: 220px;
+    }
+
+    #labaRugiTable th.col-notes,
+    #labaRugiTable td.col-notes {
+      width: 360px;
+      white-space: nowrap;
     }
 
     .lr-table th {
@@ -1430,12 +1455,55 @@
       }
 
       function getPeriodMonthPrefixes(periodKey) {
+        if (periodKey === 'des2026') return ['2026-12'];
+        if (periodKey === 'nov2026') return ['2026-11'];
         if (periodKey === 'okt2026') return ['2026-10'];
         if (periodKey === 'sep2026') return ['2026-09'];
         if (periodKey === 'agu2026') return ['2026-08'];
+        if (periodKey === 'jul2026') return ['2026-07'];
         if (periodKey === 'q3_2026') return ['2026-07', '2026-08', '2026-09'];
         if (periodKey === 'tahun2026') return ['2026'];
         return ['2026-10'];
+      }
+
+      function getPajakMetrics(periodKey) {
+        let list = [];
+        try {
+          const raw = localStorage.getItem('bisa_pajak_data_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) list = parsed;
+          }
+        } catch (e) {}
+
+        const prefixes = getPeriodMonthPrefixes(periodKey);
+        const bulanMap = { jan: '01', feb: '02', mar: '03', apr: '04', mei: '05', jun: '06', jul: '07', agu: '08', ags: '08', sep: '09', okt: '10', nov: '11', des: '12' };
+        let totalBulan = 0;
+        let totalYtd = 0;
+
+        list.forEach(function (item) {
+          if (!item) return;
+          const nom = Number(item.pajakTerutang) || 0;
+          totalYtd += nom;
+
+          const perStr = String(item.periode || item.tanggal || '').trim().toLowerCase();
+          let ym = '';
+          if (/^\d{4}-\d{2}/.test(perStr)) {
+            ym = perStr.slice(0, 7);
+          } else {
+            const m = perStr.match(/(jan|feb|mar|apr|mei|jun|jul|agu|ags|sep|okt|nov|des)[a-z]*\s*(\d{4})/);
+            if (m && bulanMap[m[1]]) ym = m[2] + '-' + bulanMap[m[1]];
+          }
+          if (ym && prefixes.some(function (pref) { return ym.startsWith(pref); })) {
+            totalBulan += nom;
+          }
+        });
+
+        return {
+          bulan: totalBulan,
+          ytd: totalYtd,
+          notes: 'Akun 8001 - Pajak Penghasilan (Modul Pajak)'
+        };
       }
 
       // Rumus Pendapatan:
@@ -1987,6 +2055,14 @@
           ytd: labaKotorYtd
         };
 
+        // Pajak Penghasilan dinamis dari modul Pajak (bukan angka dummy hardcoded):
+        const pajakMetrics = getPajakMetrics(currentPeriod);
+        statement.pajakPenghasilan = {
+          bulan: pajakMetrics.bulan,
+          ytd: pajakMetrics.ytd,
+          notes: pajakMetrics.notes
+        };
+
         // Laba Bersih:
         const labaBersihBln = labaKotorBln - statement.pajakPenghasilan.bulan;
         const labaBersihYtd = labaKotorYtd - statement.pajakPenghasilan.ytd;
@@ -2010,8 +2086,8 @@
 
         const bebanRatioPct = statement.pendapatan.bulan > 0 ? ((totBebanBln / statement.pendapatan.bulan) * 100).toFixed(1) : "0.0";
         const absMarginPct = Math.abs(marginPctNum).toFixed(1);
-        const prevPeriodKey = currentPeriod === "okt2026" ? "sep2026" : (currentPeriod === "sep2026" ? "agu2026" : "jul2026");
-        const prevPend = (LABA_RUGI_DATA[prevPeriodKey] && LABA_RUGI_DATA[prevPeriodKey].statement && LABA_RUGI_DATA[prevPeriodKey].statement.pendapatan) ? (LABA_RUGI_DATA[prevPeriodKey].statement.pendapatan.bulan || 0) : 0;
+        const prevPeriodKey = currentPeriod === "des2026" ? "nov2026" : (currentPeriod === "nov2026" ? "okt2026" : (currentPeriod === "okt2026" ? "sep2026" : (currentPeriod === "sep2026" ? "agu2026" : "jul2026")));
+        const prevPend = getPendapatanMetrics(prevPeriodKey).totalDppBulan || 0;
         const pendDiffPct = prevPend > 0 ? (((statement.pendapatan.bulan - prevPend) / prevPend) * 100) : (statement.pendapatan.bulan > 0 ? 100 : 0);
 
         const cardBadgePendapatan = document.getElementById('cardBadgePendapatan');
@@ -2096,24 +2172,24 @@
 
             /* ===== BASE BANK ACCOUNTS & SYNC KAS BANK DATA ===== */
       const BASE_ACCOUNTS = {
-        kasKecil: 15000000,    // COA 1001
-        bca1: 450000000,       // Bank BCA | 2092026028 (COA 1002)
-        bca2: 280000000,       // Bank BCA | 2091139784 (COA 1003)
-        seabank: 125000000,    // SEABANK | 901631003438 (COA 1005)
-        bni: 95000000          // BNI | 2049368973 (COA 1006)
+        kasKecil: 1000000,     // COA 1001
+        bca1: 1000000,         // Bank BCA | 2092026028 (COA 1002)
+        bca2: 1000000,         // Bank BCA | 2091139784 (COA 1003)
+        seabank: 1000000,      // SEABANK | 901631003438 (COA 1005)
+        bni: 1000000           // BNI | 2049368973 (COA 1006)
       };
 
       const BASE_TREND_PER_BANK = {
-        masuk: [25000000, 580000000, 360000000, 160000000, 125000000],
-        keluar: [10000000, 130000000, 80000000, 35000000, 30000000]
+        masuk: [0, 0, 0, 0, 0],
+        keluar: [0, 0, 0, 0, 0]
       };
 
       const BASE_WEEKLY_BANKS = {
-        bca1: { masuk: [130000000, 145000000, 160000000, 145000000], keluar: [30000000, 35000000, 35000000, 30000000] },
-        bca2: { masuk: [80000000, 90000000, 100000000, 90000000], keluar: [18000000, 20000000, 22000000, 20000000] },
-        seabank: { masuk: [35000000, 40000000, 45000000, 40000000], keluar: [8000000, 9000000, 10000000, 8000000] },
-        bni: { masuk: [28000000, 30000000, 35000000, 32000000], keluar: [6000000, 8000000, 9000000, 7000000] },
-        kasKecil: { masuk: [5000000, 6000000, 7000000, 7000000], keluar: [2000000, 2500000, 3000000, 2500000] }
+        bca1: { masuk: [0, 0, 0, 0], keluar: [0, 0, 0, 0] },
+        bca2: { masuk: [0, 0, 0, 0], keluar: [0, 0, 0, 0] },
+        seabank: { masuk: [0, 0, 0, 0], keluar: [0, 0, 0, 0] },
+        bni: { masuk: [0, 0, 0, 0], keluar: [0, 0, 0, 0] },
+        kasKecil: { masuk: [0, 0, 0, 0], keluar: [0, 0, 0, 0] }
       };
 
       function getLiveAccountsFromKasBank() {
@@ -2261,9 +2337,15 @@
         const tbody = document.getElementById('ringkasanTableBody');
         if (!tbody) return;
 
-        const prevKey = periodKey === 'okt2026' ? 'sep2026' : (periodKey === 'sep2026' ? 'agu2026' : 'jul2026');
-        const prevData = LABA_RUGI_DATA[prevKey] || LABA_RUGI_DATA.sep2026;
-        const prevStat = prevData.statement;
+        const prevKey = periodKey === 'des2026' ? 'nov2026' : (periodKey === 'nov2026' ? 'okt2026' : (periodKey === 'okt2026' ? 'sep2026' : (periodKey === 'sep2026' ? 'agu2026' : 'jul2026')));
+        const prevStat = {
+          pendapatan: { bulan: getPendapatanMetrics(prevKey).totalDppBulan || 0 },
+          bebanOperasional: { bulan: getBebanOperasionalMetrics(prevKey).totalBebanDiakuiBulan || 0 },
+          bebanPayroll: { bulan: getBebanPayrollMetrics(prevKey).totalBebanBrutoBulan || 0 },
+          bebanPenyusutan: { bulan: getBebanPenyusutanMetrics(prevKey).totalAkumAkhirBulan || 0 },
+          pelepasanAset: { bulan: getPelepasanAsetMetrics(prevKey).totalLabaRugiBulan || 0 },
+          pajakPenghasilan: { bulan: getPajakMetrics(prevKey).bulan || 0 }
+        };
 
         const totBebanIni = statement.totalBeban ? statement.totalBeban.bulan : (statement.bebanOperasional.bulan + statement.bebanPayroll.bulan + statement.bebanPenyusutan.bulan);
         const totBebanLalu = prevStat.bebanOperasional.bulan + prevStat.bebanPayroll.bulan + prevStat.bebanPenyusutan.bulan;

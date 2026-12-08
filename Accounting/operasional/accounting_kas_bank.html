@@ -4156,7 +4156,36 @@
           const dppMap = getPendapatanDppMapForProfit();
           const bebanMap = getBebanDiakuiMapForProfit();
 
-          // Ambil daftar Project / Brand dari transaksi Kas & Bank (tanpa nominal Kas & Bank),
+          // 1. Sertakan Project / Brand langsung dari modul Pendapatan agar data Pendapatan tetap masuk ke Profit Project & Brand tanpa harus lewat Kas & Bank dulu
+          try {
+            const rawPnd = localStorage.getItem('accounting_pendapatan_data_v1');
+            if (rawPnd) {
+              const parsedPnd = JSON.parse(rawPnd);
+              if (Array.isArray(parsedPnd)) {
+                parsedPnd.forEach(function (pnd) {
+                  if (!pnd) return;
+                  const rawPb = String(pnd.projectBrand || '').trim();
+                  const cleanPb = normalizeProjectBrandName(rawPb);
+                  if (!cleanPb || cleanPb === '-' || cleanPb.toLowerCase() === '- tanpa project / brand -') return;
+                  const key = cleanPb.toLowerCase();
+                  if (!aggMap.has(key)) {
+                    const idBayar = String(pnd.idPembayaran || '').trim();
+                    aggMap.set(key, {
+                      projectBrand: cleanPb,
+                      rawProjectBrand: rawPb.includes(' | ') ? rawPb : (idBayar ? (idBayar + ' | ' + cleanPb) : cleanPb),
+                      tanggal: pnd.tanggalPengakuan || '',
+                      jenisSet: new Set(['Pendapatan']),
+                      txIds: []
+                    });
+                  } else {
+                    aggMap.get(key).jenisSet.add('Pendapatan');
+                  }
+                });
+              }
+            }
+          } catch (ePnd) {}
+
+          // 2. Ambil daftar Project / Brand dari transaksi Kas & Bank (tanpa nominal Kas & Bank),
           // isi kolom Pendapatan dari total DPP modul Pendapatan & kolom Beban dari total Beban Diakui modul Pengeluaran & Beban.
           sourceData.forEach(function (it) {
             if (!it) return;
@@ -5496,7 +5525,14 @@
         const keyword = String(searchKeyword !== undefined ? searchKeyword : (searchReferensiDokumen ? searchReferensiDokumen.value : '')).trim().toLowerCase();
         const catFilter = String(categoryOverride !== undefined ? categoryOverride : (filterReferensiKategori ? filterReferensiKategori.value : 'all')).trim();
 
+        const currentVal = kbReferensi ? kbReferensi.value.trim() : '';
+
         const filtered = allList.filter(function (it) {
+          // Untuk Referensi Dokumen bagian INV (Pendapatan), jika sudah ditambahkan di Kas & Bank (!it.isUnused), otomatis hilangkan dari dropdown (kecuali sedang diedit/dipilih saat ini)
+          const isInvRef = it.tipe === 'income' && it.source !== 'piutang_karyawan_direct';
+          if (isInvRef && !it.isUnused && it.kode !== currentVal) {
+            return false;
+          }
           if (!matchesReferensiCategoryFilter(it, catFilter)) return false;
           if (!keyword) return true;
           return it.kode.toLowerCase().includes(keyword) ||
@@ -5504,8 +5540,6 @@
                  (it.customerOrVendor && it.customerOrVendor.toLowerCase().includes(keyword)) ||
                  (it.labelTipe && it.labelTipe.toLowerCase().includes(keyword));
         });
-
-        const currentVal = kbReferensi ? kbReferensi.value.trim() : '';
 
         let html = '';
 
@@ -7516,6 +7550,7 @@
           kbData = recalculateRunningBalances(kbData);
           saveData();
           renderTable();
+          renderReferensiDropdownItems();
           closeModal(formModal);
 
           if (isEdit) {
