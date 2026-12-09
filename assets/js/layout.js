@@ -26,6 +26,45 @@
   const rootPrefix = depth > 0 ? '../'.repeat(depth) : '';
   const currentFile = normalizedPath.split('/').pop() || 'BM_dashboard.html';
 
+  // One-time reset: kosongkan seluruh data demo / data lama pada modul Accounting Operasional & Laporan Keuangan (0 data)
+  (function resetAccountingDataToZeroOnce() {
+    try {
+      if (localStorage.getItem('bisa_accounting_reset_0_data_v2') === 'true') return;
+      const zeroArrayKeys = [
+        'BISA_APPROVAL_PENGELUARAN_DATA_V5',
+        'accounting_alokasi_aset_project_data',
+        'accounting_budget_vs_actual_data',
+        'accounting_history_dokumen_data_v1',
+        'accounting_kas_bank_v2',
+        'accounting_mutasi_aset_data',
+        'accounting_payroll_data_v1',
+        'accounting_pendapatan_data_v1',
+        'accounting_pengajuan_barang_jasa_v1',
+        'accounting_pengeluaran_beban_data_v5',
+        'accounting_penyusutan_aset_data',
+        'accounting_piutang_karyawan_data',
+        'accounting_rekap_divisi_data',
+        'accounting_tagihan_berkala_v2',
+        'accounting_utang_karyawan_data',
+        'accounting_utang_karyawan_v1',
+        'bisa_accounting_daftar_aset_data_v4',
+        'bisa_pajak_data_v1',
+        'bisa_payroll_data_v1',
+        'bisa_piutang_data_v5',
+        'bisa_profit_project_brand_data',
+        'pengajuan_barang_jasa_data',
+        'sibisahadir_expenses',
+        'sibisahadir_loans',
+        'sibisahadir_payrolls'
+      ];
+      zeroArrayKeys.forEach(function (k) {
+        localStorage.setItem(k, '[]');
+      });
+      localStorage.removeItem('accounting_kas_bank_profit_rel_v1');
+      localStorage.setItem('bisa_accounting_reset_0_data_v2', 'true');
+    } catch (e) {}
+  })();
+
   // Preload SweetAlert2 (Local vendor first, fallback ke CDN) agar selalu siap seketika saat dibutuhkan
   (function preloadSweetAlert() {
     if (!window.Swal && !document.querySelector('script[src*="sweetalert2"]')) {
@@ -288,8 +327,7 @@
           { label: 'Mutasi Aset', link: 'Accounting/operasional/accounting_mutasi_aset.html', icon: 'arrow-left-right' },
           { label: 'Alokasi Aset Project', link: 'Accounting/operasional/accounting_alokasi_aset_project.html', icon: 'layers' },
           { label: 'Piutang Karyawan', link: 'Accounting/operasional/accounting_utang_karyawan.html', icon: 'file-minus' },
-          { label: 'Budget vs Actual', link: 'Accounting/operasional/accounting_budget_vs_actual.html', icon: 'scale-balance' },
-          { label: 'Pengajuan Barang & Jasa', link: 'Accounting/operasional/accounting_pengajuan_barang_jasa.html', icon: 'shopping-cart' },
+          { label: 'History Invoice', link: 'Accounting/operasional/accounting_history_invoice.html', icon: 'file-text' },
           { label: 'Tagihan Berkala', link: 'Accounting/operasional/accounting_tagihan_berkala.html', icon: 'repeat' }
           // { label: 'History Dokumen', link: 'Accounting/operasional/accounting_history_dokumen.html' } /* Dihapus sementara */
         ]
@@ -1292,8 +1330,7 @@
       'accounting_mutasi_aset.html',
       'accounting_alokasi_aset_project.html',
       'accounting_utang_karyawan.html',
-      'accounting_budget_vs_actual.html',
-      'accounting_pengajuan_barang_jasa.html',
+      'accounting_history_invoice.html',
       'accounting_tagihan_berkala.html',
       'spvkol_performa_kreator.html',
       'spvkol_tracking_sampel.html',
@@ -2288,7 +2325,7 @@
       'accounting_neraca.html': 'Neraca',
       'accounting_rekap_divisi.html': 'Rekap Divisi',
       'accounting_utang_karyawan.html': 'Piutang Karyawan',
-      'accounting_budget_vs_actual.html': 'Budget vs Actual',
+      'accounting_history_invoice.html': 'History Invoice',
       'accounting_history_dokumen.html': 'History Dokumen',
       'accounting_folder.html': 'My Folders',
       'accounting_rrk.html': 'RRK',
@@ -2303,7 +2340,6 @@
       'accounting_jenis_transaksi.html': 'Jenis Transaksi',
       'accounting_customer_project.html': 'Customer | Project',
       'accounting_data_karyawan.html': 'Data Karyawan',
-      'accounting_pengajuan_barang_jasa.html': 'Pengajuan Barang & Jasa',
       'accounting_tagihan_berkala.html': 'Tagihan Berkala'
     };
 

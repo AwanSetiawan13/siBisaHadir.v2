@@ -1512,6 +1512,80 @@
       display: flex;
     }
 
+    /* Kotak ceklis kecil di sebelah kanan label No. Invoice untuk dropdown History Invoice */
+    .pnd-inv-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .pnd-inv-label-row .pnd-label {
+      margin-bottom: 0;
+    }
+    .pnd-inv-label-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 1px;
+    }
+    .pnd-inv-label-check input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: #0284c7;
+      cursor: pointer;
+    }
+    .pnd-inv-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .pnd-inv-wrap.is-open .pnd-select-dropdown {
+      display: flex;
+      min-width: 310px;
+      right: 0;
+      left: auto;
+    }
+    .pnd-inv-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .pnd-inv-item:last-child {
+      border-bottom: none;
+    }
+    .pnd-inv-item:hover {
+      background: #f0f9ff;
+    }
+    .pnd-inv-item__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pnd-inv-item__code {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0284c7;
+    }
+    .pnd-inv-item__amount {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .pnd-inv-item__sub {
+      font-size: 11.5px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .pnd-select-dropdown::-webkit-scrollbar,
     .pnd-dropdown-list::-webkit-scrollbar {
       width: 5px;
@@ -2883,8 +2957,21 @@
           </div>
 
           <div class="pnd-field">
-            <label class="pnd-label" for="pndNoInvoice">No. Invoice</label>
-            <input type="text" id="pndNoInvoice" class="pnd-input" placeholder="INV-202609-001" required />
+            <div class="pnd-inv-label-row">
+              <label class="pnd-label" for="pndNoInvoice">No. Invoice</label>
+              <label class="pnd-inv-label-check" for="chkHistoryInvoice" title="Ambil No. Invoice dari History Invoice">
+                <input type="checkbox" id="chkHistoryInvoice" />
+              </label>
+            </div>
+            <div class="pnd-inv-wrap" id="wrapHistoryInvoice">
+              <input type="text" id="pndNoInvoice" class="pnd-input" placeholder="INV-202609-001" required />
+              <div class="pnd-select-dropdown" id="dropdownHistoryInvoice">
+                <div class="pnd-select-search-wrap" style="padding: 4px 4px 6px;">
+                  <input type="text" id="searchHistoryInvoice" class="pnd-input" style="height: 32px; font-size: 12px; padding: 0 10px;" placeholder="Cari No. Invoice / Customer..." autocomplete="off" />
+                </div>
+                <div class="pnd-dropdown-list" id="listHistoryInvoice" style="max-height: 200px; overflow-y: auto;"></div>
+              </div>
+            </div>
           </div>
 
           <!-- Row 2: Tgl Pengakuan, Customer, Project/Brand -->
@@ -3014,7 +3101,7 @@
           <!-- Row 6 & 7: Grid 2-2 (Jatuh Tempo, PIC | Bukti) -->
           <div class="pnd-form-subgrid-2col">
             <div class="pnd-field">
-              <label class="pnd-label" for="pndJatuhTempo">Jatuh Tempo</label>
+              <label class="pnd-label" for="pndJatuhTempo">Jatuh Tempo Project</label>
               <div class="bisa-datepicker-wrap">
                 <input type="text" id="pndJatuhTempo" class="pnd-input bisa-datepicker-input" placeholder="dd/mm/yyyy" autocomplete="off" />
                 <span class="bisa-datepicker-icon" title="Pilih Tanggal">
@@ -3158,7 +3245,7 @@
         <!-- Row 6 & 7: Grid 2-2 (Jatuh Tempo, PIC | Bukti) -->
         <div class="pnd-form-subgrid-2col">
           <div class="pnd-field">
-            <label class="pnd-label">Jatuh Tempo</label>
+            <label class="pnd-label">Jatuh Tempo Project</label>
             <input type="text" id="viewPndJatuhTempo" class="pnd-input is-muted" readonly />
           </div>
           <div class="pnd-field">
@@ -3406,122 +3493,7 @@
           if (raw !== null && Array.isArray(parsed)) return parsed.filter(Boolean);
 
           // Seed default Kas & Bank jika belum ada di localStorage (sesuai persis dengan modul Kas & Bank)
-          const defaultKb = [
-            {
-              id: 'kb-1',
-              tanggal: '2026-09-01',
-              idTransaksi: 'KB-2609-001',
-              jenis: 'Pendapatan',
-              kodeCoa: '1002',
-              keterangan: 'Penerimaan Pembayaran Campaign Brand',
-              uangMasuk: 15500000,
-              uangKeluar: 0,
-              saldoAkun: 15500000,
-              referensi: 'INV-202609-002',
-              rekonsiliasi: 'Sesuai',
-              projectBrand: 'Campaign Brand A',
-              divisi: 'Operasional',
-              arusKas: 'Operasional',
-              namaBank: 'BCA',
-              nomorRekening: '2092026028',
-              atasNama: 'PT BISA MEDIA GRUP'
-            },
-            {
-              id: 'kb-2',
-              tanggal: '2026-09-02',
-              idTransaksi: 'KB-2609-002',
-              jenis: 'Pendapatan',
-              kodeCoa: '1003',
-              keterangan: 'Management Fee MCN Kreator',
-              uangMasuk: 748155,
-              uangKeluar: 0,
-              saldoAkun: 748155,
-              referensi: 'INV-202609-001',
-              rekonsiliasi: 'Sesuai',
-              projectBrand: 'Seluruh Kreator MCN',
-              divisi: 'MCN',
-              arusKas: 'Operasional',
-              namaBank: 'BCA',
-              nomorRekening: '2091139784',
-              atasNama: 'SYAHRUL MUHARROM'
-            },
-            {
-              id: 'kb-3',
-              tanggal: '2026-09-05',
-              idTransaksi: 'KB-2609-003',
-              jenis: 'Beban',
-              kodeCoa: '1002',
-              keterangan: 'Admin Bank BCA',
-              uangMasuk: 0,
-              uangKeluar: 30000,
-              saldoAkun: 16218155,
-              referensi: 'EXP-2609-001',
-              rekonsiliasi: 'Sesuai',
-              projectBrand: 'Shopee Mega Sale',
-              divisi: 'General',
-              arusKas: 'Operasional',
-              namaBank: 'BCA',
-              nomorRekening: '2092026028',
-              atasNama: 'PT BISA MEDIA GRUP'
-            },
-            {
-              id: 'kb-4',
-              tanggal: '2026-09-10',
-              idTransaksi: 'KB-2609-004',
-              jenis: 'Beban',
-              kodeCoa: '1005',
-              keterangan: 'Iklan Digital Campaign Meta Ads',
-              uangMasuk: 0,
-              uangKeluar: 1665000,
-              saldoAkun: 14553155,
-              referensi: 'EXP-2609-002',
-              rekonsiliasi: 'Sesuai',
-              projectBrand: 'Shopee Mega Sale',
-              divisi: 'Marketing',
-              arusKas: 'Operasional',
-              namaBank: 'SEABANK',
-              nomorRekening: '901631003438',
-              atasNama: 'SYAHRUL MUHARROM'
-            },
-            {
-              id: 'kb-5',
-              tanggal: '2026-09-12',
-              idTransaksi: 'KB-2609-005',
-              jenis: 'Pendapatan',
-              kodeCoa: '1006',
-              keterangan: 'Jasa Live Streaming Affiliate',
-              uangMasuk: 14000000,
-              uangKeluar: 0,
-              saldoAkun: 28553155,
-              referensi: 'INV-202609-003',
-              rekonsiliasi: 'Sesuai',
-              projectBrand: 'Shopee Affiliate Mall',
-              divisi: 'MCN',
-              arusKas: 'Operasional',
-              namaBank: 'BNI',
-              nomorRekening: '2049368973',
-              atasNama: 'SYAHRUL MUHARROM'
-            },
-            {
-              id: 'kb-6',
-              tanggal: '2026-10-19',
-              idTransaksi: 'KB-2609-006',
-              jenis: 'Beban',
-              kodeCoa: '1002',
-              keterangan: 'Server & Cloud Hosting Database',
-              uangMasuk: 0,
-              uangKeluar: 943500,
-              saldoAkun: 27609655,
-              referensi: 'EXP-2609-005',
-              rekonsiliasi: 'Sesuai',
-              projectBrand: 'Seluruh Kreator MCN',
-              divisi: 'IT',
-              arusKas: 'Operasional',
-              namaBank: 'BCA',
-              nomorRekening: '2092026028',
-              atasNama: 'PT BISA MEDIA GRUP'
-            }
-          ];
+          const defaultKb = [];
           localStorage.setItem(KAS_BANK_KEY, JSON.stringify(defaultKb));
           return defaultKb;
         } catch (e) {
@@ -3703,62 +3675,7 @@
       }
 
       function getSeedPendapatan() {
-        return [
-          {
-            id: 'pnd-1',
-            idPendapatan: 'PND-2026-001',
-            idPembayaran: '7691348184035411733',
-            tanggalPengakuan: '2026-10-01',
-            customer: 'TikTok',
-            noInvoice: 'INV-202609-001',
-            kodeCoa: '4001',
-            divisi: 'MCN',
-            keterangan: 'Management Fee MCN Kreator',
-            dpp: 748155,
-            ppn: 0,
-            totalTagihan: 748155,
-            terbayarKas: 748155,
-            sisaPiutang: 0,
-            jatuhTempo: '2026-09-01',
-            hatuhTempo: '2026-09-01',
-            projectBrand: 'Seluruh Kreator MCN',
-            pic: 'Ridha',
-            buktiUrl: 'detail_tracking_jualan.png',
-            buktiDataUrl: '',
-            status: 'Lunas',
-            namaAkunCoa: 'Pendapatan MCN',
-            kelompokCoa: 'Pendapatan',
-            statusCoa: 'Ok',
-            divisiPengecualian: '-'
-          },
-          {
-            id: 'pnd-2',
-            idPendapatan: 'PND-2026-002',
-            idPembayaran: '7691348184035411734',
-            tanggalPengakuan: '2026-09-01',
-            customer: 'Campaign Brand A',
-            noInvoice: 'INV-202609-002',
-            kodeCoa: '1002',
-            divisi: 'Operasional',
-            keterangan: 'Penerimaan Pembayaran Campaign Brand',
-            dpp: 15500000,
-            ppn: 0,
-            totalTagihan: 15500000,
-            terbayarKas: 15500000,
-            sisaPiutang: 0,
-            jatuhTempo: '2026-09-15',
-            hatuhTempo: '2026-09-15',
-            projectBrand: 'Campaign Brand A',
-            pic: 'Ahmad Fauzi',
-            buktiUrl: 'detail_tracking_jualan.png',
-            buktiDataUrl: '',
-            status: 'Lunas',
-            namaAkunCoa: 'Bank BCA',
-            kelompokCoa: 'Aset',
-            statusCoa: 'Ok',
-            divisiPengecualian: '-'
-          }
-        ];
+        return [];
       }
 
       function loadData() {
@@ -3914,11 +3831,41 @@
         }
       }
 
+      function syncPendapatanToHistoryInvoice(list) {
+        try {
+          const rawHi = localStorage.getItem('accounting_history_invoice_data_v1');
+          if (!rawHi) return;
+          const hiList = JSON.parse(rawHi);
+          if (!Array.isArray(hiList)) return;
+          const pndSet = new Set(
+            (Array.isArray(list) ? list : [])
+              .map(function (p) { return p && p.noInvoice ? String(p.noInvoice).trim().toLowerCase() : ''; })
+              .filter(Boolean)
+          );
+          let changed = false;
+          hiList.forEach(function (hi) {
+            if (!hi || !hi.noInvoice) return;
+            const k = String(hi.noInvoice).trim().toLowerCase();
+            if (pndSet.has(k)) {
+              if (hi.verifikasiFinance !== 'Terverifikasi' || hi.isAddedToPendapatan !== true) {
+                hi.verifikasiFinance = 'Terverifikasi';
+                hi.isAddedToPendapatan = true;
+                changed = true;
+              }
+            }
+          });
+          if (changed) {
+            localStorage.setItem('accounting_history_invoice_data_v1', JSON.stringify(hiList));
+          }
+        } catch (e) {}
+      }
+
       function saveData() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(pndData));
           window.dispatchEvent(new CustomEvent('pendapatanUpdated', { detail: pndData }));
           syncPendapatanToProfitProjectBrand(pndData);
+          syncPendapatanToHistoryInvoice(pndData);
         } catch (e) {
           try {
             const compact = (Array.isArray(pndData) ? pndData : []).map(function (it) {
@@ -5332,6 +5279,13 @@
           autoCalcTagihan();
         }
 
+        const wrapHi = document.getElementById('wrapHistoryInvoice');
+        const chkHi = document.getElementById('chkHistoryInvoice');
+        const searchHi = document.getElementById('searchHistoryInvoice');
+        if (wrapHi) wrapHi.classList.remove('is-open');
+        if (chkHi) chkHi.checked = false;
+        if (searchHi) searchHi.value = '';
+
         openModal(formModal);
       }
 
@@ -6117,6 +6071,177 @@
         updateSummaryCards();
         updateInvoiceDatalist();
       });
+
+      function getHistoryInvoiceList() {
+        try {
+          const raw = localStorage.getItem('accounting_history_invoice_data_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              return parsed.filter(function (hi) {
+                if (!hi || !hi.noInvoice) return false;
+                return String(hi.statusInvoice || '').trim().toLowerCase() !== 'dibatalkan';
+              });
+            }
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function renderHistoryInvoiceDropdown(keyword) {
+        const listEl = document.getElementById('listHistoryInvoice');
+        if (!listEl) return;
+        const editId = document.getElementById('pndEditId') ? document.getElementById('pndEditId').value : '';
+        const usedInPendapatan = new Set(
+          (Array.isArray(pndData) ? pndData : [])
+            .filter(function (p) { return p && p.noInvoice && (!editId || String(p.id) !== String(editId)); })
+            .map(function (p) { return String(p.noInvoice).trim().toLowerCase(); })
+        );
+        const q = String(keyword || '').trim().toLowerCase();
+        const items = getHistoryInvoiceList().filter(function (hi) {
+          const invKey = String(hi.noInvoice || '').trim().toLowerCase();
+          if (usedInPendapatan.has(invKey)) return false;
+          if (!q) return true;
+          return invKey.includes(q) ||
+                 String(hi.namaCustomer || '').toLowerCase().includes(q);
+        });
+        if (items.length === 0) {
+          listEl.innerHTML = '<div style="padding: 12px 10px; font-size: 12px; color: #94a3b8; text-align: center; font-style: italic;">Tidak ada data nomor invoice di History Invoice.</div>';
+          return;
+        }
+        listEl.innerHTML = items.map(function (hi) {
+          const nom = Number(hi.nilaiInvoice) || 0;
+          return '<div class="pnd-inv-item" data-hi-inv="' + escapeHtml(hi.noInvoice) + '">' +
+            '<div class="pnd-inv-item__top">' +
+              '<span class="pnd-inv-item__code">' + escapeHtml(hi.noInvoice) + '</span>' +
+              '<span class="pnd-inv-item__amount">' + escapeHtml(formatRupiah(nom)) + '</span>' +
+            '</div>' +
+            '<div class="pnd-inv-item__sub">' + escapeHtml(hi.namaCustomer || '-') + (hi.tglInvoice ? ' &bull; ' + escapeHtml(hi.tglInvoice) : '') + '</div>' +
+          '</div>';
+        }).join('');
+
+        listEl.querySelectorAll('.pnd-inv-item').forEach(function (el) {
+          el.addEventListener('click', function () {
+            const invCode = this.getAttribute('data-hi-inv');
+            const selected = getHistoryInvoiceList().find(function (x) {
+              return String(x.noInvoice) === String(invCode);
+            });
+            if (selected) {
+              const noInvEl = document.getElementById('pndNoInvoice');
+              if (noInvEl) noInvEl.value = selected.noInvoice || '';
+              const custEl = document.getElementById('pndCustomer');
+              if (custEl && selected.namaCustomer) custEl.value = selected.namaCustomer;
+              if (selected.tglInvoice) setBisaDateValue(document.getElementById('pndTglPengakuan'), selected.tglInvoice);
+              if (selected.tglJatuhTempo) setBisaDateValue(document.getElementById('pndJatuhTempo'), selected.tglJatuhTempo);
+              const ketEl = document.getElementById('pndKeterangan');
+              if (ketEl && selected.keterangan) ketEl.value = selected.keterangan;
+              const dppEl = document.getElementById('pndDpp');
+              if (dppEl && Number(selected.nilaiInvoice) > 0) {
+                dppEl.value = formatRupiah(Number(selected.nilaiInvoice));
+                autoCalcTagihan();
+              }
+            }
+            const wrapHi = document.getElementById('wrapHistoryInvoice');
+            if (wrapHi) wrapHi.classList.remove('is-open');
+          });
+        });
+      }
+
+      (function initHistoryInvoicePicker() {
+        const wrapHi = document.getElementById('wrapHistoryInvoice');
+        const chkHi = document.getElementById('chkHistoryInvoice');
+        const searchHi = document.getElementById('searchHistoryInvoice');
+        const noInvEl = document.getElementById('pndNoInvoice');
+        if (!wrapHi || !chkHi) return;
+
+        let savedManualInv = '';
+
+        chkHi.addEventListener('change', function () {
+          if (this.checked) {
+            if (noInvEl) {
+              savedManualInv = noInvEl.value;
+              noInvEl.value = '';
+              noInvEl.placeholder = 'Pilih No. Invoice di bawah...';
+            }
+            renderHistoryInvoiceDropdown(searchHi ? searchHi.value : '');
+            wrapHi.classList.add('is-open');
+            if (searchHi) setTimeout(function () { searchHi.focus(); }, 30);
+          } else {
+            wrapHi.classList.remove('is-open');
+            if (noInvEl) {
+              noInvEl.placeholder = 'INV-202609-001';
+              if (!noInvEl.value.trim()) {
+                noInvEl.value = savedManualInv || generateNextInvoiceNumber();
+              }
+            }
+          }
+        });
+
+        if (searchHi) {
+          searchHi.addEventListener('input', function () {
+            renderHistoryInvoiceDropdown(this.value);
+          });
+        }
+
+        document.addEventListener('click', function (e) {
+          if (wrapHi.classList.contains('is-open') && !wrapHi.contains(e.target) && e.target !== chkHi && !chkHi.contains(e.target)) {
+            wrapHi.classList.remove('is-open');
+            if (noInvEl && !noInvEl.value.trim()) {
+              chkHi.checked = false;
+              noInvEl.placeholder = 'INV-202609-001';
+              noInvEl.value = savedManualInv || generateNextInvoiceNumber();
+            }
+          }
+        });
+      })();
+
+      // Migrasi satu kali nomor invoice History Invoice beserta 1 data di Pendapatan agar sinkron
+      (function migrateRenamedHistoryInvoices() {
+        try {
+          if (localStorage.getItem('accounting_history_invoice_rename_v2') === 'true') return;
+          const map = {
+            'INV-202611-001': 'INV-123456-001',
+            'INV-202611-002': 'INV-123456-002',
+            'INV-202611-003': 'INV-123456-003',
+            'INV-202611-004': 'INV-123456-004',
+            'INV-202611-005': 'INV-123456-005',
+            'INV-202611-006': 'INV-123456-006',
+            'INV-202611-007': 'INV-123456-007',
+            'INV-202612-001': 'INV-123456-008',
+            'INV-202612-002': 'INV-123456-009',
+            'INV-202612-003': 'INV-123456-010',
+            'INV-202612-011': 'INV-123456-001',
+            'INV-202612-012': 'INV-123456-002',
+            'INV-202612-013': 'INV-123456-003',
+            'INV-202612-014': 'INV-123456-004',
+            'INV-202612-015': 'INV-123456-005',
+            'INV-202612-016': 'INV-123456-006',
+            'INV-202612-017': 'INV-123456-007',
+            'INV-202612-018': 'INV-123456-008',
+            'INV-202612-019': 'INV-123456-009',
+            'INV-202612-020': 'INV-123456-010'
+          };
+          const rawHi = localStorage.getItem('accounting_history_invoice_data_v1');
+          if (rawHi) {
+            const hiList = JSON.parse(rawHi);
+            if (Array.isArray(hiList)) {
+              hiList.forEach(function (hi) {
+                if (hi && hi.noInvoice && map[hi.noInvoice]) hi.noInvoice = map[hi.noInvoice];
+              });
+              localStorage.setItem('accounting_history_invoice_data_v1', JSON.stringify(hiList));
+            }
+          }
+          let pndChanged = false;
+          pndData.forEach(function (p) {
+            if (p && p.noInvoice && map[p.noInvoice]) {
+              p.noInvoice = map[p.noInvoice];
+              pndChanged = true;
+            }
+          });
+          if (pndChanged) saveData();
+          localStorage.setItem('accounting_history_invoice_rename_v2', 'true');
+        } catch (e) {}
+      })();
 
       // Render awal & inisialisasi dropdown
       renderCoaDropdownItems();

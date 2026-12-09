@@ -3094,7 +3094,7 @@
                         <option value="income">INV &mdash; Semua Pemasukan</option>
                         <option value="expense">EXP &mdash; Semua Pengeluaran</option>
                         <option value="invoice">Invoice Pendapatan (INV-...)</option>
-                        <option value="pengeluaran">Pengeluaran &amp; Beban (PB-... / EXP-...)</option>
+                        <option value="pengeluaran">Pengeluaran &amp; Beban (EXP-... / PB-...)</option>
                       </select>
                     </div>
                   </div>
@@ -3644,9 +3644,9 @@
       function getRealPendapatanList() {
         try {
           const rawPnd = localStorage.getItem('accounting_pendapatan_data_v1');
-          if (rawPnd) {
+          if (rawPnd !== null) {
             const parsedPnd = JSON.parse(rawPnd);
-            if (Array.isArray(parsedPnd) && parsedPnd.length > 0) {
+            if (Array.isArray(parsedPnd)) {
               return parsedPnd.filter(Boolean);
             }
           }
@@ -3782,52 +3782,7 @@
             const coa1005 = coas.find(function(c) { return String(c.kode) === '1005'; }) || {};
             const coa1006 = coas.find(function(c) { return String(c.kode) === '1006'; }) || {};
 
-            parsed = [
-              {
-                id: 'kb-1',
-                tanggal: '2026-09-01',
-                idTransaksi: 'KB-2609-001',
-                jenis: 'Pendapatan',
-                kodeCoa: '1002',
-                keterangan: 'Penerimaan Pembayaran Campaign Brand',
-                uangMasuk: 15500000,
-                uangKeluar: 0,
-                saldoAkun: 465500000,
-                referensi: 'INV-202609-002',
-                rekonsiliasi: 'Sesuai',
-                projectBrand: '7691348184035411734 | Campaign Brand A',
-                divisi: 'Operasional',
-                arusKas: 'Operasional',
-                namaBank: coa1002.namaBank || 'BCA',
-                nomorRekening: coa1002.nomorRekening || '2092026028',
-                atasNama: coa1002.atasNama || 'PT BISA MEDIA GRUP',
-                buktiUrl: 'detail_tracking_jualan.png',
-                statusCoa: 'Aktif',
-                akunBankLama: 'BCA (Bank Central Asia)'
-              },
-              {
-                id: 'kb-2',
-                tanggal: '2026-09-02',
-                idTransaksi: 'KB-2609-002',
-                jenis: 'Pendapatan',
-                kodeCoa: '1003',
-                keterangan: 'Management Fee MCN Kreator',
-                uangMasuk: 748155,
-                uangKeluar: 0,
-                saldoAkun: 280748155,
-                referensi: 'INV-202609-001',
-                rekonsiliasi: 'Sesuai',
-                projectBrand: '7691348184035411733 | Seluruh Kreator MCN',
-                divisi: 'MCN',
-                arusKas: 'Operasional',
-                namaBank: coa1003.namaBank || 'BCA',
-                nomorRekening: coa1003.nomorRekening || '2091139784',
-                atasNama: coa1003.atasNama || 'SYAHRUL MUHARROM',
-                buktiUrl: 'detail_tracking_jualan.png',
-                statusCoa: 'Aktif',
-                akunBankLama: 'BCA (Bank Central Asia)'
-              }
-            ];
+            parsed = [];
             localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
             localStorage.setItem(STORAGE_KEY + '_demo2_v1', 'true');
           } else if (Array.isArray(parsed) && !localStorage.getItem(STORAGE_KEY + '_demo2_v1')) {
@@ -3881,6 +3836,41 @@
             return it;
           }).filter(Boolean);
 
+          // Migrasi satu kali referensi invoice lama pada transaksi Kas & Bank ke format INV-123456-xxx
+          try {
+            if (localStorage.getItem('accounting_history_invoice_rename_kb_v1') !== 'true') {
+              const invMap = {
+                'INV-202611-001': 'INV-123456-001',
+                'INV-202611-002': 'INV-123456-002',
+                'INV-202611-003': 'INV-123456-003',
+                'INV-202611-004': 'INV-123456-004',
+                'INV-202611-005': 'INV-123456-005',
+                'INV-202611-006': 'INV-123456-006',
+                'INV-202611-007': 'INV-123456-007',
+                'INV-202612-001': 'INV-123456-008',
+                'INV-202612-002': 'INV-123456-009',
+                'INV-202612-003': 'INV-123456-010',
+                'INV-202612-011': 'INV-123456-001',
+                'INV-202612-012': 'INV-123456-002',
+                'INV-202612-013': 'INV-123456-003',
+                'INV-202612-014': 'INV-123456-004',
+                'INV-202612-015': 'INV-123456-005',
+                'INV-202612-016': 'INV-123456-006',
+                'INV-202612-017': 'INV-123456-007',
+                'INV-202612-018': 'INV-123456-008',
+                'INV-202612-019': 'INV-123456-009',
+                'INV-202612-020': 'INV-123456-010'
+              };
+              mapped.forEach(function (it) {
+                if (it && it.referensi && invMap[it.referensi]) {
+                  it.referensi = invMap[it.referensi];
+                  hasSyncedAny = true;
+                }
+              });
+              localStorage.setItem('accounting_history_invoice_rename_kb_v1', 'true');
+            }
+          } catch (eMig) {}
+
           // Selalu hitung ulang saldo akun berjalan berdasarkan Saldo Akun di Arus Kas
           mapped = recalculateRunningBalances(mapped);
 
@@ -3899,11 +3889,11 @@
       function syncArusKasSaldoStorage(customData) {
         const sourceData = customData || kbData || [];
         const BASE_ACCOUNTS = {
-          kasKecil: 15000000,
-          bca1: 450000000,
-          bca2: 280000000,
-          seabank: 125000000,
-          bni: 95000000
+          kasKecil: 1000000,
+          bca1: 1000000,
+          bca2: 1000000,
+          seabank: 1000000,
+          bni: 1000000
         };
         const currentAccounts = Object.assign({}, BASE_ACCOUNTS);
         sourceData.forEach(function (it) {
@@ -4001,10 +3991,7 @@
       }
 
       function getPendapatanDppMapForProfit() {
-        return getBrandNominalMapForProfit('accounting_pendapatan_data_v1', [
-          { projectBrand: 'Seluruh Kreator MCN', dpp: 748155 },
-          { projectBrand: 'Campaign Brand A', dpp: 15500000 }
-        ], function (p) { return p.dpp; });
+        return getBrandNominalMapForProfit('accounting_pendapatan_data_v1', [], function (p) { return p.dpp; });
       }
 
       function reconcileExpenseStorageWithApprovalForProfit() {
@@ -4097,10 +4084,7 @@
         });
 
         const coveredRefs = new Set();
-        const resultMap = getBrandNominalMapForProfit('accounting_pengeluaran_beban_data_v5', [
-          { idDokumen: 'EXP-2609-001', projectBrand: '7691348184035411735 | Shopee Mega Sale', bebanDiAkui: 30000, dpp: 30000, terbayarKas: 30000 },
-          { idDokumen: 'EXP-2609-002', projectBrand: '7691348184035411735 | Shopee Mega Sale', bebanDiAkui: 1500000, dpp: 1500000, terbayarKas: 1665000 }
-        ], function (b) {
+        const resultMap = getBrandNominalMapForProfit('accounting_pengeluaran_beban_data_v5', [], function (b) {
           if (!b) return 0;
           const src = String(b.source_type || b.sourceType || '').trim().toLowerCase();
           const idApr = String(b.idApproval || '').trim();
@@ -4379,19 +4363,17 @@
           totalKeluar += Number(item.uangKeluar) || 0;
         });
 
-        // Total Saldo Akun dihitung dari baseline Saldo Awal Arus Kas + mutasi bersih (totalMasuk - totalKeluar)
-        let totalSaldoAwalArusKas = 965000000;
+        // Total Saldo Akun mengambil langsung total saldo rekening per akun dari modul Arus Kas
+        let saldo = 5000000 + totalMasuk - totalKeluar;
         try {
           const raw = localStorage.getItem('accounting_arus_kas_saldo_akun_v1');
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.totalSaldo !== undefined) {
-              totalSaldoAwalArusKas = Number(parsed.totalSaldo) || 0;
+              saldo = Number(parsed.totalSaldo) || 0;
             }
           }
         } catch (e) {}
-
-        const saldo = totalSaldoAwalArusKas + totalMasuk - totalKeluar;
 
         if (cardUangMasuk) cardUangMasuk.textContent = totalMasuk > 0 ? formatRupiah(totalMasuk) : 'Rp. -';
         if (cardUangKeluar) cardUangKeluar.textContent = totalKeluar > 0 ? formatRupiah(totalKeluar) : 'Rp. -';
@@ -5304,7 +5286,7 @@
             return 1000000000000000 + (userSeq * 10000000000) + Math.floor(effectiveTs / 10);
           }
 
-          const tgl = item.tanggalPengakuan || item.tanggalInvoice || item.tanggalPengeluaran || item.tanggalRequest || item.tanggalBayar || item.tanggalPinjam || item.tanggal || item.periode;
+          const tgl = item.tanggalPengakuan || item.tanggalInvoice || item.tglInvoice || item.tanggalPengeluaran || item.tanggalRequest || item.tanggalBayar || item.tanggalPinjam || item.tanggal || item.periode;
           if (tgl && typeof tgl === 'string') {
             const parts = tgl.trim().split(/[-/]/);
             if (parts.length === 3) {
@@ -5370,23 +5352,11 @@
           console.warn('Error loading pendapatan list for referensi:', e);
         }
 
-        // 5. Ambil ID Dokumen dari Pengeluaran & Beban (termasuk sibisahadir_expenses hasil Posting Rekap Payroll)
+        // 5. Ambil ID Dokumen hanya dari Pengeluaran & Beban (accounting_pengeluaran_beban_data_v5)
         try {
-          const rawExpShared = localStorage.getItem('sibisahadir_expenses');
           const rawExp = localStorage.getItem('accounting_pengeluaran_beban_data_v5');
-          const listShared = rawExpShared ? (JSON.parse(rawExpShared) || []) : [];
-          const listLegacy = rawExp ? (JSON.parse(rawExp) || []) : [];
-          let expList = [].concat(Array.isArray(listShared) ? listShared : [], Array.isArray(listLegacy) ? listLegacy : []);
-          if (!Array.isArray(expList) || expList.length === 0) {
-            expList = [
-              { idDokumen: 'PB-2609-001', vendorKaryawan: 'BCA', keterangan: 'Admin Bank BCA', tagihanBruto: 30000, projectBrand: 'Shopee Mega Sale', divisi: 'General' },
-              { idDokumen: 'PB-2609-002', vendorKaryawan: 'Meta Ads', keterangan: 'Iklan Digital Campaign Meta Ads', tagihanBruto: 1665000, projectBrand: 'Shopee Mega Sale', divisi: 'Marketing' },
-              { idDokumen: 'PB-2609-003', vendorKaryawan: 'PT Gedung Megah', keterangan: 'Sewa Ruang Kantor Lt. 3', tagihanBruto: 4995000, projectBrand: 'Operasional Kantor', divisi: 'Operasional' },
-              { idDokumen: 'PB-2609-004', vendorKaryawan: 'CV Berkah Office', keterangan: 'Pengadaan Perlengkapan Kantor', tagihanBruto: 450000, projectBrand: 'Operasional Kantor', divisi: 'Operasional' },
-              { idDokumen: 'PB-2609-005', vendorKaryawan: 'Google Cloud', keterangan: 'Server & Cloud Hosting Database', tagihanBruto: 943500, projectBrand: 'Infrastruktur IT', divisi: 'IT' }
-            ];
-          }
-          expList.forEach(function (x, idx) {
+          const expList = rawExp ? (JSON.parse(rawExp) || []) : [];
+          (Array.isArray(expList) ? expList : []).forEach(function (x, idx) {
             const code = (x.idDokumen || x.id_dokumen || x.noDokumen || '').trim();
             if (code && !seen.has(code.toLowerCase())) {
               const lowerCode = code.toLowerCase();
@@ -5424,7 +5394,7 @@
         if (Array.isArray(kbData)) {
           kbData.forEach(function (item, idx) {
             const ref = (item.referensi || '').trim();
-            if (ref && ref !== '-' && ref !== 'Tambah Reverensi' && !/^(APR|PR|PBJ|TB|PJK)-/i.test(ref) && !seen.has(ref.toLowerCase())) {
+            if (ref && ref !== '-' && ref !== 'Tambah Reverensi' && !/^(APR|PR|PBJ|TB|PJK|EXP)-/i.test(ref) && !seen.has(ref.toLowerCase())) {
               seen.add(ref.toLowerCase());
               const isInc = ref.toUpperCase().startsWith('INV') || ref.toUpperCase().startsWith('PAY');
               result.push({
@@ -5528,9 +5498,8 @@
         const currentVal = kbReferensi ? kbReferensi.value.trim() : '';
 
         const filtered = allList.filter(function (it) {
-          // Untuk Referensi Dokumen bagian INV (Pendapatan), jika sudah ditambahkan di Kas & Bank (!it.isUnused), otomatis hilangkan dari dropdown (kecuali sedang diedit/dipilih saat ini)
-          const isInvRef = it.tipe === 'income' && it.source !== 'piutang_karyawan_direct';
-          if (isInvRef && !it.isUnused && it.kode !== currentVal) {
+          // Hilangkan semua referensi dokumen (INV maupun EXP/PB) yang sudah digunakan di Kas & Bank (kecuali sedang diedit/dipilih saat ini)
+          if (!it.isUnused && it.kode !== currentVal) {
             return false;
           }
           if (!matchesReferensiCategoryFilter(it, catFilter)) return false;
@@ -6288,25 +6257,25 @@
       /* ===== SINKRONISASI REALTIME SALDO PER AKUN DARI ARUS KAS ===== */
       function getSaldoArusKasByAkunDanRekening(namaBankOrAkun, nomorRekening, kodeCoa) {
         let accounts = {
-          kasKecil: 15000000,
-          bca1: 450000000,
-          bca2: 280000000,
-          seabank: 125000000,
-          bni: 95000000
+          kasKecil: 1000000,
+          bca1: 1000000,
+          bca2: 1000000,
+          seabank: 1000000,
+          bni: 1000000
         };
         let coaMap = {
-          '1001': 15000000,
-          '1002': 450000000,
-          '1003': 280000000,
-          '1005': 125000000,
-          '1006': 95000000
+          '1001': 1000000,
+          '1002': 1000000,
+          '1003': 1000000,
+          '1005': 1000000,
+          '1006': 1000000
         };
         let accountsList = [
-          { namaAkun: 'Kas Kecil', namaBank: 'Kas Kecil', nomorRekening: '-', kodeCoa: '1001', saldo: 15000000 },
-          { namaAkun: 'Bank BCA', namaBank: 'BCA', nomorRekening: '2092026028', kodeCoa: '1002', saldo: 450000000 },
-          { namaAkun: 'Bank BCA', namaBank: 'BCA', nomorRekening: '2091139784', kodeCoa: '1003', saldo: 280000000 },
-          { namaAkun: 'SEABANK', namaBank: 'SEABANK', nomorRekening: '901631003438', kodeCoa: '1005', saldo: 125000000 },
-          { namaAkun: 'BNI', namaBank: 'BNI', nomorRekening: '2049368973', kodeCoa: '1006', saldo: 95000000 }
+          { namaAkun: 'Kas Kecil', namaBank: 'Kas Kecil', nomorRekening: '-', kodeCoa: '1001', saldo: 1000000 },
+          { namaAkun: 'Bank BCA', namaBank: 'BCA', nomorRekening: '2092026028', kodeCoa: '1002', saldo: 1000000 },
+          { namaAkun: 'Bank BCA', namaBank: 'BCA', nomorRekening: '2091139784', kodeCoa: '1003', saldo: 1000000 },
+          { namaAkun: 'SEABANK', namaBank: 'SEABANK', nomorRekening: '901631003438', kodeCoa: '1005', saldo: 1000000 },
+          { namaAkun: 'BNI', namaBank: 'BNI', nomorRekening: '2049368973', kodeCoa: '1006', saldo: 1000000 }
         ];
 
         try {
@@ -6417,16 +6386,16 @@
       function recalculateRunningBalances(items) {
         if (!Array.isArray(items)) return [];
         const accountBalances = {
-          rek_2092026028: 450000000,
-          rek_2091139784: 280000000,
-          rek_901631003438: 125000000,
-          rek_2049368973: 95000000,
-          bank_kaskecil: 15000000,
-          coa_1001: 15000000,
-          coa_1002: 450000000,
-          coa_1003: 280000000,
-          coa_1005: 125000000,
-          coa_1006: 95000000
+          rek_2092026028: 1000000,
+          rek_2091139784: 1000000,
+          rek_901631003438: 1000000,
+          rek_2049368973: 1000000,
+          bank_kaskecil: 1000000,
+          coa_1001: 1000000,
+          coa_1002: 1000000,
+          coa_1003: 1000000,
+          coa_1005: 1000000,
+          coa_1006: 1000000
         };
 
         // Urutkan transaksi dari terlama ke terbaru agar saldo berjalan bergerak maju secara kronologis
