@@ -75,7 +75,7 @@
       var raw = localStorage.getItem(LOAN_KEY);
       if (raw) {
         var arr = JSON.parse(raw);
-        if (Array.isArray(arr) && arr.length > 0) return arr;
+        if (Array.isArray(arr)) return arr;
       }
     } catch (e) {}
     return null;
@@ -90,82 +90,7 @@
   }
 
   function getSeedData() {
-    return [
-      {
-        idPinjaman   : 'LOAN-202610-001',
-        idPinjam     : 'LOAN-202610-001',
-        tglPinjam    : '2026-10-01',
-        tanggalPinjam: '2026-10-01',
-        idKaryawan   : 'KRY-001',
-        nik          : 'BM-2024-001',
-        namaKaryawan : 'Ahmad Fauzi',
-        nama         : 'Ahmad Fauzi',
-        divisi       : 'MCN',
-        selesaiKontrak: '2027-08-01',
-        pokokPinjaman : 5000000,
-        tenorBulan   : 10,
-        tenor        : 10,
-        cicilanBulan : 500000,
-        totalBayar   : 0,
-        sisaUtang    : 5000000,
-        jatuhTempoBerikutnya: '2026-11-01',
-        jatuhTempo   : '2026-11-01',
-        status       : 'Berjalan',
-        paidPeriods  : [],
-        paymentHistory: [],
-        createdAt    : Date.now() - 7776000000,
-        updatedAt    : Date.now() - 2592000000
-      },
-      {
-        idPinjaman   : 'LOAN-202611-001',
-        idPinjam     : 'LOAN-202611-001',
-        tglPinjam    : '2026-11-01',
-        tanggalPinjam: '2026-11-01',
-        idKaryawan   : 'KRY-002',
-        nik          : 'BM-2024-002',
-        namaKaryawan : 'Raka Wijaya',
-        nama         : 'Raka Wijaya',
-        divisi       : 'Marketing & Brand',
-        selesaiKontrak: '2027-05-01',
-        pokokPinjaman : 3000000,
-        tenorBulan   : 6,
-        tenor        : 6,
-        cicilanBulan : 500000,
-        totalBayar   : 0,
-        sisaUtang    : 3000000,
-        jatuhTempoBerikutnya: '2026-12-01',
-        jatuhTempo   : '2026-12-01',
-        status       : 'Berjalan',
-        paidPeriods  : [],
-        paymentHistory: [],
-        createdAt    : Date.now() - 2592000000,
-        updatedAt    : Date.now() - 86400000
-      },
-      {
-        idPinjaman   : 'LOAN-202611-002',
-        idPinjam     : 'LOAN-202611-002',
-        tglPinjam    : '2026-11-10',
-        tanggalPinjam: '2026-11-10',
-        idKaryawan   : 'KRY-003',
-        nik          : 'BM-2024-003',
-        namaKaryawan : 'Dewi Lestari',
-        nama         : 'Dewi Lestari',
-        divisi       : 'Finance & Accounting',
-        selesaiKontrak: '2027-03-10',
-        pokokPinjaman : 2000000,
-        tenorBulan   : 4,
-        tenor        : 4,
-        cicilanBulan : 500000,
-        totalBayar   : 0,
-        sisaUtang    : 2000000,
-        jatuhTempoBerikutnya: '2026-12-10',
-        jatuhTempo   : '2026-12-10',
-        status       : 'Berjalan',
-        paidPeriods  : [],
-        createdAt    : Date.now() - 1296000000,
-        updatedAt    : Date.now() - 86400000
-      }
-    ];
+    return [];
   }
 
   function getOrInitLoans() {

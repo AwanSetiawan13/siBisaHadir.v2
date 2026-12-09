@@ -1702,9 +1702,9 @@
         try {
           for (let i = 0; i < CANDIDATE_KEYS.length; i++) {
             const raw = localStorage.getItem(CANDIDATE_KEYS[i]);
-            if (raw) {
+            if (raw !== null) {
               const parsed = JSON.parse(raw);
-              if (Array.isArray(parsed) && parsed.length > 0) {
+              if (Array.isArray(parsed)) {
                 list = parsed.slice();
                 break;
               }
@@ -1716,40 +1716,7 @@
 
         // Seed data resmi jika belum ada data di localStorage (sama persis dengan Modul Pendapatan)
         if (!list || list.length === 0) {
-          list = [
-            {
-              id: 'pnd-1',
-              idPendapatan: '7691348184035411733',
-              tanggalPengakuan: '2026-10-01',
-              customer: 'TikTok',
-              noInvoice: 'INV-202609-001',
-              kodeCoa: '4001',
-              divisi: 'MCN',
-              keterangan: 'Management Fee MCN Kreator',
-              dpp: 748155,
-              ppn: 0,
-              totalTagihan: 748155,
-              terbayarKas: 748155,
-              sisaPiutang: 0,
-              status: 'Lunas'
-            },
-            {
-              id: 'pnd-2',
-              idPendapatan: '7691348184035411734',
-              tanggalPengakuan: '2026-09-01',
-              customer: 'Campaign Brand A',
-              noInvoice: 'INV-202609-002',
-              kodeCoa: '1002',
-              divisi: 'Operasional',
-              keterangan: 'Penerimaan Pembayaran Campaign Brand',
-              dpp: 15500000,
-              ppn: 0,
-              totalTagihan: 15500000,
-              terbayarKas: 15500000,
-              sisaPiutang: 0,
-              status: 'Lunas'
-            }
-          ];
+          list = [];
         }
 
         return list;
@@ -1772,34 +1739,7 @@
 
         // Seed data resmi jika belum ada data di localStorage (sama persis dengan Modul Kas & Bank)
         if (!list || list.length === 0) {
-          list = [
-            {
-              id: 'kb-1',
-              tanggal: '2026-09-01',
-              idTransaksi: 'KB-2609-001',
-              jenis: 'Pendapatan',
-              kodeCoa: '1002',
-              keterangan: 'Penerimaan Pembayaran Campaign Brand',
-              uangMasuk: 15500000,
-              uangKeluar: 0,
-              saldoAkun: 465500000,
-              referensi: 'INV-202609-002',
-              namaBank: 'BCA (Bank Central Asia)'
-            },
-            {
-              id: 'kb-2',
-              tanggal: '2026-09-02',
-              idTransaksi: 'KB-2609-002',
-              jenis: 'Pendapatan',
-              kodeCoa: '1003',
-              keterangan: 'Management Fee MCN Kreator',
-              uangMasuk: 748155,
-              uangKeluar: 0,
-              saldoAkun: 280748155,
-              referensi: 'INV-202609-001',
-              namaBank: 'BCA (Bank Central Asia)'
-            }
-          ];
+          list = [];
         }
 
         return list;
@@ -1855,28 +1795,7 @@
 
         // Fallback seed resmi jika belum ada pengeluaran di localStorage
         if (!list || list.length === 0) {
-          list = [
-            {
-              id: 'exp-1',
-              idDokumen: 'EXP-2609-001',
-              tanggalPengakuan: '2026-09-04',
-              vendorKaryawan: 'BCA',
-              keterangan: 'Admin Bank BCA',
-              tagihanBruto: 30000,
-              bebanDiAkui: 30000,
-              statusApproval: 'Disetujui'
-            },
-            {
-              id: 'exp-2',
-              idDokumen: 'EXP-2609-002',
-              tanggalPengakuan: '2026-09-08',
-              vendorKaryawan: 'Meta Ads',
-              keterangan: 'Iklan Digital Campaign Meta Ads',
-              tagihanBruto: 1665000,
-              bebanDiAkui: 1500000,
-              statusApproval: 'Disetujui'
-            }
-          ];
+          list = [];
         }
 
         return list;
@@ -1901,13 +1820,17 @@
         // 3. PAYROLL
         let livePayrollTotal = 0;
         try {
-          const raw = localStorage.getItem(PAYROLL_KEY_1) || localStorage.getItem(PAYROLL_KEY_2);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              parsed.forEach(function (py) {
-                livePayrollTotal += (Number(py.bebanBruto) || Number(py.totalGaji) || Number(py.gajiBersih) || 0);
-              });
+          const payKeys = ['sibisahadir_payrolls', PAYROLL_KEY_1, PAYROLL_KEY_2];
+          for (let pi = 0; pi < payKeys.length; pi++) {
+            const raw = localStorage.getItem(payKeys[pi]);
+            if (raw !== null) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) {
+                parsed.forEach(function (py) {
+                  livePayrollTotal += (Number(py.bebanBruto) || Number(py.totalGaji) || Number(py.gajiBersih) || 0);
+                });
+                break;
+              }
             }
           }
         } catch (e) {}
@@ -2760,87 +2683,84 @@
               return foundSnap.ini;
             }
           }
-          const item = prevList.find(function (it) { return it.id === idNum; });
-          return item ? item.ini : fallbackVal;
+          return fallbackVal || 0;
         }
 
         // 1. PENDAPATAN -> Dari Pendapatan Fitur Laba Rugi
         const pndIni = finalPendapatan;
-        const pndLalu = getPrevValue(1, 780000000);
+        const pndLalu = getPrevValue(1, 0);
 
         // 2. TOTAL BEBAN + PAJAK -> Dari Total beban + Beban pajak penghasilan Fitur Laba Rugi
         // Pajak penghasilan PPh Final UMKM 0.5% atau PPh Badan
         const pphIni = Math.round(pndIni * 0.005);
         const totBebanPajakIni = finalBeban + pphIni;
-        const totBebanPajakLalu = getPrevValue(2, 350000000);
+        const totBebanPajakLalu = getPrevValue(2, 0);
 
         // 3. LABA BERSIH -> Dari Laba Bersih Fitur Laba Rugi
         const labaBersihIni = pndIni - totBebanPajakIni;
-        const labaBersihLalu = getPrevValue(3, 430000000);
+        const labaBersihLalu = getPrevValue(3, 0);
 
         // 4. SALDO KAS/BANK -> Dari Saldo menurut Kas & Bank Fitur Arus Kas
         const saldoKasBankIni = finalBank;
-        const saldoKasBankLalu = getPrevValue(4, 1650000000);
+        const saldoKasBankLalu = getPrevValue(4, 0);
 
         // 5. PIUTANG USAHA -> Total Sisa Piutang dalam Fitur Pendapatan
         let piutangUsahaIni = 0;
-        let hasLivePiutang = false;
         if (live.pendapatanList && live.pendapatanList.length > 0) {
           live.pendapatanList.forEach(function (p) {
             const sp = Number(p.sisaPiutang);
             if (!isNaN(sp) && sp > 0) {
               piutangUsahaIni += sp;
-              hasLivePiutang = true;
             } else if (String(p.status || '').toLowerCase().includes('belum')) {
               piutangUsahaIni += (Number(p.totalTagihan) || Number(p.dpp) || 0);
-              hasLivePiutang = true;
             }
           });
         }
-        if (!hasLivePiutang) {
-          piutangUsahaIni = (data && data.ringkasanBulanan && data.ringkasanBulanan[4]) ? data.ringkasanBulanan[4].ini : 1420000000;
-        }
-        const piutangUsahaLalu = getPrevValue(5, 1290000000);
+        const piutangUsahaLalu = getPrevValue(5, 0);
 
         // 6. UTANG VENDOR & REIMBURSEMENT -> Total Sisa Utang dalam Fitur (Modul Pengeluaran & Beban / Neraca)
         let utangVendorIni = 0;
-        let hasLiveUtang = false;
         if (live.pengeluaranList && live.pengeluaranList.length > 0) {
           live.pengeluaranList.forEach(function (b) {
             const st = String(b.statusApproval || b.status || '').toLowerCase();
             if (st.includes('tunggu') || st.includes('pending') || b.sisaUtang) {
               utangVendorIni += (Number(b.sisaUtang) || Number(b.tagihanBruto) || Number(b.nominal) || 0);
-              hasLiveUtang = true;
             }
           });
         }
-        if (!hasLiveUtang) {
-          utangVendorIni = (data && data.ringkasanBulanan && data.ringkasanBulanan[5]) ? data.ringkasanBulanan[5].ini : 580000000;
-        }
-        const utangVendorLalu = getPrevValue(6, 510000000);
+        const utangVendorLalu = getPrevValue(6, 0);
 
-        // 7. NILAI BUKU ASET -> Dari Aset tetap (neto) Fitur Neraca (Perolehan Aset Tetap - Akumulasi Penyusutan)
-        let nilaiBukuAsetIni = 4990000000;
+        // 7. NILAI BUKU ASET -> Dari Aset tetap (neto) Fitur Neraca / Daftar Aset
+        let nilaiBukuAsetIni = 0;
         try {
-          const rawAset = localStorage.getItem('accounting_penyusutan_aset_data');
-          if (rawAset) {
-            const parsedAset = JSON.parse(rawAset);
-            if (Array.isArray(parsedAset) && parsedAset.length > 0) {
-              let totPerolehan = 0;
-              let totAkum = 0;
-              parsedAset.forEach(function (a) {
-                totPerolehan += (Number(a.nilaiPerolehan) || Number(a.hargaPerolehan) || 0);
-                totAkum += (Number(a.akumAkhir) || Number(a.akumulasiPenyusutan) || 0);
+          const rawDaftarAset = localStorage.getItem('bisa_accounting_daftar_aset_data_v4');
+          if (rawDaftarAset !== null) {
+            const parsedDaftar = JSON.parse(rawDaftarAset);
+            if (Array.isArray(parsedDaftar)) {
+              parsedDaftar.forEach(function (ast) {
+                if (ast) nilaiBukuAsetIni += (Number(ast.nilaiBuku) || 0);
               });
-              if (totPerolehan > 0) nilaiBukuAsetIni = Math.max(0, totPerolehan - totAkum);
+            }
+          } else {
+            const rawAset = localStorage.getItem('accounting_penyusutan_aset_data');
+            if (rawAset) {
+              const parsedAset = JSON.parse(rawAset);
+              if (Array.isArray(parsedAset) && parsedAset.length > 0) {
+                let totPerolehan = 0;
+                let totAkum = 0;
+                parsedAset.forEach(function (a) {
+                  totPerolehan += (Number(a.nilaiPerolehan) || Number(a.hargaPerolehan) || 0);
+                  totAkum += (Number(a.akumAkhir) || Number(a.akumulasiPenyusutan) || 0);
+                });
+                if (totPerolehan > 0) nilaiBukuAsetIni = Math.max(0, totPerolehan - totAkum);
+              }
             }
           }
         } catch (e) {}
-        const nilaiBukuAsetLalu = getPrevValue(7, 5110000000);
+        const nilaiBukuAsetLalu = getPrevValue(7, 0);
 
         // 8. ARUS KAS BERSIH -> Dari Total arus kas / Arus Bersih Fitur Arus Kas
         let arusKasBersihIni = 0;
-        let hasLiveArus = false;
         if (live.kasBankList && live.kasBankList.length > 0) {
           let masuk = 0;
           let keluar = 0;
@@ -2849,16 +2769,12 @@
             keluar += (Number(it.uangKeluar) || 0);
           });
           arusKasBersihIni = masuk - keluar;
-          hasLiveArus = true;
         }
-        if (!hasLiveArus) {
-          arusKasBersihIni = (data && data.ringkasanBulanan && data.ringkasanBulanan[7]) ? data.ringkasanBulanan[7].ini : 195000000;
-        }
-        const arusKasBersihLalu = getPrevValue(8, 160000000);
+        const arusKasBersihLalu = getPrevValue(8, 0);
 
         // 9. LABA SEBELUM PAJAK -> Dari Bulan Laporan pada Laba sebelum Pajak Fitur Laba Rugi
         const labaSebelumPajakIni = pndIni - finalBeban;
-        const labaSebelumPajakLalu = getPrevValue(9, 475000000);
+        const labaSebelumPajakLalu = getPrevValue(9, 0);
 
         // Susun 9 baris indikator persis seperti gambar spesifikasi
         const rows = [
@@ -2907,10 +2823,16 @@
         // 1. Payroll Dibayar tanpa kas = Total Take Home Pay pada modul payroll - Total Uang Keluar pada modul Kas & Bank (Yang kode referensinya sama)
         let payrollList = [];
         try {
-          const rawPay = localStorage.getItem('accounting_payroll_data_v1') || localStorage.getItem('bisa_payroll_data_v1');
-          if (rawPay) {
-            const parsedPay = JSON.parse(rawPay);
-            if (Array.isArray(parsedPay)) payrollList = parsedPay;
+          const payKeys = ['sibisahadir_payrolls', 'bisa_payroll_data_v1', 'accounting_payroll_data_v1'];
+          for (let pk = 0; pk < payKeys.length; pk++) {
+            const rawPay = localStorage.getItem(payKeys[pk]);
+            if (rawPay !== null) {
+              const parsedPay = JSON.parse(rawPay);
+              if (Array.isArray(parsedPay)) {
+                payrollList = parsedPay;
+                break;
+              }
+            }
           }
         } catch (e) {}
         let totalThpPayroll = 0;

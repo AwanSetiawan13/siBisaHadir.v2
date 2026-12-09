@@ -3310,42 +3310,7 @@
 
       // Helper Relasional Lintas Modul: Mengambil daftar Pengajuan Barang & Jasa (PBJ) + fallback Approval lama
       function getPengajuanBarangJasaList() {
-        const defaultPbj = [
-          {
-            id: 'PBJ-2026-001',
-            periode: '10/11/2026',
-            kategori: 'Tagihan Berlangganan',
-            namaBarang: 'Langganan Internet Dedicated & Cloud Server',
-            qty: 1,
-            satuan: 'Paket',
-            hargaSatuan: 12500000,
-            estimasiBiaya: 12500000,
-            urgensi: 'Tinggi',
-            pic: 'Ahmad Fauzi',
-            jenis: 'Purchased',
-            statusManager: 'Disetujui',
-            statusDirektur: 'Disetujui',
-            statusFinal: 'Disetujui',
-            catatan: 'Tagihan rutin internet dan cloud server operasional'
-          },
-          {
-            id: 'PBJ-2026-002',
-            periode: '08/11/2026',
-            kategori: 'ATK',
-            namaBarang: 'Kertas HVS PaperOne A4 80gr & Tinta Printer',
-            qty: 25,
-            satuan: 'Rim',
-            hargaSatuan: 55000,
-            estimasiBiaya: 1375000,
-            urgensi: 'Sedang',
-            pic: 'Dewi Lestari',
-            jenis: 'Purchased',
-            statusManager: 'Disetujui',
-            statusDirektur: 'Disetujui',
-            statusFinal: 'Disetujui',
-            catatan: 'Stok bulanan dokumen operasional & faktur'
-          }
-        ];
+        const defaultPbj = [];
 
         let pbjArr = defaultPbj;
         try {
@@ -3401,19 +3366,13 @@
       }
 
       function getLegacyApprovalList() {
-        const canonicalApprovals = [
-          { id: 'apr-1', idApproval: 'APR-2609-001', tanggalRequest: '2026-09-04', pemohon: 'BCA', divisi: 'General', keperluan: 'Admin Bank BCA', nominal: 30000, jenis: 'Beban', statusManager: 'Disetujui', statusDirektur: 'Disetujui', statusFinal: 'Disetujui' },
-          { id: 'apr-2', idApproval: 'APR-2609-002', tanggalRequest: '2026-09-08', pemohon: 'Meta Ads', divisi: 'Marketing', keperluan: 'Iklan Digital Campaign Meta Ads', nominal: 1665000, jenis: 'Beban', statusManager: 'Disetujui', statusDirektur: 'Disetujui', statusFinal: 'Disetujui' },
-          { id: 'apr-3', idApproval: 'APR-2609-003', tanggalRequest: '2026-09-15', pemohon: 'PT Gedung Megah', divisi: 'Operasional', keperluan: 'Sewa Ruang Kantor Lt. 3', nominal: 4995000, jenis: 'Beban', statusManager: 'Disetujui', statusDirektur: 'Menunggu', statusFinal: 'Menunggu' },
-          { id: 'apr-4', idApproval: 'APR-2609-004', tanggalRequest: '2026-09-20', pemohon: 'CV Berkah Office', divisi: 'Operasional', keperluan: 'Pengadaan Perlengkapan Kantor', nominal: 450000, jenis: 'Beban', statusManager: 'Ditolak', statusDirektur: 'Ditolak', statusFinal: 'Ditolak' },
-          { id: 'apr-5', idApproval: 'APR-2609-005', tanggalRequest: '2026-10-18', pemohon: 'Google Cloud', divisi: 'IT', keperluan: 'Server & Cloud Hosting Database', nominal: 943500, jenis: 'Beban', statusManager: 'Disetujui', statusDirektur: 'Disetujui', statusFinal: 'Disetujui' }
-        ];
+        const canonicalApprovals = [];
         let arr = canonicalApprovals;
         try {
           const raw = localStorage.getItem(APPROVAL_KEY);
-          if (raw) {
+          if (raw !== null) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) arr = parsed;
+            if (Array.isArray(parsed)) arr = parsed;
           }
         } catch (e) {}
         return arr.map(function (it, idx) {
@@ -3811,60 +3770,7 @@
           }
         }
 
-        // 1. Ambil daftar Project/Brand sesuai modul Profit Project & Brand (sama persis dengan sumber tabel Profit Project & Brand)
-        try {
-          const rawKb = localStorage.getItem(KAS_BANK_KEY);
-          if (rawKb !== null) {
-            const parsedKb = JSON.parse(rawKb);
-            if (Array.isArray(parsedKb)) {
-              parsedKb.forEach(function (it) {
-                if (it && it.projectBrand) addBrand(it.projectBrand);
-              });
-            }
-          }
-        } catch (e) {}
-
-        try {
-          const rawPay = localStorage.getItem('bisa_payroll_data_v1') || localStorage.getItem('accounting_payroll_data_v1');
-          if (rawPay) {
-            const parsedPay = JSON.parse(rawPay);
-            if (Array.isArray(parsedPay)) {
-              parsedPay.forEach(function (py) {
-                if (py && py.projectBrand) addBrand(py.projectBrand);
-              });
-            }
-          }
-        } catch (e) {}
-
-        try {
-          let astList = null;
-          const rawPenyusutan = localStorage.getItem('accounting_penyusutan_aset_data');
-          if (rawPenyusutan) {
-            const parsedP = JSON.parse(rawPenyusutan);
-            if (Array.isArray(parsedP) && parsedP.length > 0) astList = parsedP;
-          }
-          if (!astList) {
-            const asetKeys = ['bisa_accounting_daftar_aset_data_v4', 'accounting_daftar_aset_data'];
-            for (let i = 0; i < asetKeys.length; i++) {
-              const rawAst = localStorage.getItem(asetKeys[i]);
-              if (rawAst) {
-                const parsedAst = JSON.parse(rawAst);
-                if (Array.isArray(parsedAst) && parsedAst.length > 0) {
-                  astList = parsedAst;
-                  break;
-                }
-              }
-            }
-          }
-          if (!astList) {
-            astList = [{ projectBrand: 'Brand Alpha' }];
-          }
-          astList.forEach(function (ast) {
-            if (ast && ast.projectBrand) addBrand(ast.projectBrand);
-          });
-        } catch (e) {}
-
-        // Fallback dari storage Profit Project & Brand jika key utama belum terisi
+        // Ambil daftar Project/Brand eksklusif dari modul Profit Project & Brand (bisa_profit_project_brand_data)
         try {
           const rawProfit = localStorage.getItem('bisa_profit_project_brand_data');
           if (rawProfit) {
@@ -3879,28 +3785,7 @@
           }
         } catch (e) {}
 
-        if (list.length === 0) {
-          try {
-            const rawRel = localStorage.getItem('accounting_kas_bank_profit_rel_v1');
-            if (rawRel) {
-              const parsedRel = JSON.parse(rawRel);
-              if (parsedRel && Array.isArray(parsedRel.brands)) {
-                parsedRel.brands.forEach(function (b) {
-                  if (b) addBrand(b.projectBrand || b.rawProjectBrand);
-                });
-              }
-            }
-          } catch (e) {}
-        }
-
-        if (list.length > 0) return list;
-        return [
-          'Campaign Brand A',
-          'Seluruh Kreator MCN',
-          'Shopee Mega Sale',
-          'Shopee Affiliate Mall',
-          'Brand Alpha'
-        ];
+        return list;
       }
 
       function getTerbayarKasForDoc(idDokumen, idApprovalOpt) {
@@ -4389,74 +4274,7 @@
 
       function loadData() {
         // Seed data default yang sudah Disetujui dan sudah dilengkapi datanya
-        const seedData = [
-          {
-            id: 'exp-1',
-            idDokumen: 'EXP-2609-001',
-            idApproval: 'APR-2609-001',
-            tanggalPengakuan: '2026-09-04',
-            vendorKaryawan: 'BCA',
-            divisi: 'General',
-            keterangan: 'Admin Bank BCA',
-            statusApproval: 'Disetujui',
-            kodeCoa: '5009',
-            namaAkunCoa: 'Beban Administrasi Bank',
-            kelompokCoa: 'Beban Operasional',
-            statusCoa: 'Aktif',
-            dpp: 30000,
-            ppn: 0,
-            tagihanBruto: 30000,
-            statusBayarLama: 'Lunas',
-            tanggalBayarLama: '2026-09-05',
-            akunLama: 'Bank BCA - 2092026028',
-            projectBrand: 'Shopee Mega Sale',
-            jenis: 'Beban',
-            bebanDiAkui: 30000,
-            terbayarKas: 30000,
-            sisaUtang: 0,
-            jatuhTempo: '2026-09-05',
-            buktiUrl: 'detail_tracking_jualan.png',
-            buktiDataUrl: '',
-            invoice: '',
-            catatan: 'Biaya admin transfer bulanan',
-            divisiPengecualian: '',
-            needsCompletion: false,
-            isEditedInPengeluaran: true
-          },
-          {
-            id: 'exp-2',
-            idDokumen: 'EXP-2609-002',
-            idApproval: 'APR-2609-002',
-            tanggalPengakuan: '2026-09-08',
-            vendorKaryawan: 'Meta Ads',
-            divisi: 'Marketing',
-            keterangan: 'Iklan Digital Campaign Meta Ads',
-            statusApproval: 'Disetujui',
-            kodeCoa: '5001',
-            namaAkunCoa: 'Beban Pemasaran & Iklan',
-            kelompokCoa: 'Beban Pemasaran',
-            statusCoa: 'Aktif',
-            dpp: 1500000,
-            ppn: 165000,
-            tagihanBruto: 1665000,
-            statusBayarLama: 'Lunas',
-            tanggalBayarLama: '2026-09-10',
-            akunLama: 'SEABANK - 901631003438',
-            projectBrand: 'Shopee Mega Sale',
-            jenis: 'Beban',
-            bebanDiAkui: 1500000,
-            terbayarKas: 1665000,
-            sisaUtang: 0,
-            jatuhTempo: '2026-09-25',
-            buktiUrl: 'detail_tracking_jualan.png',
-            buktiDataUrl: '',
-            invoice: 'INV-FB-202610',
-            catatan: 'Pengajuan campaign Facebook & Instagram Ads',
-            divisiPengecualian: '',
-            needsCompletion: false,
-            isEditedInPengeluaran: true
-          }
-        ];
+        const seedData = [];
 
         try {
           const rawShared = localStorage.getItem('sibisahadir_expenses');

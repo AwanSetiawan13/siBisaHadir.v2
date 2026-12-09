@@ -1806,10 +1806,7 @@
       const PENYUSUTAN_STORAGE_KEY = 'accounting_penyusutan_aset_data';
       const DAFTAR_ASET_STORAGE_KEYS = ['bisa_accounting_daftar_aset_data_v4', 'accounting_daftar_aset_data'];
 
-      const DEFAULT_PENYUSUTAN_FALLBACK_LIST = [
-        { id: 'AST-001', kodeAset: 'AST-001', namaAset: 'Dispenser Mini Miyako', bebanBulanIni: 5556, divisi: 'Produksi', projectBrand: '-' },
-        { id: 'AST-002', kodeAset: 'AST-002', namaAset: 'Sony Alpha A7 IV + Lens 24-70mm', bebanBulanIni: 791667, divisi: 'Kreatif', projectBrand: 'Brand Alpha' }
-      ];
+      const DEFAULT_PENYUSUTAN_FALLBACK_LIST = [];
 
       function normalizeProjectBrandName(val) {
         return String(val || '')
@@ -1860,10 +1857,7 @@
 
       function getPendapatanDppMapByBrand() {
         // Seed awal modul Pendapatan jika halaman Pendapatan belum pernah dibuka
-        return getBrandNominalMapByBrand(PENDAPATAN_STORAGE_KEY, [
-          { projectBrand: 'Seluruh Kreator MCN', dpp: 748155 },
-          { projectBrand: 'Campaign Brand A', dpp: 15500000 }
-        ], function (p) { return p.dpp; }, 'Pendapatan');
+        return getBrandNominalMapByBrand(PENDAPATAN_STORAGE_KEY, [], function (p) { return p.dpp; }, 'Pendapatan');
       }
 
       function reconcileExpenseStorageWithApproval() {
@@ -1979,20 +1973,16 @@
           });
         });
 
-        const seedExp = [
-          { idDokumen: 'EXP-2609-001', projectBrand: '7691348184035411735 | Shopee Mega Sale', bebanDiAkui: 30000, dpp: 30000, terbayarKas: 30000 },
-          { idDokumen: 'EXP-2609-002', projectBrand: '7691348184035411735 | Shopee Mega Sale', bebanDiAkui: 1500000, dpp: 1500000, terbayarKas: 1665000 }
-        ];
+        const seedExp = [];
 
         const coveredRefs = new Set();
-        // Kolom Beban di Profit hanya mengambil data yang SUDAH dikeluarkan dari Kas & Bank
+        // Kolom Beban di Profit mengambil langsung data dari modul Pengeluaran & Beban tanpa harus menunggu Kas & Bank
         const resultMap = getBrandNominalMapByBrand(BEBAN_STORAGE_KEY, seedExp, function (item) {
           if (!item) return 0;
           const isPr = isPayrollExpenseRecord(item);
           const itemRefs = [item.idDokumen, item.idApproval, item.id, item.invoice]
             .map(function (r) { return String(r || '').trim().toLowerCase(); })
             .filter(Boolean);
-          const hasKbOutflow = (parseNumericNominal(item.terbayarKas || 0) > 0) || itemRefs.some(function (r) { return kbOutflowRefs.has(r); });
 
           if (isPr) {
             itemRefs.forEach(function (k) {
@@ -2003,11 +1993,9 @@
             return 0;
           }
 
-          if (!hasKbOutflow) return 0;
-
           const val = parseNumericNominal(item.bebanDiAkui !== undefined && item.bebanDiAkui !== null && item.bebanDiAkui !== '' ? item.bebanDiAkui : item.dpp);
           const cleanPb = normalizeProjectBrandName(item.projectBrand);
-          if (cleanPb && cleanPb !== '-' && val > 0) {
+          if (cleanPb && cleanPb !== '-') {
             itemRefs.forEach(function (k) {
               coveredRefs.add(k);
               if (k.startsWith('exp-')) coveredRefs.add('pb-' + k.slice(4));
@@ -2261,6 +2249,47 @@
           }
         } catch (ePnd) {
           console.error('Error reading Pendapatan data:', ePnd);
+        }
+
+        // 1b. Utamakan juga membaca langsung dari modul Pengeluaran & Beban (accounting_pengeluaran_beban_data_v5)
+        //     Begitu data dimasukkan ke Pengeluaran & Beban, langsung masuk ke Profit Project & Brand tanpa perlu lewat Kas & Bank dulu.
+        try {
+          const rawExp = localStorage.getItem(BEBAN_STORAGE_KEY);
+          if (rawExp !== null) {
+            const parsedExp = JSON.parse(rawExp);
+            if (Array.isArray(parsedExp)) {
+              parsedExp.forEach(function (exp) {
+                if (!exp || isPayrollExpenseRecord(exp)) return;
+                const rawPb = String(exp.projectBrand || '').trim();
+                const cleanPb = normalizeProjectBrandName(rawPb);
+                if (!cleanPb || cleanPb === '-' || cleanPb.toLowerCase() === '- tanpa project / brand -') return;
+
+                const tglExp = exp.tanggalPengakuan || exp.tanggal || '';
+                const key = cleanPb.toLowerCase();
+
+                if (!aggMap.has(key)) {
+                  aggMap.set(key, {
+                    projectBrand: cleanPb,
+                    rawProjectBrand: rawPb,
+                    tanggal: tglExp,
+                    jenisSet: new Set(['Pengeluaran Beban']),
+                    txIds: []
+                  });
+                } else {
+                  const entry = aggMap.get(key);
+                  if (tglExp && (!entry.tanggal || String(tglExp) > String(entry.tanggal))) {
+                    entry.tanggal = tglExp;
+                  }
+                  entry.jenisSet.add('Pengeluaran Beban');
+                }
+                if (exp.idDokumen || exp.id) {
+                  aggMap.get(key).txIds.push(exp.idDokumen || exp.id);
+                }
+              });
+            }
+          }
+        } catch (eExp) {
+          console.error('Error reading Pengeluaran & Beban data:', eExp);
         }
 
         // 2. Lengkapi juga dari transaksi Kas & Bank jika ada Project/Brand tambahan
