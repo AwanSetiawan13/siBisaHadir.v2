@@ -940,7 +940,7 @@
       </div>
 
       <!-- ===== 2. 6 COA CARDS (TOTAL KESELURUHAN + 5 AKUN BANK & KAS, MATCHING ARUS KAS) ===== -->
-      <div class="lr-scroll-row" id="componentCardsRow">
+      <div class="lr-scroll-row" id="componentCardsRow" style="display: none;">
         <!-- 0. Total Keseluruhan Semua Akun (UI V2) -->
         <div class="lr-comp-card lr-comp-card--v2 is-selected" data-component="all" data-bank="all"
           title="Klik untuk menampilkan grafik tren semua akun">
@@ -1077,11 +1077,11 @@
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <h2 class="lr-panel-title"><em>Laba</em> Rugi</h2>
             <span id="labaRugiBankBadge"
-              style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">Semua
+              style="display: none; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">Semua
               Akun Kas &amp; Bank</span>
           </div>
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <button type="button" class="lr-btn-open-trend" id="btnOpenTrendModal" title="Buka Pop Up Grafik Tren">
+            <button type="button" class="lr-btn-open-trend" id="btnOpenTrendModal" title="Buka Pop Up Grafik Tren" style="display: none;">
               <svg viewBox="0 0 24 24"
                 style="width: 14px; height: 14px; stroke: currentColor; stroke-width: 2.2; fill: none;">
                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -1090,7 +1090,7 @@
               </svg>
               <span>Grafik Tren</span>
             </button>
-            <div class="lr-period-select-wrap">
+            <div class="lr-period-select-wrap" style="display: none;">
               <select id="periodSelector" class="lr-period-select" aria-label="Pilih Periode">
                 <option value="des2026" selected>Desember 2026</option>
                 <option value="nov2026">November 2026</option>
@@ -1905,15 +1905,6 @@
           }
         });
 
-        // Fallback jika belum ada pelepasan di list daftar aset
-        if (countDisposed === 0) {
-          const defaultData = LABA_RUGI_DATA[periodKey] || LABA_RUGI_DATA.okt2026;
-          if (defaultData && defaultData.statement && defaultData.statement.pelepasanAset) {
-            totalLabaRugiBulan = defaultData.statement.pelepasanAset.bulan || 0;
-            totalLabaRugiSejakAwal = defaultData.statement.pelepasanAset.ytd || 0;
-          }
-        }
-
         return {
           totalLabaRugiBulan: totalLabaRugiBulan,
           totalLabaRugiSejakAwal: totalLabaRugiSejakAwal,
@@ -1930,6 +1921,33 @@
       let currentCustomEndDate = '2026-10-31';
       let trendChartInstance = null;
       let donutChartInstance = null;
+
+      // Bersihkan sisa demo Payroll & Daftar Aset satu kali agar Laba Rugi 0 jika Operasional kosong
+      (function cleanupLeftoverOperasionalDemo() {
+        try {
+          if (localStorage.getItem('accounting_payroll_demo_zero_v1') !== 'true') {
+            const demoPayIds = new Set(['PAY-NOV-001', 'PAY-NOV-002', 'PAY-NOV-003', 'PAY-001', 'PAY-002', 'PR-202611-001', 'PR-202611-002', 'PR-202611-003', 'PR-202610-001', 'PR-202610-002']);
+            ['sibisahadir_payrolls', 'bisa_payroll_data_v1', 'accounting_payroll_data_v1'].forEach(function (k) {
+              const raw = localStorage.getItem(k);
+              if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                  const filtered = parsed.filter(function (it) {
+                    return it && !demoPayIds.has(String(it.id || '')) && !demoPayIds.has(String(it.idPayroll || ''));
+                  });
+                  localStorage.setItem(k, JSON.stringify(filtered));
+                }
+              }
+            });
+            localStorage.setItem('accounting_payroll_demo_zero_v1', 'true');
+          }
+          if (localStorage.getItem('bisa_accounting_daftar_aset_zero_v1') !== 'true') {
+            localStorage.setItem('bisa_accounting_daftar_aset_data_v4', '[]');
+            localStorage.setItem('accounting_penyusutan_aset_data', '[]');
+            localStorage.setItem('bisa_accounting_daftar_aset_zero_v1', 'true');
+          }
+        } catch (e) {}
+      })();
 
       /* ===== RENDER FUNCTION ===== */
       function renderDashboard() {

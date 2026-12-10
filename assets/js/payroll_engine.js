@@ -91,168 +91,7 @@
 
   /* ===== INITIAL SEED DATA ===== */
   function getInitialPayrollSeed() {
-    return [
-      {
-        id: 'PAY-NOV-001',
-        idKaryawan: 'KRY-001',
-        periode: 'November 2026',
-        nik: 'BM-2024-001',
-        nama: 'Ahmad Fauzi',
-        divisi: 'MCN',
-        gajiPokok: 5500000,
-        tunjangan: 1000000,
-        bonusLembur: 500000,
-        perjalananDinas: 250000,
-        penerimaanLainnya: 0,
-        keterlambatan: 0,
-        penguranganLainnya: 0,
-        potonganLain: 0,
-        idPinjaman: '-',
-        potonganPiutang: 0,
-        idPayroll: 'PR-202611-001',
-        projectBrand: 'Seluruh Kreator MCN',
-        bebanBruto: 7250000,
-        takeHomePay: 7250000,
-        terbayarKas: 0,
-        sisaPayroll: 7250000,
-        status: 'Draft',
-        statusPayroll: 'Draft',
-        idPengeluaran: '-',
-        id_pengeluaran: '-',
-        bukti: 'Lihat',
-        buktiName: 'Bukti Payroll',
-        createdAt: 1795400001000,
-        updatedAt: 1795400001000
-      },
-      {
-        id: 'PAY-NOV-002',
-        idKaryawan: 'KRY-002',
-        periode: 'November 2026',
-        nik: 'BM-2024-002',
-        nama: 'Raka Wijaya',
-        divisi: 'Marketing & Brand',
-        gajiPokok: 4800000,
-        tunjangan: 850000,
-        bonusLembur: 350000,
-        perjalananDinas: 0,
-        penerimaanLainnya: 150000,
-        keterlambatan: 50000,
-        penguranganLainnya: 0,
-        potonganLain: 0,
-        idPinjaman: '-',
-        potonganPiutang: 0,
-        idPayroll: 'PR-202611-002',
-        projectBrand: 'Campaign Brand A',
-        bebanBruto: 6150000,
-        takeHomePay: 6100000,
-        terbayarKas: 0,
-        sisaPayroll: 6100000,
-        status: 'Draft',
-        statusPayroll: 'Draft',
-        idPengeluaran: '-',
-        id_pengeluaran: '-',
-        bukti: 'Lihat',
-        buktiName: 'Bukti Payroll',
-        createdAt: 1795400002000,
-        updatedAt: 1795400002000
-      },
-      {
-        id: 'PAY-NOV-003',
-        idKaryawan: 'KRY-003',
-        periode: 'November 2026',
-        nik: 'BM-2024-003',
-        nama: 'Dewi Lestari',
-        divisi: 'Finance & Accounting',
-        gajiPokok: 5000000,
-        tunjangan: 900000,
-        bonusLembur: 300000,
-        perjalananDinas: 0,
-        penerimaanLainnya: 0,
-        keterlambatan: 0,
-        penguranganLainnya: 0,
-        potonganLain: 0,
-        idPinjaman: '-',
-        potonganPiutang: 0,
-        idPayroll: 'PR-202611-003',
-        projectBrand: 'Shopee Mega Sale',
-        bebanBruto: 6200000,
-        takeHomePay: 6200000,
-        terbayarKas: 0,
-        sisaPayroll: 6200000,
-        status: 'Draft',
-        statusPayroll: 'Draft',
-        idPengeluaran: '-',
-        id_pengeluaran: '-',
-        bukti: 'Lihat',
-        buktiName: 'Bukti Payroll',
-        createdAt: 1795400003000,
-        updatedAt: 1795400003000
-      },
-      {
-        id: 'PAY-001',
-        idKaryawan: 'KRY-001',
-        periode: 'Oktober 2026',
-        nik: 'BM-2024-001',
-        nama: 'Ahmad Fauzi',
-        divisi: 'MCN',
-        gajiPokok: 5000000,
-        tunjangan: 1000000,
-        bonusLembur: 500000,
-        perjalananDinas: 0,
-        penerimaanLainnya: 0,
-        keterlambatan: 0,
-        penguranganLainnya: 150000,
-        potonganLain: 150000,
-        idPinjaman: '-',
-        potonganPiutang: 0,
-        idPayroll: 'PR-202610-001',
-        projectBrand: 'Seluruh Kreator MCN',
-        bebanBruto: 6500000,
-        takeHomePay: 6350000,
-        terbayarKas: 6350000,
-        sisaPayroll: 0,
-        status: 'Lunas',
-        statusPayroll: 'Lunas',
-        idPengeluaran: 'PR-REKAP-2610',
-        id_pengeluaran: 'PR-REKAP-2610',
-        bukti: 'Lihat',
-        buktiName: 'Bukti Payroll',
-        createdAt: 1792800001000,
-        updatedAt: 1792800001000
-      },
-      {
-        id: 'PAY-002',
-        idKaryawan: 'KRY-002',
-        periode: 'Oktober 2026',
-        nik: 'BM-2024-002',
-        nama: 'Raka Wijaya',
-        divisi: 'Marketing & Brand',
-        gajiPokok: 4500000,
-        tunjangan: 750000,
-        bonusLembur: 250000,
-        perjalananDinas: 0,
-        penerimaanLainnya: 0,
-        keterlambatan: 0,
-        penguranganLainnya: 0,
-        potonganLain: 0,
-        idPinjaman: '-',
-        potonganPiutang: 0,
-        idPayroll: 'PR-202610-002',
-        projectBrand: 'Campaign Brand A',
-        bebanBruto: 5500000,
-        takeHomePay: 5500000,
-        terbayarKas: 5500000,
-        sisaPayroll: 0,
-        status: 'Lunas',
-        statusPayroll: 'Lunas',
-        idPengeluaran: 'PR-REKAP-2610',
-        id_pengeluaran: 'PR-REKAP-2610',
-        bukti: 'Lihat',
-        buktiName: 'Bukti Payroll',
-        createdAt: 1792800002000,
-        updatedAt: 1792800002000
-      }
-    ];
+    return [];
   }
 
   function getInitialExpenseSeed() {
@@ -586,21 +425,16 @@
     }
 
     if (!list || list.length === 0) {
-      list = getInitialPayrollSeed();
+      list = [];
       savePayrolls(list, true);
     } else {
-      // Pastikan ada data November 2026 Draft jika dari seed lama hanya ada 2 record Oktober 2026
-      const hasNov = list.some(function (it) {
-        return it && formatBulanTahun(it.periode).toLowerCase() === 'november 2026';
-      });
-      const isLegacyOnlyOct = list.length === 2 && list.every(function (it) {
-        return it && formatBulanTahun(it.periode).toLowerCase() === 'oktober 2026' && !it.status && !it.statusPayroll;
-      });
-      if (!hasNov && isLegacyOnlyOct) {
-        const novSeeds = getInitialPayrollSeed().filter(function (s) {
-          return s.periode === 'November 2026';
+      if (localStorage.getItem('accounting_payroll_demo_zero_v1') !== 'true') {
+        const demoPayIds = new Set(['PAY-NOV-001', 'PAY-NOV-002', 'PAY-NOV-003', 'PAY-001', 'PAY-002', 'PR-202611-001', 'PR-202611-002', 'PR-202611-003', 'PR-202610-001', 'PR-202610-002']);
+        list = list.filter(function (it) {
+          if (!it) return false;
+          return !demoPayIds.has(String(it.id || '')) && !demoPayIds.has(String(it.idPayroll || ''));
         });
-        list = novSeeds.concat(list);
+        localStorage.setItem('accounting_payroll_demo_zero_v1', 'true');
       }
       list = list.map(normalizePayrollItem).filter(Boolean);
       savePayrolls(list, true);
