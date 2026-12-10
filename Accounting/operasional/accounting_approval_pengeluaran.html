@@ -1149,6 +1149,90 @@
       display: block;
     }
 
+    /* Kotak ceklis kecil di sebelah kanan label ID Approval untuk dropdown History Invoice (EXP) */
+    .apr-inv-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 6px;
+      box-sizing: border-box;
+    }
+    .apr-inv-label-row .pnd-label {
+      margin-bottom: 0;
+    }
+    .apr-inv-label-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 1px;
+    }
+    .apr-inv-label-check input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: #0284c7;
+      cursor: pointer;
+    }
+    .apr-inv-wrap {
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .apr-inv-wrap > .pnd-input {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .apr-inv-wrap.is-open .pnd-select-dropdown {
+      display: flex;
+      flex-direction: column;
+      min-width: 310px;
+      max-height: 250px;
+      left: 0;
+      right: auto;
+      padding: 6px;
+    }
+    .apr-inv-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .apr-inv-item:last-child {
+      border-bottom: none;
+    }
+    .apr-inv-item:hover {
+      background: #f0f9ff;
+    }
+    .apr-inv-item__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .apr-inv-item__code {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0284c7;
+    }
+    .apr-inv-item__amount {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .apr-inv-item__sub {
+      font-size: 11.5px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .pnd-select-option {
       padding: 7px 12px;
       font-size: 12.5px;
@@ -2290,8 +2374,21 @@
             <div class="pnd-form-grid">
               <!-- Baris 1: ID Approval, Tanggal Request, Pemohon -->
               <div class="pnd-field">
-                <label class="pnd-label" for="pndIdApproval">ID Approval</label>
-                <input type="text" id="pndIdApproval" class="pnd-input pnd-input-readonly" placeholder="Otomatis (AI Auto Increment)" readonly tabindex="-1" required />
+                <div class="apr-inv-label-row">
+                  <label class="pnd-label" for="pndIdApproval">ID Approval</label>
+                  <label class="apr-inv-label-check" for="chkHistoryExpInvoice" title="Pilih No. Invoice (EXP) dari History Invoice">
+                    <input type="checkbox" id="chkHistoryExpInvoice" />
+                  </label>
+                </div>
+                <div class="apr-inv-wrap" id="wrapHistoryExpInvoice">
+                  <input type="text" id="pndIdApproval" class="pnd-input pnd-input-readonly" placeholder="Otomatis (AI Auto Increment)" readonly tabindex="-1" required />
+                  <div class="pnd-select-dropdown" id="dropdownHistoryExpInvoice">
+                    <div style="padding: 4px 4px 6px;">
+                      <input type="text" id="searchHistoryExpInvoice" class="pnd-input" style="height: 32px; font-size: 12px; padding: 0 10px;" placeholder="Cari No. Invoice (EXP) / Vendor..." autocomplete="off" />
+                    </div>
+                    <div id="listHistoryExpInvoice" style="max-height: 190px; overflow-y: auto;"></div>
+                  </div>
+                </div>
               </div>
               <div class="pnd-field">
                 <label class="pnd-label" for="pndTanggalRequest">Tanggal Request</label>
@@ -2949,10 +3046,40 @@
         }
       }
 
+      function syncApprovalToHistoryInvoice(list) {
+        try {
+          const rawHi = localStorage.getItem('accounting_history_invoice_data_v1');
+          if (!rawHi) return;
+          const hiList = JSON.parse(rawHi);
+          if (!Array.isArray(hiList)) return;
+          const aprSet = new Set(
+            (Array.isArray(list) ? list : [])
+              .map(function (a) { return a && a.idApproval ? String(a.idApproval).trim().toLowerCase() : ''; })
+              .filter(function (k) { return k && k.startsWith('exp-'); })
+          );
+          let changed = false;
+          hiList.forEach(function (hi) {
+            if (!hi || !hi.noInvoice) return;
+            const k = String(hi.noInvoice).trim().toLowerCase();
+            if (aprSet.has(k)) {
+              if (hi.verifikasiFinance !== 'Terverifikasi' || hi.isAddedToPendapatan !== true) {
+                hi.verifikasiFinance = 'Terverifikasi';
+                hi.isAddedToPendapatan = true;
+                changed = true;
+              }
+            }
+          });
+          if (changed) {
+            localStorage.setItem('accounting_history_invoice_data_v1', JSON.stringify(hiList));
+          }
+        } catch (e) {}
+      }
+
       function saveData(prevSnapshotMap) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
           syncApprovalToPengeluaranAndProfit(prevSnapshotMap);
+          syncApprovalToHistoryInvoice(appData);
         } catch (e) {
           console.error('Error saving data:', e);
         }
@@ -3767,6 +3894,13 @@
         }
 
         openModal(formModal);
+        const wrapExpHi = document.getElementById('wrapHistoryExpInvoice');
+        const chkExpHi = document.getElementById('chkHistoryExpInvoice');
+        const searchExpHi = document.getElementById('searchHistoryExpInvoice');
+        if (wrapExpHi) wrapExpHi.classList.remove('is-open');
+        if (chkExpHi) chkExpHi.checked = false;
+        if (searchExpHi) searchExpHi.value = '';
+        if (pndIdApproval) pndIdApproval.placeholder = 'Otomatis (AI Auto Increment)';
       }
 
       /* Open Detail (Lihat - Sesuai Gambar 3) */
@@ -4489,6 +4623,134 @@
       window.addEventListener('accounting_divisi_changed', function () {
         renderDivisiDropdownItems();
       });
+
+      function getHistoryExpInvoiceList() {
+        try {
+          const raw = localStorage.getItem('accounting_history_invoice_data_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              return parsed.filter(function (hi) {
+                if (!hi || !hi.noInvoice) return false;
+                if (!/^EXP-/i.test(String(hi.noInvoice).trim())) return false;
+                return String(hi.statusInvoice || '').trim().toLowerCase() !== 'dibatalkan';
+              });
+            }
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function renderHistoryExpInvoiceDropdown(keyword) {
+        const listEl = document.getElementById('listHistoryExpInvoice');
+        if (!listEl) return;
+        const editId = pndEditId ? pndEditId.value : '';
+        const usedCodes = new Set(
+          (Array.isArray(appData) ? appData : [])
+            .filter(function (it) { return it && it.idApproval && (!editId || String(it.id) !== String(editId)); })
+            .map(function (it) { return String(it.idApproval).trim().toLowerCase(); })
+        );
+        const q = String(keyword || '').trim().toLowerCase();
+        const items = getHistoryExpInvoiceList().filter(function (hi) {
+          const codeKey = String(hi.noInvoice || '').trim().toLowerCase();
+          if (usedCodes.has(codeKey)) return false;
+          if (!q) return true;
+          return codeKey.includes(q) ||
+                 String(hi.namaCustomer || '').toLowerCase().includes(q) ||
+                 String(hi.keterangan || '').toLowerCase().includes(q);
+        });
+        if (items.length === 0) {
+          listEl.innerHTML = '<div style="padding: 12px 10px; font-size: 12px; color: #94a3b8; text-align: center; font-style: italic;">Tidak ada No. Invoice (EXP) tersedia di History Invoice.</div>';
+          return;
+        }
+        listEl.innerHTML = items.map(function (hi) {
+          const nom = Number(hi.nilaiInvoice) || 0;
+          return '<div class="apr-inv-item" data-exp-inv="' + escapeHtml(hi.noInvoice) + '">' +
+            '<div class="apr-inv-item__top">' +
+              '<span class="apr-inv-item__code">' + escapeHtml(hi.noInvoice) + '</span>' +
+              '<span class="apr-inv-item__amount">' + escapeHtml(formatRupiah(nom)) + '</span>' +
+            '</div>' +
+            '<div class="apr-inv-item__sub">' + escapeHtml(hi.namaCustomer || '-') + (hi.tglInvoice ? ' &bull; ' + escapeHtml(hi.tglInvoice) : '') + '</div>' +
+          '</div>';
+        }).join('');
+
+        listEl.querySelectorAll('.apr-inv-item').forEach(function (el) {
+          el.addEventListener('click', function () {
+            const code = this.getAttribute('data-exp-inv');
+            const selected = getHistoryExpInvoiceList().find(function (x) {
+              return String(x.noInvoice) === String(code);
+            });
+            if (selected) {
+              if (pndIdApproval) {
+                pndIdApproval.value = selected.noInvoice || '';
+                pndIdApproval.placeholder = 'Otomatis (AI Auto Increment)';
+              }
+              if (selected.tglInvoice && pndTanggalRequest) setBisaDateValue(pndTanggalRequest, selected.tglInvoice);
+              if (selected.namaCustomer) {
+                setPemohonVal(selected.namaCustomer);
+              }
+              if (pndDivisi) {
+                pndDivisi.value = '-';
+              }
+              if (pndKeperluan && (selected.keterangan || selected.namaCustomer)) {
+                pndKeperluan.value = selected.keterangan || selected.namaCustomer;
+              }
+              if (pndNominal && Number(selected.nilaiInvoice) > 0) {
+                pndNominal.value = formatRupiah(Number(selected.nilaiInvoice));
+              }
+            }
+            const wrapExpHi = document.getElementById('wrapHistoryExpInvoice');
+            if (wrapExpHi) wrapExpHi.classList.remove('is-open');
+          });
+        });
+      }
+
+      (function initHistoryExpInvoicePicker() {
+        const wrapExpHi = document.getElementById('wrapHistoryExpInvoice');
+        const chkExpHi = document.getElementById('chkHistoryExpInvoice');
+        const searchExpHi = document.getElementById('searchHistoryExpInvoice');
+        if (!wrapExpHi || !chkExpHi) return;
+
+        let savedAutoApr = '';
+
+        chkExpHi.addEventListener('change', function () {
+          if (this.checked) {
+            if (pndIdApproval) {
+              savedAutoApr = pndIdApproval.value;
+              pndIdApproval.value = '';
+              pndIdApproval.placeholder = 'Pilih No. Invoice (EXP) di bawah...';
+            }
+            renderHistoryExpInvoiceDropdown(searchExpHi ? searchExpHi.value : '');
+            wrapExpHi.classList.add('is-open');
+            if (searchExpHi) setTimeout(function () { searchExpHi.focus(); }, 30);
+          } else {
+            wrapExpHi.classList.remove('is-open');
+            if (pndIdApproval) {
+              pndIdApproval.placeholder = 'Otomatis (AI Auto Increment)';
+              if (!pndIdApproval.value.trim()) {
+                pndIdApproval.value = savedAutoApr || generateNextIdApproval(getBisaDateValue(pndTanggalRequest) || todayIso);
+              }
+            }
+          }
+        });
+
+        if (searchExpHi) {
+          searchExpHi.addEventListener('input', function () {
+            renderHistoryExpInvoiceDropdown(this.value);
+          });
+        }
+
+        document.addEventListener('click', function (e) {
+          if (wrapExpHi.classList.contains('is-open') && !wrapExpHi.contains(e.target) && e.target !== chkExpHi && !chkExpHi.contains(e.target)) {
+            wrapExpHi.classList.remove('is-open');
+            if (pndIdApproval && !pndIdApproval.value.trim()) {
+              chkExpHi.checked = false;
+              pndIdApproval.placeholder = 'Otomatis (AI Auto Increment)';
+              pndIdApproval.value = savedAutoApr || generateNextIdApproval(getBisaDateValue(pndTanggalRequest) || todayIso);
+            }
+          }
+        });
+      })();
 
       // Initial Render
       renderTable();

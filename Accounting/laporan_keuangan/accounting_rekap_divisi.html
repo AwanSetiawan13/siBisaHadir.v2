@@ -2335,15 +2335,7 @@
       /* ===== PENCOCOKAN DIVISI & RELASI KODE COA ===== */
       function isAliasMatch(a, b) {
         if (!a || !b) return false;
-        const x = a.toLowerCase();
-        const y = b.toLowerCase();
-        if (x === y) return true;
-        // Penanganan penamaan alias/singkatan divisi umum
-        if ((x === 'hr' && (y === 'human resource' || y === 'human resource (hr)' || y === 'head of human resource')) ||
-            (y === 'hr' && (x === 'human resource' || x === 'human resource (hr)' || x === 'head of human resource'))) {
-          return true;
-        }
-        return false;
+        return a.trim().toLowerCase() === b.trim().toLowerCase();
       }
 
       function isItemMatchDivisi(targetDiv, item, coaMap) {
@@ -2535,6 +2527,33 @@
         startDate: '',
         endDate: ''
       };
+
+      // Bersihkan sisa demo Payroll & Daftar Aset satu kali agar Rekap Divisi 0 jika Operasional kosong
+      (function cleanupLeftoverOperasionalDemo() {
+        try {
+          if (localStorage.getItem('accounting_payroll_demo_zero_v1') !== 'true') {
+            const demoPayIds = new Set(['PAY-NOV-001', 'PAY-NOV-002', 'PAY-NOV-003', 'PAY-001', 'PAY-002', 'PR-202611-001', 'PR-202611-002', 'PR-202611-003', 'PR-202610-001', 'PR-202610-002']);
+            ['sibisahadir_payrolls', 'bisa_payroll_data_v1', 'accounting_payroll_data_v1'].forEach(function (k) {
+              const raw = localStorage.getItem(k);
+              if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                  const filtered = parsed.filter(function (it) {
+                    return it && !demoPayIds.has(String(it.id || '')) && !demoPayIds.has(String(it.idPayroll || ''));
+                  });
+                  localStorage.setItem(k, JSON.stringify(filtered));
+                }
+              }
+            });
+            localStorage.setItem('accounting_payroll_demo_zero_v1', 'true');
+          }
+          if (localStorage.getItem('bisa_accounting_daftar_aset_zero_v1') !== 'true') {
+            localStorage.setItem(DAFTAR_ASET_KEY, '[]');
+            localStorage.setItem(PENYUSUTAN_KEY, '[]');
+            localStorage.setItem('bisa_accounting_daftar_aset_zero_v1', 'true');
+          }
+        } catch (e) {}
+      })();
 
       // Komputasi data awal
       let rekapResult = computeRekapData();

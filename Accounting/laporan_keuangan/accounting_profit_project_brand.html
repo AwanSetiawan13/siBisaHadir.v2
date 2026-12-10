@@ -1641,6 +1641,7 @@
                 <th style="min-width: 100px; text-align: center;">Margin</th>
                 <th style="min-width: 140px;">Nilai Project</th>
                 <th style="min-width: 120px; text-align: center;">Status</th>
+                <th style="min-width: 160px;">Akun Kas</th>
                 <th class="col-sticky-action" style="width: 70px; text-align: center;">Aksi</th>
               </tr>
             </thead>
@@ -2190,6 +2191,7 @@
           margin: margin,
           limitasi: limitasi,
           status: status,
+          akunKas: opts.akunKas || '-',
           tanggal: opts.tanggal || new Date().toISOString().split('T')[0],
           periode: opts.periode || formatPeriodeFromDate(opts.tanggal),
           keterangan: opts.keterangan,
@@ -2293,7 +2295,8 @@
         }
 
         // 2. Lengkapi juga dari transaksi Kas & Bank jika ada Project/Brand tambahan
-        //    Kolom Pendapatan mengambil jumlah DPP dari modul Pendapatan; kolom Beban mengambil jumlah Beban Diakui dari modul Pengeluaran & Beban; kolom Penyusutan mengambil Beban Bulan Ini dari Penyusutan Aset.
+        //    Sekaligus kumpulkan Akun Kas untuk setiap Project/Brand yang namanya sama dengan di modul Kas & Bank
+        const akunKasMap = new Map();
         try {
           const rawKb = localStorage.getItem(KB_STORAGE_KEY);
           if (rawKb !== null) {
@@ -2306,6 +2309,24 @@
                 if (!cleanPb || cleanPb === '-' || cleanPb.toLowerCase() === '- tanpa project / brand -') return;
 
                 const key = cleanPb.toLowerCase();
+                const bankName = String(it.namaBank || '').trim();
+                const noRek = String(it.nomorRekening || '').trim();
+                const kodeCoa = String(it.kodeCoa || '').trim();
+                let akunLabel = '';
+                if (kodeCoa === '1001' || bankName.toLowerCase() === 'kas kecil') {
+                  akunLabel = 'Kas Kecil';
+                } else if (bankName && bankName !== '-') {
+                  akunLabel = (noRek && noRek !== '-') ? (bankName + ' (' + noRek + ')') : bankName;
+                } else if (noRek && noRek !== '-') {
+                  akunLabel = noRek;
+                } else if (kodeCoa) {
+                  akunLabel = 'COA ' + kodeCoa;
+                }
+                if (akunLabel) {
+                  if (!akunKasMap.has(key)) akunKasMap.set(key, new Set());
+                  akunKasMap.get(key).add(akunLabel);
+                }
+
                 if (!aggMap.has(key)) {
                   aggMap.set(key, {
                     projectBrand: cleanPb,
@@ -2413,6 +2434,8 @@
         aggMap.forEach(function (entry) {
           const jenisLabel = entry.jenisSet.size > 0 ? ': ' + Array.from(entry.jenisSet).join(', ') : '';
           const txDesc = entry.txIds.length > 0 ? (' (' + entry.txIds.length + ' transaksi' + jenisLabel + ')') : (jenisLabel ? (' (' + Array.from(entry.jenisSet).join(', ') + ')') : '');
+          const akunSet = akunKasMap.get(String(entry.projectBrand || '').toLowerCase());
+          const akunKasStr = (akunSet && akunSet.size > 0) ? Array.from(akunSet).join(', ') : '-';
           list.push(createProfitBrandRow({
             id: 'PRF-KB-' + String(idx++).padStart(3, '0'),
             projectBrand: entry.projectBrand,
@@ -2420,6 +2443,7 @@
             dppMap: dppMap,
             bebanMap: bebanMap,
             penyusutanMap: penyusutanMap,
+            akunKas: akunKasStr,
             tanggal: entry.tanggal || new Date().toISOString().split('T')[0],
             periode: formatPeriodeFromDate(entry.tanggal),
             keterangan: 'Relasi Project/Brand' + txDesc,
@@ -2597,7 +2621,7 @@
         const filtered = getFilteredData();
 
         if (filtered.length === 0) {
-          tableBody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: #94a3b8; font-style: italic; padding: 24px;">Belum ada data Project/Brand dari modul Kas &amp; Bank.</td></tr>';
+          tableBody.innerHTML = '<tr><td colspan="11" style="text-align: center; color: #94a3b8; font-style: italic; padding: 24px;">Belum ada data Project/Brand dari modul Kas &amp; Bank.</td></tr>';
           updateSummaryCards(filtered);
           return;
         }
@@ -2624,6 +2648,7 @@
             '<td class="pnd-cell-italic" style="text-align: center;"><span class="margin-badge" style="' + marginStyle + '">' + formatMarginPercent(marginVal) + '</span></td>',
             '<td class="pnd-cell-italic" style="color: #0f172a; font-weight: 600;">' + (limitasiVal === 0 ? 'Rp. 0' : escapeHtml(formatRupiah(limitasiVal))) + '</td>',
             '<td style="text-align: center;">' + renderStatusBadgeHtml(statusVal) + '</td>',
+            '<td class="pnd-cell-italic" style="color: #334155; font-weight: 500;">' + escapeHtml(item.akunKas || '-') + '</td>',
             '<td class="col-sticky-action" style="text-align: center;">' +
               '<button type="button" class="profit-action-btn" data-action-toggle="' + escapeHtml(item.id) + '" aria-label="Menu Aksi" title="Opsi">' +
                 '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="19" r="2"></circle></svg>' +
@@ -3084,7 +3109,7 @@
           } else {
             // Direct fallback
             const filtered = getFilteredData();
-            let csv = 'No,Project/Brand,Pendapatan,Beban,Penyusutan,Laba Sebelum Pajak,Margin,Nilai Project,Status\n';
+            let csv = 'No,Project/Brand,Pendapatan,Beban,Penyusutan,Laba Sebelum Pajak,Margin,Nilai Project,Status,Akun Kas\n';
             filtered.forEach(function (row, idx) {
               const limVal = row.limitasi !== undefined ? (Number(row.limitasi) || 0) : getLimitasiForBrand(row);
               const stVal = computeLimitasiStatus(limVal, row.beban, 0, row.penyusutan);
@@ -3097,7 +3122,8 @@
                 row.labaSebelumPajak,
                 formatMarginPercent(calculateMarginPercent(row.beban, limVal)),
                 limVal,
-                '"' + stVal + '"'
+                '"' + stVal + '"',
+                '"' + (row.akunKas || '-').replace(/"/g, '""') + '"'
               ].join(',') + '\n';
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });

@@ -2789,7 +2789,7 @@
   </div>
 
   <!-- ===== MODAL TAMBAH / EDIT PENGELUARAN & BEBAN (EXACT MATCH REFERENCE MOCKUP) ===== -->
-  <div id="pndFormModal" class="pnd-modal-overlay">
+  <div id="pndFormModal" class="pnd-modal-overlay" data-skip-required-alert="true">
     <div class="pnd-modal-box">
       <div class="pnd-modal-accent"></div>
 
@@ -2802,7 +2802,7 @@
 
       <div class="pnd-modal-divider"></div>
 
-      <form id="pndForm" autocomplete="off" novalidate>
+      <form id="pndForm" autocomplete="off" novalidate data-skip-required-alert="true">
         <input type="hidden" id="pndEditId" />
 
         <div class="pnd-form-grid">
@@ -3092,8 +3092,8 @@
 
         </div>
 
-        <div class="pnd-modal-footer">
-          <button type="submit" class="pnd-btn-footer-outline">Simpan</button>
+        <div class="pnd-modal-footer" style="position: relative; z-index: 20;">
+          <button type="button" id="btnSimpanPengeluaran" class="pnd-btn-footer-outline">Simpan</button>
         </div>
       </form>
     </div>
@@ -4030,7 +4030,9 @@
                 }
               }
             } else {
-              item.statusApproval = apr.statusFinal || item.statusApproval || 'Disetujui';
+              if (!item.isEditedInPengeluaran) {
+                item.statusApproval = apr.statusFinal || item.statusApproval || 'Disetujui';
+              }
               if (apr.tanggalRequest && (!item.tanggalPengakuan || item.tanggalPengakuan === '-')) {
                 item.tanggalPengakuan = apr.tanggalRequest;
               }
@@ -4043,7 +4045,7 @@
               if (apr.keperluan && (!item.keterangan || item.keterangan === '-')) {
                 item.keterangan = apr.keperluan;
               }
-              if (apr.nominal !== undefined && apr.nominal !== null && apr.nominal !== '') {
+              if (!item.isEditedInPengeluaran && apr.nominal !== undefined && apr.nominal !== null && apr.nominal !== '') {
                 const nextNom = Number(apr.nominal) || 0;
                 if (!item.tagihanBruto || item.syncedApprovalNominal !== nextNom) {
                   item.tagihanBruto = nextNom;
@@ -5479,6 +5481,15 @@
           totalPpnEl.setAttribute('tabindex', '-1');
           totalPpnEl.classList.add('pnd-input-readonly');
         }
+        const newBruto = Math.max(0, dppVal + totalPpnVal);
+        if (pndTagihanBruto) {
+          pndTagihanBruto.value = newBruto > 0 ? formatRupiah(newBruto) : 'Rp. -';
+          pndTagihanBruto.setAttribute('data-nominal', String(newBruto));
+        }
+        if (pndSisaUtang) {
+          const terbayarNow = parseRupiah(pndTerbayarKas ? pndTerbayarKas.value : 0);
+          pndSisaUtang.value = formatRupiah(Math.max(0, newBruto - terbayarNow));
+        }
         return { ppnType: ppnType, ppnNominal: totalPpnVal, vatNominal: vatNominal, whtNominal: whtNominal, totalPpn: totalPpnVal };
       }
 
@@ -5879,7 +5890,8 @@
           if (pndStatusApproval) pndStatusApproval.value = item.statusApproval || 'Disetujui';
           setDropdownVal('wrapKodeCoa', 'btnTriggerKodeCoa', 'labelKodeCoa', 'pndKodeCoa', 'optKodeCoa', item.kodeCoa, 'Pilih Kode COA');
 
-          if (pndDpp) pndDpp.value = item.dpp !== undefined && item.dpp !== 0 ? formatRupiahInput(item.dpp) : '';
+          const initDppVal = (item.dpp !== undefined && Number(item.dpp) > 0) ? Number(item.dpp) : (Number(item.tagihanBruto) || 0);
+          if (pndDpp) pndDpp.value = initDppVal > 0 ? formatRupiahInput(initDppVal) : '';
           let initPpnType = item.ppnType || '';
           if (initPpnType === 'VAT(11%) + WHT(-2%)') initPpnType = 'VAT(11%) & WHT(-2%)';
           if (!initPpnType && Number(item.ppn) > 0) {
@@ -6040,8 +6052,8 @@
         openModal(formModal);
       }
 
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
+      function handleSavePengeluaranForm(e) {
+        if (e && e.preventDefault) e.preventDefault();
 
         const editId = document.getElementById('pndEditId').value;
         const idApprovalVal = pndIdApproval ? pndIdApproval.value.trim() : '';
@@ -6069,7 +6081,7 @@
         const ppnVal = ppnCalc.ppnNominal;
         const ppnTypeVal = ppnCalc.ppnType;
         const rawTagihan = parseRupiah(pndTagihanBruto ? pndTagihanBruto.value : 0) || Number(pndTagihanBruto ? pndTagihanBruto.getAttribute('data-nominal') : 0) || 0;
-        const tagihanBruto = rawTagihan;
+        const tagihanBruto = (dppVal + ppnVal) > 0 ? (dppVal + ppnVal) : rawTagihan;
         const docIdVal = pndIdDokumen ? pndIdDokumen.value.trim() : '';
         const terbayarKas = getTerbayarKasForDoc(docIdVal, idApprovalVal);
         const sisaUtang = Math.max(0, tagihanBruto - terbayarKas);
@@ -6091,7 +6103,8 @@
           divisi: pndDivisi.value.trim(),
           keterangan: pndKeterangan.value.trim(),
           statusApproval: pndStatusApproval.value.trim() || 'Disetujui',
-          kodeCoa: cleanCoaSubmit || (existingItem && isPayrollCollectiveItem(existingItem) ? '' : '5009'),
+          kodeCoa: cleanCoaSubmit || '',
+          kode_coa: cleanCoaSubmit || '',
           isManuallyEditedCoa: Boolean(cleanCoaSubmit),
           source_type: existingItem && existingItem.source_type ? existingItem.source_type : undefined,
           sourceType: existingItem && existingItem.sourceType ? existingItem.sourceType : undefined,
@@ -6102,10 +6115,12 @@
           total_beban_bruto: existingItem && existingItem.total_beban_bruto ? existingItem.total_beban_bruto : undefined,
           total_take_home_pay: existingItem && existingItem.total_take_home_pay ? existingItem.total_take_home_pay : undefined,
           dpp: dppVal,
+          dpp_beban: dppVal,
           ppn: ppnVal,
           totalPpn: ppnCalc.totalPpn,
           ppnType: ppnTypeVal,
           tagihanBruto: tagihanBruto,
+          tagihan_bruto: tagihanBruto,
           syncedApprovalNominal: syncedApprovalNominal,
           statusBayarLama: (pndStatusBayarLama ? pndStatusBayarLama.value.trim() : ''),
           tanggalBayarLama: (pndTanggalBayarLama ? pndTanggalBayarLama.value.trim() : ''),
@@ -6113,8 +6128,11 @@
           projectBrand: pndProjectBrand.value.trim(),
           jenis: (pndJenis ? pndJenis.value.trim() : '') || 'Diproses',
           bebanDiAkui: parseRupiah(pndBebanDiAkui ? pndBebanDiAkui.value : 0) || dppVal,
+          beban_diakui: parseRupiah(pndBebanDiAkui ? pndBebanDiAkui.value : 0) || dppVal,
           terbayarKas: terbayarKas,
+          terbayar_kas: terbayarKas,
           sisaUtang: sisaUtang,
+          sisa_utang: sisaUtang,
           jatuhTempo: pndJatuhTempo.value.trim(),
           buktiUrl: tempUploadedFile,
           buktiDataUrl: tempUploadedFileDataUrl,
@@ -6133,7 +6151,10 @@
         });
 
         if (editId) {
-          const idx = pndData.findIndex(function (d) { return String(d.id) === String(editId); });
+          let idx = pndData.findIndex(function (d) { return d && String(d.id) === String(editId); });
+          if (idx === -1 && record.idDokumen) {
+            idx = pndData.findIndex(function (d) { return d && String(d.idDokumen || '').trim() === String(record.idDokumen).trim(); });
+          }
           if (idx !== -1) {
             pndData[idx] = record;
           } else {
@@ -6161,7 +6182,13 @@
             showConfirmButton: false
           });
         }
-      });
+      }
+
+      form.addEventListener('submit', handleSavePengeluaranForm);
+      const btnSimpanPengeluaran = document.getElementById('btnSimpanPengeluaran');
+      if (btnSimpanPengeluaran) {
+        btnSimpanPengeluaran.addEventListener('click', handleSavePengeluaranForm);
+      }
 
       /* ===== DETAIL MODAL (EXACT MATCH REFERENCE GAMBAR 3) ===== */
       function openDetail(item) {
