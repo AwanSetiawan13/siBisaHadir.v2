@@ -1512,46 +1512,45 @@
       display: flex;
     }
 
-    /* Kotak ceklis kecil di sebelah kanan label No. Invoice untuk dropdown History Invoice */
-    .pnd-inv-label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-    .pnd-inv-label-row .pnd-label {
-      margin-bottom: 0;
-    }
-    .pnd-inv-label-check {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 1px;
-    }
-    .pnd-inv-label-check input[type="checkbox"] {
-      width: 14px;
-      height: 14px;
-      margin: 0;
-      accent-color: #0284c7;
-      cursor: pointer;
-    }
+    /* Wrapper & trigger dropdown History Invoice pada No. Invoice */
     .pnd-inv-wrap {
       position: relative;
       width: 100%;
     }
+    .pnd-inv-trigger {
+      position: relative;
+      width: 100%;
+      cursor: pointer;
+    }
+    .pnd-inv-input {
+      padding-right: 34px !important;
+      cursor: pointer !important;
+    }
+    .pnd-inv-wrap.is-open .pnd-select-arrow {
+      transform: translateY(-50%) rotate(180deg);
+      color: #0284c7;
+    }
+    .pnd-inv-wrap.is-open .pnd-inv-input {
+      border-color: #0076C5;
+      box-shadow: 0 0 0 3px rgba(0, 118, 197, 0.12);
+    }
     .pnd-inv-wrap.is-open .pnd-select-dropdown {
       display: flex;
-      min-width: 310px;
+      left: 0;
       right: 0;
-      left: auto;
+      width: 100%;
+      min-width: 0;
+      max-height: 245px;
+      padding: 6px;
+      z-index: 150;
+      box-sizing: border-box;
     }
     .pnd-inv-item {
       display: flex;
       flex-direction: column;
       gap: 2px;
-      padding: 8px 10px;
-      border-radius: 7px;
+      padding: 7px 9px;
+      border-radius: 6px;
       cursor: pointer;
       transition: background 0.15s ease;
       border-bottom: 1px solid #f1f5f9;
@@ -2908,7 +2907,7 @@
                   </label>
                 </th>
                 <th>Customer</th>
-                <th>Project / Brand</th>
+                <th>Project</th>
                 <th>Divisi</th>
                 <th style="text-align: right;">Total Tagihan</th>
                 <th style="text-align: right;">Terbayar Kas</th>
@@ -2957,14 +2956,16 @@
           </div>
 
           <div class="pnd-field">
-            <div class="pnd-inv-label-row">
-              <label class="pnd-label" for="pndNoInvoice">No. Invoice</label>
-              <label class="pnd-inv-label-check" for="chkHistoryInvoice" title="Ambil No. Invoice dari History Invoice">
-                <input type="checkbox" id="chkHistoryInvoice" />
-              </label>
-            </div>
+            <label class="pnd-label" for="pndNoInvoice">No. Invoice</label>
             <div class="pnd-inv-wrap" id="wrapHistoryInvoice">
-              <input type="text" id="pndNoInvoice" class="pnd-input" placeholder="INV-202609-001" required />
+              <div class="pnd-inv-trigger" id="btnTriggerHistoryInvoice" title="Pilih No. Invoice dari History Invoice">
+                <input type="text" id="pndNoInvoice" class="pnd-input pnd-input-readonly pnd-inv-input" placeholder="INV-ACC-001" readonly tabindex="-1" required />
+                <span class="pnd-select-arrow">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
+              </div>
               <div class="pnd-select-dropdown" id="dropdownHistoryInvoice">
                 <div class="pnd-select-search-wrap" style="padding: 4px 4px 6px;">
                   <input type="text" id="searchHistoryInvoice" class="pnd-input" style="height: 32px; font-size: 12px; padding: 0 10px;" placeholder="Cari No. Invoice / Customer..." autocomplete="off" />
@@ -2996,8 +2997,8 @@
           </div>
 
           <div class="pnd-field">
-            <label class="pnd-label" for="pndProjectBrand">Project/Brand</label>
-            <input type="text" id="pndProjectBrand" class="pnd-input" placeholder="Project/Brand" />
+            <label class="pnd-label" for="pndProjectBrand">Project</label>
+            <input type="text" id="pndProjectBrand" class="pnd-input" placeholder="Project" />
           </div>
 
           <!-- Row 3: Kode COA, Divisi, Keterangan -->
@@ -3072,16 +3073,46 @@
           </div>
 
           <div class="pnd-field">
-            <label class="pnd-label" for="pndPpn">PPN</label>
-            <input type="text" id="pndPpn" class="pnd-input" placeholder="Rp. -" autocomplete="off" />
+            <label class="pnd-label">PPN</label>
+            <div class="pnd-select-wrap" id="wrapPpn">
+              <div class="pnd-select-btn" id="btnTriggerPpn">
+                <span id="labelPpn">Pilih PPN</span>
+                <span class="pnd-select-arrow">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
+              </div>
+              <input type="hidden" id="pndPpnType" value="" />
+              <input type="hidden" id="pndPpn" value="0" />
+              <div class="pnd-select-dropdown" id="dropdownPpn">
+                <label class="pnd-select-item">
+                  <input type="radio" name="optPpn" value="" data-label="Pilih PPN" />
+                  <span style="color: #64748b; font-style: italic;">- Tanpa PPN -</span>
+                </label>
+                <label class="pnd-select-item">
+                  <input type="radio" name="optPpn" value="VAT(11%)" data-label="VAT(11%)" />
+                  <span>VAT(11%)</span>
+                </label>
+                <label class="pnd-select-item">
+                  <input type="radio" name="optPpn" value="7%" data-label="7%" />
+                  <span>7%</span>
+                </label>
+              </div>
+            </div>
           </div>
 
+          <div class="pnd-field">
+            <label class="pnd-label" for="pndTotalPpn">Total PPN</label>
+            <input type="text" id="pndTotalPpn" class="pnd-input pnd-input-readonly" placeholder="Rp. -" readonly tabindex="-1" />
+          </div>
+
+          <!-- Row 5: Total Tagihan, Terbayar Kas, Sisa Piutang -->
           <div class="pnd-field">
             <label class="pnd-label" for="pndTotalTagihan">Total Tagihan</label>
             <input type="text" id="pndTotalTagihan" class="pnd-input pnd-input-readonly" placeholder="Rp. -" readonly tabindex="-1" />
           </div>
 
-          <!-- Row 5: Terbayar Kas, Sisa Piutang, Status -->
           <div class="pnd-field">
             <label class="pnd-label" for="pndTerbayarKas">Terbayar Kas</label>
             <input type="text" id="pndTerbayarKas" class="pnd-input pnd-input-readonly" placeholder="Rp. -" readonly tabindex="-1" />
@@ -3093,12 +3124,7 @@
             <input type="text" id="pndSisaPiutang" class="pnd-input pnd-input-readonly" placeholder="Rp. -" readonly tabindex="-1" />
           </div>
 
-          <div class="pnd-field">
-            <label class="pnd-label" for="pndStatus">Status</label>
-            <input type="text" id="pndStatus" class="pnd-input pnd-input-readonly" placeholder="Lunas" readonly tabindex="-1" />
-          </div>
-
-          <!-- Row 6 & 7: Grid 2-2 (Jatuh Tempo, PIC | Bukti) -->
+          <!-- Row 6 & 7: Grid 2-2 (Jatuh Tempo, PIC | Status, Bukti) -->
           <div class="pnd-form-subgrid-2col">
             <div class="pnd-field">
               <label class="pnd-label" for="pndJatuhTempo">Jatuh Tempo Project</label>
@@ -3131,6 +3157,11 @@
                   <!-- Diisi dinamis dari accounting_master_penanggung_jawab_v1 -->
                 </div>
               </div>
+            </div>
+
+            <div class="pnd-field">
+              <label class="pnd-label" for="pndStatus">Status</label>
+              <input type="text" id="pndStatus" class="pnd-input pnd-input-readonly" placeholder="Lunas" readonly tabindex="-1" />
             </div>
 
             <div class="pnd-field">
@@ -3196,7 +3227,7 @@
           <input type="text" id="viewPndCustomer" class="pnd-input is-muted" readonly />
         </div>
         <div class="pnd-field">
-          <label class="pnd-label">Project/Brand</label>
+          <label class="pnd-label">Project</label>
           <input type="text" id="viewPndProjectBrand" class="pnd-input is-muted" readonly />
         </div>
 
@@ -3214,7 +3245,7 @@
           <input type="text" id="viewPndKeterangan" class="pnd-input is-muted" readonly />
         </div>
 
-        <!-- Row 4: DPP, PPN, Total Tagihan -->
+        <!-- Row 4: DPP, PPN, Total PPN -->
         <div class="pnd-field">
           <label class="pnd-label">DPP</label>
           <input type="text" id="viewPndDpp" class="pnd-input is-muted" readonly />
@@ -3224,11 +3255,15 @@
           <input type="text" id="viewPndPpn" class="pnd-input is-muted" readonly />
         </div>
         <div class="pnd-field">
+          <label class="pnd-label">Total PPN</label>
+          <input type="text" id="viewPndTotalPpn" class="pnd-input is-muted" readonly />
+        </div>
+
+        <!-- Row 5: Total Tagihan, Terbayar Kas, Sisa Piutang -->
+        <div class="pnd-field">
           <label class="pnd-label">Total Tagihan</label>
           <input type="text" id="viewPndTotalTagihan" class="pnd-input is-muted" readonly />
         </div>
-
-        <!-- Row 5: Terbayar Kas, Sisa Piutang, Status -->
         <div class="pnd-field">
           <label class="pnd-label">Terbayar Kas</label>
           <input type="text" id="viewPndTerbayarKas" class="pnd-input is-muted" readonly />
@@ -3237,12 +3272,8 @@
           <label class="pnd-label">Sisa Piutang</label>
           <input type="text" id="viewPndSisaPiutang" class="pnd-input is-muted" readonly />
         </div>
-        <div class="pnd-field">
-          <label class="pnd-label">Status</label>
-          <input type="text" id="viewPndStatus" class="pnd-input is-muted" readonly />
-        </div>
 
-        <!-- Row 6 & 7: Grid 2-2 (Jatuh Tempo, PIC | Bukti) -->
+        <!-- Row 6 & 7: Grid 2-2 (Jatuh Tempo, PIC | Status, Bukti) -->
         <div class="pnd-form-subgrid-2col">
           <div class="pnd-field">
             <label class="pnd-label">Jatuh Tempo Project</label>
@@ -3251,6 +3282,10 @@
           <div class="pnd-field">
             <label class="pnd-label">PIC</label>
             <input type="text" id="viewPndPic" class="pnd-input is-muted" readonly />
+          </div>
+          <div class="pnd-field">
+            <label class="pnd-label">Status</label>
+            <input type="text" id="viewPndStatus" class="pnd-input is-muted" readonly />
           </div>
           <div class="pnd-field">
             <label class="pnd-label">Bukti</label>
@@ -4500,6 +4535,8 @@
         if (wrapKodeCoa) wrapKodeCoa.classList.remove('is-open');
         const wrapDivisi = document.getElementById('wrapDivisi');
         if (wrapDivisi) wrapDivisi.classList.remove('is-open');
+        const wrapPpn = document.getElementById('wrapPpn');
+        if (wrapPpn) wrapPpn.classList.remove('is-open');
         if (wrapAkunLama) wrapAkunLama.classList.remove('is-open');
         if (wrapPic) wrapPic.classList.remove('is-open');
         if (wrapStatusLama) wrapStatusLama.classList.remove('is-open');
@@ -4889,6 +4926,44 @@
         });
       }
 
+      const wrapPpn = document.getElementById('wrapPpn');
+      const btnTriggerPpn = document.getElementById('btnTriggerPpn');
+      function setPpnTypeValue(ppnType) {
+        const val = (ppnType || '').trim();
+        const hiddenType = document.getElementById('pndPpnType');
+        const label = document.getElementById('labelPpn');
+        if (hiddenType) hiddenType.value = val;
+        if (label) label.textContent = val || 'Pilih PPN';
+        if (btnTriggerPpn) {
+          if (val) btnTriggerPpn.classList.add('has-value');
+          else btnTriggerPpn.classList.remove('has-value');
+        }
+        document.querySelectorAll('input[name="optPpn"]').forEach(function (radio) {
+          radio.checked = String(radio.value) === String(val);
+          if (radio.parentElement) {
+            if (radio.checked) radio.parentElement.classList.add('is-selected');
+            else radio.parentElement.classList.remove('is-selected');
+          }
+        });
+      }
+      if (btnTriggerPpn && wrapPpn) {
+        btnTriggerPpn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const isOpen = wrapPpn.classList.contains('is-open');
+          closeFormDropdowns();
+          if (!isOpen) wrapPpn.classList.add('is-open');
+        });
+      }
+      document.querySelectorAll('input[name="optPpn"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          if (this.checked) {
+            setPpnTypeValue(this.value);
+            autoCalcTagihan();
+            closeFormDropdowns();
+          }
+        });
+      });
+
       function setStatusLamaValue(val) {
         const v = val || 'Belum Lunas';
         if (pndStatusLama) pndStatusLama.value = v;
@@ -4941,7 +5016,21 @@
       /* Auto calculate Rumus Biru (Total Tagihan, Terbayar Kas, Sisa Piutang, Status) */
       function autoCalcTagihan() {
         const dpp = parseRupiah(pndDpp ? pndDpp.value : 0);
-        const ppn = parseRupiah(pndPpn ? pndPpn.value : 0);
+        const ppnTypeEl = document.getElementById('pndPpnType');
+        const ppnType = ppnTypeEl ? ppnTypeEl.value.trim() : '';
+        let ppn = 0;
+        if (ppnType === 'VAT(11%)') {
+          ppn = Math.round(dpp * 0.11);
+        } else if (ppnType === '7%') {
+          ppn = Math.round(dpp * 0.07);
+        } else if (ppnType === 'VAT(11%) & WHT(-2%)' || ppnType === 'VAT(11%) + WHT(-2%)') {
+          ppn = Math.round(dpp * 0.11) - Math.round(dpp * 0.02);
+        }
+        if (pndPpn) pndPpn.value = String(ppn);
+        const totalPpnEl = document.getElementById('pndTotalPpn');
+        if (totalPpnEl) {
+          totalPpnEl.value = (ppnType && ppn > 0) ? formatRupiah(ppn) : 'Rp. -';
+        }
         const total = dpp + ppn;
 
         const invInput = document.getElementById('pndNoInvoice');
@@ -5142,48 +5231,29 @@
         return prefix + String(nextNum).padStart(3, '0');
       }
 
-      function generateNextInvoiceNumber(prefDate) {
-        // Target format persis referensi user: INV-202609-001
-        let ym = '202609';
-
-        const tglInput = document.getElementById('pndTglPengakuan');
-        const dateVal = prefDate || (tglInput ? getBisaDateValue(tglInput) : '');
-        if (dateVal && /^\d{4}-\d{2}/.test(dateVal)) {
-          ym = dateVal.slice(0, 4) + dateVal.slice(5, 7);
-        } else {
-          let foundYm = '';
-          (pndData || []).forEach(function (item) {
-            if (!item || !item.noInvoice) return;
-            const m = String(item.noInvoice).match(/INV-(\d{6})-\d+/i);
-            if (m && !foundYm) foundYm = m[1];
-          });
-          if (foundYm) ym = foundYm;
-        }
-
+      function generateNextInvoiceNumber() {
+        const prefix = 'INV-ACC-';
         let maxNum = 0;
-        const prefix = 'INV-' + ym + '-';
 
-        (pndData || []).forEach(function (item) {
-          if (!item || !item.noInvoice) return;
-          const str = String(item.noInvoice).trim();
-          if (str.toUpperCase().startsWith(prefix.toUpperCase())) {
-            const numPart = parseInt(str.slice(prefix.length), 10);
-            if (!isNaN(numPart) && numPart > maxNum) {
-              maxNum = numPart;
-            }
-          } else {
-            const match = str.match(/INV-\d{6}-(\d+)/i) || str.match(/INV-.*?(\d+)$/i);
-            if (match) {
-              const numPart = parseInt(match[1], 10);
-              if (!isNaN(numPart) && numPart > maxNum) {
-                maxNum = numPart;
-              }
-            }
+        (getHistoryInvoiceList() || []).forEach(function (hi) {
+          if (!hi || !hi.noInvoice) return;
+          const m = String(hi.noInvoice).trim().match(/^INV-[A-Z0-9]+-(\d+)$/i);
+          if (m) {
+            const numPart = parseInt(m[1], 10);
+            if (!isNaN(numPart) && numPart > maxNum) maxNum = numPart;
           }
         });
 
-        const nextNum = maxNum + 1;
-        return prefix + String(nextNum).padStart(3, '0');
+        (pndData || []).forEach(function (item) {
+          if (!item || !item.noInvoice) return;
+          const m = String(item.noInvoice).trim().match(/^INV-[A-Z0-9]+-(\d+)$/i);
+          if (m) {
+            const numPart = parseInt(m[1], 10);
+            if (!isNaN(numPart) && numPart > maxNum) maxNum = numPart;
+          }
+        });
+
+        return prefix + String(maxNum + 1).padStart(3, '0');
       }
 
       function openForm(item) {
@@ -5223,7 +5293,16 @@
           setDivisiValue(item.divisi || (coaItem ? (coaItem.devisDefault || coaItem.divisiDefault || coaItem.divisi || '') : ''));
           document.getElementById('pndKeterangan').value = item.keterangan || '';
           document.getElementById('pndDpp').value = item.dpp ? formatRupiah(item.dpp) : '';
-          document.getElementById('pndPpn').value = item.ppn ? formatRupiah(item.ppn) : '';
+          let initPpnType = item.ppnType || '';
+          if (initPpnType === 'VAT(11%) & WHT(-2%)' || initPpnType === 'VAT(11%) + WHT(-2%)') {
+            initPpnType = '7%';
+          }
+          if (!initPpnType && Number(item.ppn) > 0 && Number(item.dpp) > 0) {
+            const dppNum = Number(item.dpp);
+            const net7 = Math.round(dppNum * 0.07);
+            initPpnType = Math.abs(Number(item.ppn) - net7) <= 10 ? '7%' : 'VAT(11%)';
+          }
+          setPpnTypeValue(initPpnType);
 
           setBisaDateValue(document.getElementById('pndJatuhTempo'), item.jatuhTempo || item.hatuhTempo || '');
           document.getElementById('pndProjectBrand').value = item.projectBrand || '';
@@ -5253,7 +5332,7 @@
           setKodeCoaValue('4001', '4001 | Pendapatan MCN', 'Pendapatan MCN', 'Pendapatan', 'MCN', 'Aktif (Ya)');
           document.getElementById('pndKeterangan').value = '';
           document.getElementById('pndDpp').value = '';
-          document.getElementById('pndPpn').value = '';
+          setPpnTypeValue('');
           if (pndTotalTagihan) pndTotalTagihan.value = 'Rp. -';
           if (pndTerbayarKas) pndTerbayarKas.value = 'Rp. -';
           if (pndSisaPiutang) pndSisaPiutang.value = 'Rp. -';
@@ -5280,10 +5359,8 @@
         }
 
         const wrapHi = document.getElementById('wrapHistoryInvoice');
-        const chkHi = document.getElementById('chkHistoryInvoice');
         const searchHi = document.getElementById('searchHistoryInvoice');
         if (wrapHi) wrapHi.classList.remove('is-open');
-        if (chkHi) chkHi.checked = false;
         if (searchHi) searchHi.value = '';
 
         openModal(formModal);
@@ -5301,7 +5378,10 @@
         document.getElementById('viewPndDivisi').value = item.divisi || '-';
         document.getElementById('viewPndKeterangan').value = item.keterangan || '-';
         document.getElementById('viewPndDpp').value = formatRupiah(item.dpp);
-        document.getElementById('viewPndPpn').value = item.ppn ? formatRupiah(item.ppn) : 'Rp. 0';
+        document.getElementById('viewPndPpn').value = item.ppnType || (Number(item.ppn) > 0 ? 'VAT(11%)' : '-');
+        if (document.getElementById('viewPndTotalPpn')) {
+          document.getElementById('viewPndTotalPpn').value = Number(item.ppn) > 0 ? formatRupiah(item.ppn) : 'Rp. -';
+        }
         document.getElementById('viewPndTotalTagihan').value = formatRupiah(item.totalTagihan);
         document.getElementById('viewPndTerbayarKas').value = formatRupiah(item.terbayarKas);
         document.getElementById('viewPndSisaPiutang').value = item.sisaPiutang ? formatRupiah(item.sisaPiutang) : 'Rp. 0';
@@ -5779,7 +5859,7 @@
           'Terbayar Kas',
           'Sisa Piutang',
           'Jatuh Tempo',
-          'Project/Brand',
+          'Project',
           'PIC',
           'Status'
         ];
@@ -5944,6 +6024,7 @@
             divisi: document.getElementById('pndDivisi').value.trim(),
             keterangan: document.getElementById('pndKeterangan').value.trim(),
             dpp: calc.dpp,
+            ppnType: (document.getElementById('pndPpnType') ? document.getElementById('pndPpnType').value.trim() : ''),
             ppn: calc.ppn,
             totalTagihan: calc.totalTagihan,
             terbayarKas: calc.terbayarKas,
@@ -6018,7 +6099,7 @@
         if (!event.target.closest('.filter-dropdown-wrapper')) {
           closePopovers();
         }
-        if (!event.target.closest('#wrapDivisi') && !event.target.closest('#wrapKodeCoa') && !event.target.closest('#wrapAkunLama') && !event.target.closest('#wrapPic') && !event.target.closest('#wrapStatusLama') && !event.target.closest('#bisaDatePickerPopover') && !event.target.closest('.bisa-datepicker-wrap')) {
+        if (!event.target.closest('#wrapDivisi') && !event.target.closest('#wrapKodeCoa') && !event.target.closest('#wrapPpn') && !event.target.closest('#wrapAkunLama') && !event.target.closest('#wrapPic') && !event.target.closest('#wrapStatusLama') && !event.target.closest('#bisaDatePickerPopover') && !event.target.closest('.bisa-datepicker-wrap')) {
           closeFormDropdowns();
         }
       });
@@ -6117,7 +6198,7 @@
               '<span class="pnd-inv-item__code">' + escapeHtml(hi.noInvoice) + '</span>' +
               '<span class="pnd-inv-item__amount">' + escapeHtml(formatRupiah(nom)) + '</span>' +
             '</div>' +
-            '<div class="pnd-inv-item__sub">' + escapeHtml(hi.namaCustomer || '-') + (hi.tglInvoice ? ' &bull; ' + escapeHtml(hi.tglInvoice) : '') + '</div>' +
+            '<div class="pnd-inv-item__sub">' + escapeHtml(hi.namaCustomer || '-') + '</div>' +
           '</div>';
         }).join('');
 
@@ -6150,31 +6231,19 @@
 
       (function initHistoryInvoicePicker() {
         const wrapHi = document.getElementById('wrapHistoryInvoice');
-        const chkHi = document.getElementById('chkHistoryInvoice');
+        const btnTrigger = document.getElementById('btnTriggerHistoryInvoice');
         const searchHi = document.getElementById('searchHistoryInvoice');
-        const noInvEl = document.getElementById('pndNoInvoice');
-        if (!wrapHi || !chkHi) return;
+        if (!wrapHi || !btnTrigger) return;
 
-        let savedManualInv = '';
-
-        chkHi.addEventListener('change', function () {
-          if (this.checked) {
-            if (noInvEl) {
-              savedManualInv = noInvEl.value;
-              noInvEl.value = '';
-              noInvEl.placeholder = 'Pilih No. Invoice di bawah...';
-            }
+        btnTrigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const willOpen = !wrapHi.classList.contains('is-open');
+          if (willOpen) {
             renderHistoryInvoiceDropdown(searchHi ? searchHi.value : '');
             wrapHi.classList.add('is-open');
             if (searchHi) setTimeout(function () { searchHi.focus(); }, 30);
           } else {
             wrapHi.classList.remove('is-open');
-            if (noInvEl) {
-              noInvEl.placeholder = 'INV-202609-001';
-              if (!noInvEl.value.trim()) {
-                noInvEl.value = savedManualInv || generateNextInvoiceNumber();
-              }
-            }
           }
         });
 
@@ -6185,13 +6254,8 @@
         }
 
         document.addEventListener('click', function (e) {
-          if (wrapHi.classList.contains('is-open') && !wrapHi.contains(e.target) && e.target !== chkHi && !chkHi.contains(e.target)) {
+          if (wrapHi.classList.contains('is-open') && !wrapHi.contains(e.target)) {
             wrapHi.classList.remove('is-open');
-            if (noInvEl && !noInvEl.value.trim()) {
-              chkHi.checked = false;
-              noInvEl.placeholder = 'INV-202609-001';
-              noInvEl.value = savedManualInv || generateNextInvoiceNumber();
-            }
           }
         });
       })();
@@ -6201,26 +6265,26 @@
         try {
           if (localStorage.getItem('accounting_history_invoice_rename_v2') === 'true') return;
           const map = {
-            'INV-202611-001': 'INV-123456-001',
-            'INV-202611-002': 'INV-123456-002',
-            'INV-202611-003': 'INV-123456-003',
-            'INV-202611-004': 'INV-123456-004',
-            'INV-202611-005': 'INV-123456-005',
-            'INV-202611-006': 'INV-123456-006',
-            'INV-202611-007': 'INV-123456-007',
-            'INV-202612-001': 'INV-123456-008',
-            'INV-202612-002': 'INV-123456-009',
-            'INV-202612-003': 'INV-123456-010',
-            'INV-202612-011': 'INV-123456-001',
-            'INV-202612-012': 'INV-123456-002',
-            'INV-202612-013': 'INV-123456-003',
-            'INV-202612-014': 'INV-123456-004',
-            'INV-202612-015': 'INV-123456-005',
-            'INV-202612-016': 'INV-123456-006',
-            'INV-202612-017': 'INV-123456-007',
-            'INV-202612-018': 'INV-123456-008',
-            'INV-202612-019': 'INV-123456-009',
-            'INV-202612-020': 'INV-123456-010'
+            'INV-202611-001': 'INV-MRC-001',
+            'INV-202611-002': 'INV-MRC-002',
+            'INV-202611-003': 'INV-MRC-003',
+            'INV-202611-004': 'INV-MRC-004',
+            'INV-202611-005': 'INV-MRC-005',
+            'INV-202611-006': 'INV-MRC-006',
+            'INV-202611-007': 'INV-MRC-007',
+            'INV-202612-001': 'INV-MRC-008',
+            'INV-202612-002': 'INV-MRC-009',
+            'INV-202612-003': 'INV-MRC-010',
+            'INV-202612-011': 'INV-MRC-001',
+            'INV-202612-012': 'INV-MRC-002',
+            'INV-202612-013': 'INV-MRC-003',
+            'INV-202612-014': 'INV-MRC-004',
+            'INV-202612-015': 'INV-MRC-005',
+            'INV-202612-016': 'INV-MRC-006',
+            'INV-202612-017': 'INV-MRC-007',
+            'INV-202612-018': 'INV-MRC-008',
+            'INV-202612-019': 'INV-MRC-009',
+            'INV-202612-020': 'INV-MRC-010'
           };
           const rawHi = localStorage.getItem('accounting_history_invoice_data_v1');
           if (rawHi) {
@@ -6241,6 +6305,104 @@
           });
           if (pndChanged) saveData();
           localStorage.setItem('accounting_history_invoice_rename_v2', 'true');
+        } catch (e) {}
+      })();
+
+      // Migrasi satu kali nomor invoice Pendapatan lama (INV-YYYYMM-xxx) ke format INV-ACC-001, INV-ACC-002, dst.
+      (function migratePendapatanToInvAcc() {
+        try {
+          if (localStorage.getItem('accounting_pendapatan_inv_acc_v1') === 'true') return;
+          let maxAcc = 0;
+          (pndData || []).forEach(function (p) {
+            const m = p && p.noInvoice ? String(p.noInvoice).trim().match(/^INV-ACC-(\d+)$/i) : null;
+            if (m) maxAcc = Math.max(maxAcc, parseInt(m[1], 10) || 0);
+          });
+          const renamedMap = {};
+          let pndChanged = false;
+          (pndData || []).forEach(function (p) {
+            if (!p || !p.noInvoice) return;
+            const oldInv = String(p.noInvoice).trim();
+            if (/^INV-20\d{4}-\d+$/i.test(oldInv)) {
+              maxAcc += 1;
+              const newInv = 'INV-ACC-' + String(maxAcc).padStart(3, '0');
+              renamedMap[oldInv.toLowerCase()] = newInv;
+              p.noInvoice = newInv;
+              pndChanged = true;
+            }
+          });
+          if (pndChanged) {
+            saveData();
+            try {
+              const rawKb = localStorage.getItem('accounting_kas_bank_v2');
+              if (rawKb) {
+                const kbList = JSON.parse(rawKb);
+                if (Array.isArray(kbList)) {
+                  let kbChanged = false;
+                  kbList.forEach(function (kb) {
+                    if (kb && kb.referensi && renamedMap[String(kb.referensi).trim().toLowerCase()]) {
+                      kb.referensi = renamedMap[String(kb.referensi).trim().toLowerCase()];
+                      kbChanged = true;
+                    }
+                  });
+                  if (kbChanged) {
+                    localStorage.setItem('accounting_kas_bank_v2', JSON.stringify(kbList));
+                  }
+                }
+              }
+            } catch (eKb) {}
+          }
+          localStorage.setItem('accounting_pendapatan_inv_acc_v1', 'true');
+        } catch (e) {}
+      })();
+
+      // Migrasi satu kali agar nomor INV-ACC-* di Pendapatan melanjutkan nomor urut tertinggi dari History Invoice
+      (function migrateInvAccContinueFromHistoryInvoice() {
+        try {
+          if (localStorage.getItem('accounting_pendapatan_inv_continue_hi_v1') === 'true') return;
+          let maxHiNum = 0;
+          (getHistoryInvoiceList() || []).forEach(function (hi) {
+            const m = hi && hi.noInvoice ? String(hi.noInvoice).trim().match(/^INV-[A-Z0-9]+-(\d+)$/i) : null;
+            if (m) maxHiNum = Math.max(maxHiNum, parseInt(m[1], 10) || 0);
+          });
+          let nextNum = maxHiNum;
+          (pndData || []).forEach(function (p) {
+            const m = p && p.noInvoice ? String(p.noInvoice).trim().match(/^INV-ACC-(\d+)$/i) : null;
+            if (m) nextNum = Math.max(nextNum, parseInt(m[1], 10) || 0);
+          });
+          const renamedMap = {};
+          let pndChanged = false;
+          (pndData || []).forEach(function (p) {
+            if (!p || !p.noInvoice) return;
+            const oldInv = String(p.noInvoice).trim();
+            const m = oldInv.match(/^INV-ACC-(\d+)$/i);
+            if (m && (parseInt(m[1], 10) || 0) <= maxHiNum) {
+              nextNum += 1;
+              const newInv = 'INV-ACC-' + String(nextNum).padStart(3, '0');
+              renamedMap[oldInv.toLowerCase()] = newInv;
+              p.noInvoice = newInv;
+              pndChanged = true;
+            }
+          });
+          if (pndChanged) {
+            saveData();
+            try {
+              const rawKb = localStorage.getItem('accounting_kas_bank_v2');
+              if (rawKb) {
+                const kbList = JSON.parse(rawKb);
+                if (Array.isArray(kbList)) {
+                  let kbChanged = false;
+                  kbList.forEach(function (kb) {
+                    if (kb && kb.referensi && renamedMap[String(kb.referensi).trim().toLowerCase()]) {
+                      kb.referensi = renamedMap[String(kb.referensi).trim().toLowerCase()];
+                      kbChanged = true;
+                    }
+                  });
+                  if (kbChanged) localStorage.setItem('accounting_kas_bank_v2', JSON.stringify(kbList));
+                }
+              }
+            } catch (eKb) {}
+          }
+          localStorage.setItem('accounting_pendapatan_inv_continue_hi_v1', 'true');
         } catch (e) {}
       })();
 

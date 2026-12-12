@@ -335,7 +335,7 @@
       {
         type: 'group', label: 'Laporan Keuangan', icon: 'spreadsheet', id: 'm-acc-laporan-keuangan',
         children: [
-          { label: 'Profit Project & Brand', link: 'Accounting/laporan_keuangan/accounting_profit_project_brand.html', icon: 'trending-up' },
+          { label: 'Profit Project', link: 'Accounting/laporan_keuangan/accounting_profit_project_brand.html', icon: 'trending-up' },
           { label: 'Arus Kas', link: 'Accounting/laporan_keuangan/accounting_arus_kas.html', icon: 'banknote' },
           { label: 'Piutang', link: 'Accounting/laporan_keuangan/accounting_piutang.html', icon: 'hand-coins' },
           { label: 'Utang', link: 'Accounting/laporan_keuangan/accounting_utang.html', icon: 'credit-card' },
@@ -539,7 +539,7 @@
     return {};
   };
 
-  // Cegah browser auto-translate mengubah istilah menu seperti "Profit Project & Brand" menjadi "Proyek Keuntungan & Merek"
+  // Cegah browser auto-translate mengubah istilah menu seperti "Profit Project" menjadi "Proyek Keuntungan & Merek"
   (function disableBrowserAutoTranslateOnSidebar() {
     try {
       if (document.documentElement) {
@@ -602,7 +602,7 @@
           ? 'gap:10px;padding:7px 12px 7px 16px;'
           : 'gap:8px;padding:6px 12px 6px 28px;';
 
-        const fixedSubLabel = subFileName === 'accounting_profit_project_brand.html' ? 'Profit Project & Brand' : sub.label;
+        const fixedSubLabel = subFileName === 'accounting_profit_project_brand.html' ? 'Profit Project' : sub.label;
 
         subHtml += `
           <li style="list-style:none;margin:2px 0;padding:0;">
@@ -806,7 +806,7 @@
         font-size: 13px !important;
       }
       #app-sidebar a[href*="accounting_profit_project_brand.html"] .app-menu-label::before {
-        content: "Profit Project & Brand" !important;
+        content: "Profit Project" !important;
       }
 
       /* Konsistensi Tipografi Sidebar: semua label selalu bold (700) dengan warna seragam (#334155) di setiap modul */
@@ -1274,7 +1274,7 @@
     container.classList.add('notranslate');
     container.innerHTML = sidebarDOM;
 
-    // Pastikan nama label sidebar (khususnya "Profit Project & Brand") tetap 100% konsisten, bold, dan tidak diubah oleh auto-translate browser di modul mana pun
+    // Pastikan nama label sidebar (khususnya "Profit Project") tetap 100% konsisten, bold, dan tidak diubah oleh auto-translate browser di modul mana pun
     let isEnforcingLabels = false;
     function enforceSidebarExactLabels() {
       if (isEnforcingLabels || !container) return;
@@ -1293,13 +1293,13 @@
           }
         });
         container.querySelectorAll('a[href*="accounting_profit_project_brand.html"]').forEach(function (link) {
-          if (link.getAttribute('data-exact-label') !== 'Profit Project & Brand') {
-            link.setAttribute('data-exact-label', 'Profit Project & Brand');
+          if (link.getAttribute('data-exact-label') !== 'Profit Project') {
+            link.setAttribute('data-exact-label', 'Profit Project');
           }
           const labelSpan = link.querySelector('.app-menu-label') || link.querySelector('span:not(.app-sub-icon)');
           if (labelSpan) {
-            if (labelSpan.getAttribute('data-fixed-label') !== 'Profit Project & Brand') {
-              labelSpan.setAttribute('data-fixed-label', 'Profit Project & Brand');
+            if (labelSpan.getAttribute('data-fixed-label') !== 'Profit Project') {
+              labelSpan.setAttribute('data-fixed-label', 'Profit Project');
             }
             if (labelSpan.textContent !== '') {
               labelSpan.textContent = '';
@@ -2311,7 +2311,7 @@
       'accounting_pengeluaran_beban.html': 'Pengeluaran & Beban',
       'accounting_pengurangan_beban.html': 'Pengeluaran & Beban',
       'accounting_approval_pengeluaran.html': 'Approval Pengeluaran',
-      'accounting_profit_project_brand.html': 'Profit Project & Brand',
+      'accounting_profit_project_brand.html': 'Profit Project',
       'accounting_arus_kas.html': 'Arus Kas',
       'accounting_piutang.html': 'Piutang',
       'accounting_utang.html': 'Utang',

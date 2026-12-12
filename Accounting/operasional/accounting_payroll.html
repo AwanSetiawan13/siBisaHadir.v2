@@ -981,6 +981,7 @@
       z-index: 9999;
       opacity: 0;
       visibility: hidden;
+      pointer-events: none;
       transition: opacity 0.2s ease, visibility 0.2s ease;
       padding: 16px;
       box-sizing: border-box;
@@ -989,6 +990,7 @@
     .modal-overlay.is-active {
       opacity: 1;
       visibility: visible;
+      pointer-events: auto;
     }
 
     .payroll-modal-box {
@@ -2693,7 +2695,7 @@
                 <span>Jeda Utang</span>
               </label>
             </div>
-            <input type="text" id="crudPotonganPiutang" class="modal-field-input" placeholder="Potongan Piutang" readonly tabindex="-1" style="background: #f1f5f9; color: #475569; font-weight: 600; cursor: not-allowed; border-color: #cbd5e1;" />
+            <input type="text" id="crudPotonganPiutang" class="modal-field-input" placeholder="Potongan Piutang" />
           </div>
 
           <!-- Row 6: ID Pinjaman, Take Home Pay -->
@@ -3172,140 +3174,6 @@
             localStorage.setItem('accounting_pendapatan_data_v1', JSON.stringify(seedPendapatan));
           }
         } catch (eSeed) {}
-      }
-
-      function getProjectBrandFromPendapatan() {
-        const uniqueProjects = [];
-        const seen = new Set();
-
-        function addProject(rawVal) {
-          const p = String(rawVal || '').trim();
-          if (!p || p === '-' || p === '0' || p.toLowerCase() === '- tanpa project / brand -') return;
-          const key = p.toLowerCase();
-          if (!seen.has(key)) {
-            seen.add(key);
-            uniqueProjects.push(p);
-          }
-        }
-
-        // Ambil HANYA dari modul Profit Project & Brand (bisa_profit_project_brand_data)
-        try {
-          const rawProfit = localStorage.getItem('bisa_profit_project_brand_data');
-          if (rawProfit) {
-            const parsedProfit = JSON.parse(rawProfit);
-            if (Array.isArray(parsedProfit)) {
-              parsedProfit.forEach(function (it) {
-                if (!it) return;
-                addProject(it.projectBrand || it.rawProjectBrand);
-              });
-            }
-          }
-        } catch (e) {
-          console.warn('[Payroll] Gagal membaca data Profit Project & Brand:', e);
-        }
-
-        return uniqueProjects;
-      }
-
-      function renderProjectBrandDropdown(query) {
-        if (!menuProjectBrand) return;
-        menuProjectBrand.innerHTML = '';
-        const q = String(query || '').toLowerCase().trim();
-        const projects = getProjectBrandFromPendapatan();
-
-        const filtered = projects.filter(function (p) {
-          if (!q || q === '0') return true;
-          return p.toLowerCase().includes(q);
-        });
-
-        // Opsi '0' (Kosong / Tanpa Project/Brand)
-        if (!q || '0'.includes(q) || 'kosong'.includes(q) || 'tanpa'.includes(q)) {
-          const optZero = document.createElement('div');
-          optZero.className = 'modal-opt-item';
-          optZero.style.color = '#64748b';
-          optZero.style.fontStyle = 'italic';
-          if (crudProjectBrand && (crudProjectBrand.value.trim() === '0' || crudProjectBrand.value.trim() === '-')) {
-            optZero.classList.add('is-selected');
-          }
-          optZero.textContent = '0 (Kosong / Tanpa Project/Brand)';
-          optZero.addEventListener('click', function (e) {
-            e.stopPropagation();
-            if (crudProjectBrand) {
-              crudProjectBrand.value = '0';
-            }
-            closeProjectBrandDropdown();
-          });
-          menuProjectBrand.appendChild(optZero);
-        }
-
-        if (filtered.length === 0 && menuProjectBrand.children.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'modal-opt-item';
-          empty.style.color = '#94a3b8';
-          empty.style.fontStyle = 'italic';
-          empty.textContent = 'Tidak ada Project/Brand yang sesuai';
-          menuProjectBrand.appendChild(empty);
-          return;
-        }
-
-        filtered.forEach(function (proj) {
-          const opt = document.createElement('div');
-          opt.className = 'modal-opt-item';
-          if (crudProjectBrand && crudProjectBrand.value.trim().toLowerCase() === proj.toLowerCase()) {
-            opt.classList.add('is-selected');
-          }
-          opt.textContent = proj;
-          opt.addEventListener('click', function (e) {
-            e.stopPropagation();
-            if (crudProjectBrand) {
-              crudProjectBrand.value = proj;
-            }
-            closeProjectBrandDropdown();
-          });
-          menuProjectBrand.appendChild(opt);
-        });
-      }
-
-      function openProjectBrandDropdown() {
-        if (!wrapProjectBrand) return;
-        wrapProjectBrand.classList.add('is-open');
-        
-      }
-
-      function closeProjectBrandDropdown() {
-        if (!wrapProjectBrand) return;
-        wrapProjectBrand.classList.remove('is-open');
-      }
-
-      if (crudProjectBrand) {
-        crudProjectBrand.addEventListener('click', function (e) {
-          e.stopPropagation();
-          const isOpen = wrapProjectBrand && wrapProjectBrand.classList.contains('is-open');
-          if (isOpen) {
-            closeProjectBrandDropdown();
-          } else {
-            openProjectBrandDropdown();
-          }
-        });
-
-        crudProjectBrand.addEventListener('input', function () {
-          if (wrapProjectBrand && !wrapProjectBrand.classList.contains('is-open')) {
-            wrapProjectBrand.classList.add('is-open');
-          }
-          
-        });
-      }
-
-      if (wrapProjectBrand) {
-        wrapProjectBrand.addEventListener('click', function (e) {
-          if (!e.target.closest('.modal-opt-item') && !e.target.closest('#crudProjectBrand')) {
-            e.stopPropagation();
-            wrapProjectBrand.classList.toggle('is-open');
-            if (wrapProjectBrand.classList.contains('is-open')) {
-              
-            }
-          }
-        });
       }
 
       
@@ -3918,11 +3786,6 @@
               hintEl.textContent = '(Utang Lunas)';
               hintEl.style.color = '#64748b';
               hintEl.title = 'Pinjaman karyawan sudah lunas';
-            } else if (nominal > 0) {
-              hintEl.style.display = 'inline';
-              hintEl.textContent = '(Belum Bayar - Potong Gaji)';
-              hintEl.style.color = '#dc2626';
-              hintEl.title = 'Cicilan belum dibayar, akan dipotong pada payroll periode ini';
             } else {
               hintEl.style.display = 'none';
             }
@@ -4986,13 +4849,6 @@
             if (crudNama) crudNama.value = found.nama || '';
             populateCrudDivisiDropdown(found.divisi || '');
             syncPiutangByNik(found.nik, true);
-            if (crudProjectBrand && (!crudProjectBrand.value || crudProjectBrand.value === 'Brand A' || crudProjectBrand.value === 'Brand B')) {
-              if (found.id === 'KRY-001' || (found.nik && found.nik.includes('001'))) {
-                crudProjectBrand.value = 'Seluruh Kreator MCN';
-              } else if (found.id === 'KRY-002' || (found.nik && found.nik.includes('002'))) {
-                crudProjectBrand.value = 'Campaign Brand A';
-              }
-            }
           } else {
             if (crudNik) crudNik.value = '';
             if (crudNama) crudNama.value = '';
