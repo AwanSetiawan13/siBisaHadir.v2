@@ -3536,8 +3536,15 @@
       let currentActionId = null;
       let tempUploadedFile = '';
       let tempUploadedFileDataUrl = '';
+      const _nowInit = new Date();
+      const _initY = _nowInit.getFullYear();
+      const _initM = _nowInit.getMonth() + 1;
+      const _initLastD = new Date(_initY, _initM, 0).getDate();
+      const _initStart = String(_initY) + '-' + String(_initM).padStart(2, '0') + '-01';
+      const _initEnd = String(_initY) + '-' + String(_initM).padStart(2, '0') + '-' + String(_initLastD).padStart(2, '0');
+
       let pndData = loadData();
-      let filters = { kodeCoa: '', customer: '', tglMulai: '', tglSelesai: '' };
+      let filters = { kodeCoa: '', customer: '', tglMulai: _initStart, tglSelesai: _initEnd };
 
       /* ===== RELASI DATA MASTER & KAS & BANK ===== */
       function getMasterCoaList() {
@@ -4126,9 +4133,7 @@
             btnCalendar.classList.remove('has-filter');
             btnCalendar.setAttribute('title', 'Filter Berdasarkan Tanggal');
             if (calLabel) {
-              const nowD = new Date();
-              const lastDay = new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0).getDate();
-              calLabel.textContent = '01 - ' + String(lastDay).padStart(2, '0') + ' ' + (shortMonths[nowD.getMonth()] || '') + ' ' + nowD.getFullYear();
+              calLabel.textContent = 'Semua Periode';
             }
           }
         }
@@ -4170,11 +4175,28 @@
           }
 
           let matchesDate = true;
-          if (fMulai && item.tanggalPengakuan) {
-            if (item.tanggalPengakuan < fMulai) matchesDate = false;
-          }
-          if (fSelesai && item.tanggalPengakuan) {
-            if (item.tanggalPengakuan > fSelesai) matchesDate = false;
+          if ((fMulai || fSelesai) && item.tanggalPengakuan) {
+            const rawD = String(item.tanggalPengakuan || '').trim();
+            let itemYmd = '';
+            if (/^\d{4}-\d{2}-\d{2}/.test(rawD)) {
+              itemYmd = rawD.slice(0, 10);
+            } else {
+              const mSlash = rawD.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+              if (mSlash) {
+                itemYmd = mSlash[3] + '-' + mSlash[2].padStart(2, '0') + '-' + mSlash[1].padStart(2, '0');
+              } else {
+                const mTxt = rawD.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+                if (mTxt) {
+                  const monMap = { jan: '01', feb: '02', mar: '03', apr: '04', mei: '05', may: '05', jun: '06', jul: '07', agu: '08', aug: '08', sep: '09', okt: '10', oct: '10', nov: '11', des: '12', dec: '12' };
+                  const mm = monMap[mTxt[2].slice(0, 3).toLowerCase()];
+                  if (mm) itemYmd = mTxt[3] + '-' + mm + '-' + mTxt[1].padStart(2, '0');
+                }
+              }
+            }
+            if (itemYmd) {
+              if (fMulai && itemYmd < fMulai) matchesDate = false;
+              if (fSelesai && itemYmd > fSelesai) matchesDate = false;
+            }
           }
 
           return matchesQuery && matchesKode && matchesCustomer && matchesDate;
