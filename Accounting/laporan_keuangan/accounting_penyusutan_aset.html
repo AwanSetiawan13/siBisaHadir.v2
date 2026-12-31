@@ -1419,6 +1419,62 @@
     opacity: 1 !important;
     pointer-events: auto !important;
   }
+
+    .penyusutan-panel-accent {
+      display: block !important;
+      height: 3px !important;
+      margin: -10px 0 18px 0 !important;
+      border-radius: 999px !important;
+      background: #0076C5 !important;
+      width: 100% !important;
+    }
+  
+    .btn-calendar-pill {
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #1e293b;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-calendar-pill:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-calendar-pill.has-filter {
+      border-color: #0284c7;
+      background: #f0f9ff;
+      color: #0f172a;
+    }
+
+    .btn-calendar-pill svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: #334155;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .btn-calendar-pill .cal-pill-chevron {
+      width: 14px;
+      height: 14px;
+      stroke-width: 2;
+      margin-left: 2px;
+    }
 </style>
 </head>
 
@@ -1485,8 +1541,10 @@
           <div class="penyusutan-toolbar">
             <div class="toolbar-left-group">
               <!-- Tombol Kalender -->
-              <button type="button" class="btn-toolbar-icon" id="btnCalendar" title="Filter Berdasarkan Tanggal">
+              <button type="button" class="btn-calendar-pill has-filter" id="btnCalendar" title="Filter Berdasarkan Tanggal">
                 <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span id="calButtonLabel">01 - 31 Des 2026</span>
+                <svg class="cal-pill-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </button>
 
               <!-- Popover Dual Month Calendar -->
@@ -1933,6 +1991,33 @@
 
       // Calendar Filter Elements
       const btnCalendar = document.getElementById('btnCalendar');
+      const calButtonLabel = document.getElementById('calButtonLabel');
+      function updatePenyusutanCalendarLabel(startStr, endStr) {
+        if (!calButtonLabel) return;
+        const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        if (startStr && endStr) {
+          const sp = startStr.split('-');
+          const ep = endStr.split('-');
+          if (sp.length === 3 && ep.length === 3) {
+            if (sp[0] === ep[0] && sp[1] === ep[1]) {
+              calButtonLabel.textContent = sp[2] + ' - ' + ep[2] + ' ' + (shortMonths[parseInt(sp[1], 10) - 1] || sp[1]) + ' ' + sp[0];
+            } else {
+              calButtonLabel.textContent = sp[2] + ' ' + (shortMonths[parseInt(sp[1], 10) - 1] || sp[1]) + ' ' + sp[0] + ' - ' + ep[2] + ' ' + (shortMonths[parseInt(ep[1], 10) - 1] || ep[1]) + ' ' + ep[0];
+            }
+          }
+          if (btnCalendar) btnCalendar.classList.add('has-filter');
+        } else {
+          calButtonLabel.textContent = 'Semua Periode';
+          if (btnCalendar) btnCalendar.classList.remove('has-filter');
+        }
+      }
+      (function () {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const ld = String(new Date(y, now.getMonth() + 1, 0).getDate()).padStart(2, '0');
+        updatePenyusutanCalendarLabel(y + '-' + m + '-01', y + '-' + m + '-' + ld);
+      })();
       const calendarDropdown = document.getElementById('calendarDropdown');
       const labelMonth1 = document.getElementById('labelMonth1');
       const labelMonth2 = document.getElementById('labelMonth2');
@@ -2318,6 +2403,7 @@
           } else {
             btnCalendar.classList.remove('has-filter');
           }
+          updatePenyusutanCalendarLabel(filterState.startDate, filterState.endDate);
 
           renderTable();
         });

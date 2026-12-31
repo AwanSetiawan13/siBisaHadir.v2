@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="id" translate="no" class="notranslate">
+
+<head>
+  <meta name="google" content="notranslate" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Seller | Bisa Media</title>
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261118_v2" />
+  <link rel="icon" type="image/png" href="../media/logo.png" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    .seller-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .seller-cal-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .seller-btn-calendar-pill {
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #1e293b;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seller-btn-calendar-pill:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .seller-btn-calendar-pill.has-filter {
+      border-color: #0284c7;
+      background: #f0f9ff;
+      color: #0f172a;
+    }
+
+    .seller-btn-calendar-pill svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: #334155;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .seller-btn-calendar-pill .seller-cal-chevron {
+      width: 14px;
+      height: 14px;
+      stroke-width: 2;
+      margin-left: 2px;
+    }
+
+    .seller-cal-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 490px;
+      max-width: 95vw;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px 10px 14px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+      z-index: 125;
+      box-sizing: border-box;
+    }
+
+    .seller-cal-popover.is-active {
+      display: block;
+    }
+
+    .seller-cal-body {
+      display: flex;
+      gap: 12px;
+    }
+
+    .seller-cal-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 112px;
+      flex-shrink: 0;
+    }
+
+    .seller-cal-preset-btn {
+      background: #f4f5f8;
+      border: none;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #1e293b;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seller-cal-preset-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .seller-cal-preset-btn.is-active {
+      background: #1d68f2;
+      color: #ffffff;
+    }
+
+    .seller-cal-months {
+      flex: 1;
+      display: flex;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .seller-cal-month-box {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .seller-cal-month-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .seller-cal-month-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .seller-cal-nav {
+      cursor: pointer;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 800;
+      user-select: none;
+    }
+
+    .seller-cal-nav:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .seller-cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .seller-cal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px 1px;
+      text-align: center;
+    }
+
+    .seller-cal-day {
+      height: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #334155;
+      border-radius: 5px;
+      cursor: pointer;
+      user-select: none;
+      box-sizing: border-box;
+    }
+
+    .seller-cal-day:hover:not(.is-muted) {
+      background: #f1f5f9;
+    }
+
+    .seller-cal-day.is-muted {
+      color: #cbd5e1;
+      cursor: default;
+    }
+
+    .seller-cal-day.is-selected-start {
+      background: #0076C5 !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      border-radius: 16px 0 0 16px;
+    }
+
+    .seller-cal-day.is-selected-end {
+      background: #0076C5 !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      border-radius: 0 16px 16px 0;
+    }
+
+    .seller-cal-day.is-selected-start.is-selected-end {
+      border-radius: 16px;
+    }
+
+    .seller-cal-day.is-in-range {
+      background: #e0f2fe;
+      color: #0284c7;
+      border-radius: 2px;
+    }
+
+    .seller-cal-day.is-today {
+      border: 1px solid #64748b !important;
+    }
+
+    .seller-cal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .seller-cal-footer span {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .seller-cal-footer-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .seller-cal-btn-cancel {
+      height: 28px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #f8fafc;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .seller-cal-btn-apply {
+      height: 28px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 5px;
+      background: #1d68f2;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    /* ===== 4 KPI CARDS ===== */
+    .seller-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .seller-kpi-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-top: 3.5px solid #0076C5;
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .seller-kpi-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .seller-kpi-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    .seller-kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .seller-kpi-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: #0076C5;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .seller-kpi-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== CHARTS ROW ===== */
+    .seller-charts-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .seller-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      box-sizing: border-box;
+    }
+
+    .seller-card-header {
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .seller-card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #0f172a;
+      font-style: italic;
+    }
+
+    .seller-donut-wrap {
+      width: 150px;
+      height: 150px;
+      margin: 6px auto 14px auto;
+      position: relative;
+    }
+
+    .seller-donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .seller-donut-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #334155;
+    }
+
+    .seller-donut-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-style: italic;
+    }
+
+    .seller-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .seller-donut-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      font-variant-numeric: tabular-nums;
+      color: #475569;
+      font-style: italic;
+    }
+
+    /* ===== TABLE PANELS ===== */
+    .seller-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      box-sizing: border-box;
+    }
+
+    .seller-panel-line {
+      display: block;
+      height: 3px;
+      margin: -10px 0 16px 0;
+      border-radius: 999px;
+      background: #0076C5;
+      width: 100%;
+    }
+
+    .seller-panel-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .seller-search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 230px;
+      max-width: 100%;
+    }
+
+    .seller-search-wrap svg {
+      position: absolute;
+      left: 11px;
+      width: 14px;
+      height: 14px;
+      stroke: #64748b;
+      fill: none;
+      stroke-width: 2;
+      pointer-events: none;
+    }
+
+    .seller-search-wrap input {
+      width: 100%;
+      height: 34px;
+      padding: 0 12px 0 32px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .seller-search-wrap input:focus {
+      border-color: #0076C5;
+    }
+
+    .seller-table-wrap {
+      overflow-x: auto;
+    }
+
+    .seller-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+    }
+
+    .seller-table thead th {
+      background: #f4f4f5;
+      color: #1e293b;
+      font-weight: 600;
+      text-align: left;
+      padding: 11px 14px;
+      border-top: 1px solid #e4e4e7;
+      border-bottom: 1px solid #e4e4e7;
+      white-space: nowrap;
+    }
+
+    .seller-table thead th:first-child {
+      border-left: 1px solid #e4e4e7;
+      border-top-left-radius: 8px;
+      border-bottom-left-radius: 8px;
+      text-align: center;
+      width: 48px;
+    }
+
+    .seller-table thead th:last-child {
+      border-right: 1px solid #e4e4e7;
+      border-top-right-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
+
+    .seller-table tbody td {
+      padding: 12px 14px;
+      color: #334155;
+      border-bottom: 1px solid #f1f5f9;
+      font-style: italic;
+      white-space: nowrap;
+    }
+
+    .seller-table tbody td:first-child {
+      text-align: center;
+      color: #64748b;
+    }
+
+    .seller-table tbody tr:hover td {
+      background: #f8fafc;
+    }
+
+    @media (max-width: 1100px) {
+      .seller-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .seller-charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .seller-kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body class="dashboard-body">
+  <aside id="app-sidebar"></aside>
+
+  <div class="dashboard-shell">
+    <header class="topbar"></header>
+
+    <main class="dashboard-content">
+      <!-- Row 1: 4 Summary KPI Cards -->
+      <section class="seller-kpi-grid" aria-label="Ringkasan Dashboard Seller">
+        <div class="seller-kpi-card">
+          <div class="seller-kpi-info">
+            <span class="seller-kpi-label">Total Penghasilan</span>
+            <span class="seller-kpi-value" id="cardTotalPenghasilan">Rp. -</span>
+          </div>
+          <div class="seller-kpi-icon">
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+              <circle cx="12" cy="12" r="2"></circle>
+              <path d="M6 12h.01M18 12h.01"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="seller-kpi-card">
+          <div class="seller-kpi-info">
+            <span class="seller-kpi-label">Total GMV Komisi</span>
+            <span class="seller-kpi-value" id="cardTotalGmvKomisi">Rp. -</span>
+          </div>
+          <div class="seller-kpi-icon">
+            <svg viewBox="0 0 24 24">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <div class="seller-kpi-card">
+          <div class="seller-kpi-info">
+            <span class="seller-kpi-label">Total Pesanan</span>
+            <span class="seller-kpi-value" id="cardTotalPesanan">Rp. -</span>
+          </div>
+          <div class="seller-kpi-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="seller-kpi-card">
+          <div class="seller-kpi-info">
+            <span class="seller-kpi-label">Rata-Rata Penghasilan</span>
+            <span class="seller-kpi-value" id="cardRataPenghasilan">Rp. -</span>
+          </div>
+          <div class="seller-kpi-icon">
+            <svg viewBox="0 0 24 24">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 2: Charts (Tren Penghasilan per Bulan & per Jenis Konten) -->
+      <section class="seller-charts-grid">
+        <div class="seller-card">
+          <div class="seller-card-header">
+            <h2 class="seller-card-title">Tren Penghasilan per Bulan</h2>
+          </div>
+          <div style="height: 220px; position: relative;">
+            <canvas id="chartTrenPenghasilan"></canvas>
+          </div>
+        </div>
+
+        <div class="seller-card">
+          <div class="seller-card-header">
+            <h2 class="seller-card-title">per Jenis Konten</h2>
+          </div>
+          <div class="seller-donut-wrap">
+            <canvas id="chartJenisKonten"></canvas>
+          </div>
+          <div class="seller-donut-legend">
+            <div class="seller-donut-item">
+              <span class="seller-donut-left"><span class="seller-dot" style="background:#38bdf8;"></span>Live Streaming</span>
+              <span class="seller-donut-right"><span>Rp. -</span><span>0%</span></span>
+            </div>
+            <div class="seller-donut-item">
+              <span class="seller-donut-left"><span class="seller-dot" style="background:#facc15;"></span>Showcase</span>
+              <span class="seller-donut-right"><span>Rp. -</span><span>0%</span></span>
+            </div>
+            <div class="seller-donut-item">
+              <span class="seller-donut-left"><span class="seller-dot" style="background:#ef4444;"></span>Video</span>
+              <span class="seller-donut-right"><span>Rp. -</span><span>0%</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 3: Top Kreator Berdasarkan Penghasilan Agensi -->
+      <section class="seller-panel">
+        <span class="seller-panel-line"></span>
+        <div class="seller-panel-toolbar">
+          <h2 class="seller-card-title">Top Kreator Berdasarkan Penghasilan Agensi</h2>
+          <div class="seller-search-wrap">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="searchTopKreator" placeholder="Cari..." autocomplete="off" />
+          </div>
+        </div>
+        <div class="seller-table-wrap">
+          <table class="seller-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama Kreator</th>
+                <th>Pesanan</th>
+                <th>Total GMV</th>
+                <th>Penghasilan Agensi</th>
+                <th>% Kontribusi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyTopKreator"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Row 4: Ringkasan Status Pembayaran Komisi -->
+      <section class="seller-panel">
+        <span class="seller-panel-line"></span>
+        <div class="seller-panel-toolbar">
+          <h2 class="seller-card-title">Ringkasan Status Pembayaran Komisi</h2>
+          <div class="seller-search-wrap">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="searchStatusKomisi" placeholder="Cari..." autocomplete="off" />
+          </div>
+        </div>
+        <div class="seller-table-wrap">
+          <table class="seller-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Status Pembayaran</th>
+                <th>Total Pesanan</th>
+                <th>Total GMV</th>
+                <th>Penghasilan Agensi</th>
+                <th>Rata-rata / Order</th>
+                <th>% Kontribusi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyStatusKomisi"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/js/layout.js?v=20261125_v7"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const topbarTitle = document.querySelector('.hirezy-page-title');
+      if (topbarTitle) topbarTitle.textContent = 'Dashboard';
+
+      const topKreatorRows = [
+        { nama: 'bunim_ownerarrafi', pesanan: '16.742', totalGmv: 'Rp. 918.806.311', penghasilan: 'Rp. 4.230.537', kontribusi: '100%' }
+      ];
+
+      const statusKomisiRows = [
+        { status: 'Lunas', pesanan: '22.725', totalGmv: 'Rp. 655.360.751', penghasilan: 'Rp. 4.221.449', rataOrder: 'Rp. 332', kontribusi: '99.8%' }
+      ];
+
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderTopKreator() {
+        const tbody = document.getElementById('tbodyTopKreator');
+        const q = (document.getElementById('searchTopKreator')?.value || '').trim().toLowerCase();
+        if (!tbody) return;
+        const filtered = topKreatorRows.filter(r => !q || r.nama.toLowerCase().includes(q));
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:20px;">Tidak ada data kreator.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = filtered.map((r, idx) =>
+          '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td>' + escapeHtml(r.nama) + '</td>' +
+            '<td>' + escapeHtml(r.pesanan) + '</td>' +
+            '<td>' + escapeHtml(r.totalGmv) + '</td>' +
+            '<td>' + escapeHtml(r.penghasilan) + '</td>' +
+            '<td>' + escapeHtml(r.kontribusi) + '</td>' +
+          '</tr>'
+        ).join('');
+      }
+
+      function renderStatusKomisi() {
+        const tbody = document.getElementById('tbodyStatusKomisi');
+        const q = (document.getElementById('searchStatusKomisi')?.value || '').trim().toLowerCase();
+        if (!tbody) return;
+        const filtered = statusKomisiRows.filter(r => !q || r.status.toLowerCase().includes(q));
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:20px;">Tidak ada data status pembayaran.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = filtered.map((r, idx) =>
+          '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td>' + escapeHtml(r.status) + '</td>' +
+            '<td>' + escapeHtml(r.pesanan) + '</td>' +
+            '<td>' + escapeHtml(r.totalGmv) + '</td>' +
+            '<td>' + escapeHtml(r.penghasilan) + '</td>' +
+            '<td>' + escapeHtml(r.rataOrder) + '</td>' +
+            '<td>' + escapeHtml(r.kontribusi) + '</td>' +
+          '</tr>'
+        ).join('');
+      }
+
+      document.getElementById('searchTopKreator')?.addEventListener('input', renderTopKreator);
+      document.getElementById('searchStatusKomisi')?.addEventListener('input', renderStatusKomisi);
+      renderTopKreator();
+      renderStatusKomisi();
+
+      /* ===== CHARTS ===== */
+      if (typeof Chart !== 'undefined') {
+        const ctxTren = document.getElementById('chartTrenPenghasilan');
+        if (ctxTren) {
+          new Chart(ctxTren, {
+            type: 'line',
+            data: {
+              labels: ['September', 'Oktober', 'November', 'Desember'],
+              datasets: [{
+                label: 'Penghasilan',
+                data: [0, 0, 0, 0],
+                borderColor: '#0076C5',
+                backgroundColor: 'rgba(0, 118, 197, 0.1)',
+                tension: 0.3,
+                fill: true
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: {
+                  min: 0,
+                  max: 300,
+                  ticks: { stepSize: 50, color: '#64748b', font: { size: 11 } },
+                  grid: { display: false }
+                },
+                x: {
+                  ticks: { color: '#64748b', font: { size: 11, style: 'italic' } },
+                  grid: { display: false }
+                }
+              }
+            }
+          });
+        }
+
+        const ctxDonut = document.getElementById('chartJenisKonten');
+        if (ctxDonut) {
+          new Chart(ctxDonut, {
+            type: 'doughnut',
+            data: {
+              labels: ['Live Streaming', 'Showcase', 'Video'],
+              datasets: [{
+                data: [55, 25, 20],
+                backgroundColor: ['#38bdf8', '#facc15', '#ef4444'],
+                borderWidth: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '58%',
+              plugins: { legend: { display: false }, tooltip: { enabled: true } }
+            }
+          });
+        }
+      }
+
+    })();
+  </script>
+</body>
+</html>

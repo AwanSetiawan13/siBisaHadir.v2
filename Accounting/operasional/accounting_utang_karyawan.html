@@ -190,6 +190,26 @@
       padding: 0;
     }
 
+    .utang-btn-icon.has-filter {
+      background: #e0f2fe !important;
+      border-color: #0284c7 !important;
+      color: #0284c7 !important;
+    }
+
+    .utang-btn-icon.has-filter::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+
     .utang-btn-icon:hover {
       background: #f1f5f9;
       border-color: #94a3b8;
@@ -1150,6 +1170,15 @@
       border-color: #0076C5;
       color: #ffffff;
     }
+  
+    .utang-panel-line {
+      display: block !important;
+      height: 3px !important;
+      margin: -10px 0 18px 0 !important;
+      border-radius: 999px !important;
+      background: #0076C5 !important;
+      width: 100% !important;
+    }
   </style>
 </head>
 
@@ -1979,17 +2008,8 @@
           }
         }
 
-        // 3. Fallback jika storage kosong: tetap sediakan 2 karyawan riil dengan divisi Payroll
-        const fallbackList = [
-          { id: 'KRY-001', idKaryawan: 'KRY-001', nik: 'BM-2024-001', nama: 'Ahmad Fauzi', namaKaryawan: 'Ahmad Fauzi', divisi: getDivisiFromPayroll('KRY-001', 'BM-2024-001', 'Ahmad Fauzi', 'MCN'), selesaiKontrak: '2026-12-31' },
-          { id: 'KRY-002', idKaryawan: 'KRY-002', nik: 'BM-2024-002', nama: 'Raka Wijaya', namaKaryawan: 'Raka Wijaya', divisi: getDivisiFromPayroll('KRY-002', 'BM-2024-002', 'Raka Wijaya', 'Marketing & Brand'), selesaiKontrak: '2027-06-30' }
-        ];
-        try {
-          if (!localStorage.getItem('accounting_master_karyawan_v1')) {
-            localStorage.setItem('accounting_master_karyawan_v1', JSON.stringify(fallbackList));
-          }
-        } catch (eSeed) {}
-        return fallbackList;
+        // 3. Fallback jika storage kosong: kembalikan array kosong (tanpa data demo)
+        return [];
       }
 
       function populateIdKaryawanDropdown(currentVal) {
@@ -2234,7 +2254,11 @@
         const filtered = getFilteredData();
 
         if (filtered.length === 0) {
-          tableBody.innerHTML = '<tr><td colspan="15" style="text-align: center; color: #94a3b8; font-style: italic; height: 260px; vertical-align: middle; font-size: 14px;">Belum ada data piutang karyawan yang tercatat.</td></tr>';
+          if (utangData.length === 0) {
+            tableBody.innerHTML = '';
+          } else {
+            tableBody.innerHTML = '<tr><td colspan="15" style="text-align: center; color: #94a3b8; font-style: italic; height: 260px; vertical-align: middle; font-size: 14px;">Tidak ada data piutang karyawan yang sesuai filter/pencarian.</td></tr>';
+          }
           updateSummaryCards(filtered);
           return;
         }
@@ -3194,6 +3218,7 @@
         btnResetFilter.addEventListener('click', function () {
           filterStatusSelect.value = '';
           activeFilterStatus = '';
+          if (btnFilter) btnFilter.classList.remove('has-filter');
           filterDropdown.classList.remove('is-active');
           renderTable();
         });
@@ -3202,6 +3227,7 @@
       if (btnApplyFilter) {
         btnApplyFilter.addEventListener('click', function () {
           activeFilterStatus = filterStatusSelect.value;
+          if (btnFilter) btnFilter.classList.toggle('has-filter', !!activeFilterStatus);
           filterDropdown.classList.remove('is-active');
           renderTable();
         });

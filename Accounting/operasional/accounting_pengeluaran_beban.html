@@ -3010,12 +3010,16 @@
                   <span style="color: #64748b; font-style: italic;">- Tanpa PPN -</span>
                 </label>
                 <label class="pnd-select-item">
-                  <input type="radio" name="optPpn" value="VAT(11%)" data-label="VAT(11%)" />
-                  <span>VAT(11%)</span>
+                  <input type="radio" name="optPpn" value="VAT (11%)" data-label="VAT (11%)" />
+                  <span>VAT (11%)</span>
                 </label>
                 <label class="pnd-select-item">
-                  <input type="radio" name="optPpn" value="VAT(11%) & WHT(-2%)" data-label="VAT(11%) & WHT(-2%)" />
-                  <span>VAT(11%) & WHT(-2%)</span>
+                  <input type="radio" name="optPpn" value="VAT (11%) & WHT (-2%)" data-label="VAT (11%) & WHT (-2%)" />
+                  <span>VAT (11%) &amp; WHT (-2%)</span>
+                </label>
+                <label class="pnd-select-item">
+                  <input type="radio" name="optPpn" value="WHT (-2%)" data-label="WHT (-2%)" />
+                  <span>WHT (-2%)</span>
                 </label>
               </div>
             </div>
@@ -3640,13 +3644,7 @@
       }
 
       const LIMITASI_STORAGE_KEY = 'bisa_profit_project_brand_limitasi_v1';
-      const DEFAULT_LIMITASI_BY_BRAND = {
-        'campaign brand a': 10000000,
-        'seluruh kreator mcn': 5000000,
-        'shopee mega sale': 3000000,
-        'shopee affiliate mall': 5000000,
-        'brand alpha': 2000000
-      };
+      const DEFAULT_LIMITASI_BY_BRAND = {};
 
       function getLimitasiForProjectBrand(projectBrand) {
         const exactKey = String(projectBrand || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -5605,20 +5603,23 @@
         let whtNominal = 0;
         let totalPpnVal = 0;
 
-        if (ppnType === 'VAT(11%)') {
+        if (ppnType === 'VAT (11%)' || ppnType === 'VAT(11%)') {
           vatNominal = Math.round(dppVal * 0.11);
           totalPpnVal = vatNominal;
-        } else if (ppnType === 'VAT(11%) & WHT(-2%)' || ppnType === 'VAT(11%) + WHT(-2%)') {
+        } else if (ppnType === 'VAT (11%) & WHT (-2%)' || ppnType === 'VAT(11%) & WHT(-2%)' || ppnType === 'VAT(11%) + WHT(-2%)') {
           vatNominal = Math.round(dppVal * 0.11);
           whtNominal = Math.round(dppVal * 0.02);
           totalPpnVal = vatNominal - whtNominal;
+        } else if (ppnType === 'WHT (-2%)' || ppnType === 'WHT(-2%)') {
+          whtNominal = Math.round(dppVal * 0.02);
+          totalPpnVal = -whtNominal;
         }
 
         if (pndPpn) {
           pndPpn.value = String(totalPpnVal);
         }
         if (totalPpnEl) {
-          totalPpnEl.value = (ppnType && dppVal > 0) ? formatRupiahInput(totalPpnVal) : 'Rp. -';
+          totalPpnEl.value = (ppnType && dppVal > 0 && totalPpnVal !== 0) ? ((totalPpnVal < 0 ? '-' : '') + formatRupiahInput(Math.abs(totalPpnVal))) : 'Rp. -';
           totalPpnEl.readOnly = true;
           totalPpnEl.setAttribute('tabindex', '-1');
           totalPpnEl.classList.add('pnd-input-readonly');
@@ -6035,10 +6036,16 @@
           const initDppVal = (item.dpp !== undefined && Number(item.dpp) > 0) ? Number(item.dpp) : (Number(item.tagihanBruto) || 0);
           if (pndDpp) pndDpp.value = initDppVal > 0 ? formatRupiahInput(initDppVal) : '';
           let initPpnType = item.ppnType || '';
-          if (initPpnType === 'VAT(11%) + WHT(-2%)') initPpnType = 'VAT(11%) & WHT(-2%)';
-          if (!initPpnType && Number(item.ppn) > 0) {
-            const ratio = Number(item.dpp) > 0 ? (Number(item.ppn) / Number(item.dpp)) : 0.11;
-            initPpnType = (Math.abs(ratio - 1.09) < 0.02 || Math.abs(ratio - 0.09) < 0.02) ? 'VAT(11%) & WHT(-2%)' : 'VAT(11%)';
+          if (initPpnType === 'VAT(11%)') initPpnType = 'VAT (11%)';
+          else if (initPpnType === 'VAT(11%) + WHT(-2%)' || initPpnType === 'VAT(11%) & WHT(-2%)') initPpnType = 'VAT (11%) & WHT (-2%)';
+          else if (initPpnType === 'WHT(-2%)') initPpnType = 'WHT (-2%)';
+          if (!initPpnType && Number(item.ppn) !== 0) {
+            if (Number(item.ppn) < 0) {
+              initPpnType = 'WHT (-2%)';
+            } else {
+              const ratio = Number(item.dpp) > 0 ? (Number(item.ppn) / Number(item.dpp)) : 0.11;
+              initPpnType = (Math.abs(ratio - 1.09) < 0.02 || Math.abs(ratio - 0.09) < 0.02) ? 'VAT (11%) & WHT (-2%)' : 'VAT (11%)';
+            }
           }
           setDropdownVal('wrapPpn', 'btnTriggerPpn', 'labelPpn', 'pndPpnType', 'optPpn', initPpnType, 'Pilih PPN');
           recalcPpnFromDpp();
@@ -6354,19 +6361,23 @@
         document.getElementById('viewPndDpp').value = formatRupiah(item.dpp);
 
         const dppForView = Number(item.dpp || 0);
-        let effPpnType = item.ppnType || (Number(item.ppn) > 0 ? 'VAT(11%)' : '');
-        if (effPpnType === 'VAT(11%) + WHT(-2%)') effPpnType = 'VAT(11%) & WHT(-2%)';
+        let effPpnType = item.ppnType || (Number(item.ppn) < 0 ? 'WHT (-2%)' : (Number(item.ppn) > 0 ? 'VAT (11%)' : ''));
+        if (effPpnType === 'VAT(11%)') effPpnType = 'VAT (11%)';
+        else if (effPpnType === 'VAT(11%) + WHT(-2%)' || effPpnType === 'VAT(11%) & WHT(-2%)') effPpnType = 'VAT (11%) & WHT (-2%)';
+        else if (effPpnType === 'WHT(-2%)') effPpnType = 'WHT (-2%)';
         let effTotalPpn = Number(item.totalPpn || 0);
         if (!effTotalPpn && effPpnType && dppForView > 0) {
-          if (effPpnType === 'VAT(11%)') {
+          if (effPpnType === 'VAT (11%)') {
             effTotalPpn = Math.round(dppForView * 0.11);
-          } else if (effPpnType === 'VAT(11%) & WHT(-2%)' || effPpnType === 'VAT(11%) + WHT(-2%)') {
+          } else if (effPpnType === 'VAT (11%) & WHT (-2%)') {
             effTotalPpn = Math.round(dppForView * 0.11) - Math.round(dppForView * 0.02);
+          } else if (effPpnType === 'WHT (-2%)') {
+            effTotalPpn = -Math.round(dppForView * 0.02);
           }
         }
         document.getElementById('viewPndPpn').value = effPpnType || '-';
         if (document.getElementById('viewPndTotalPpn')) {
-          document.getElementById('viewPndTotalPpn').value = effTotalPpn > 0 ? formatRupiah(effTotalPpn) : 'Rp. -';
+          document.getElementById('viewPndTotalPpn').value = effTotalPpn !== 0 ? ((effTotalPpn < 0 ? '-' : '') + formatRupiah(Math.abs(effTotalPpn))) : 'Rp. -';
         }
         document.getElementById('viewPndTagihanBruto').value = formatRupiah(bruto);
         const kbInfoView = getKasBankInfoForDoc(item.idDokumen);

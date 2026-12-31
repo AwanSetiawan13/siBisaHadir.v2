@@ -1626,9 +1626,13 @@
 
       function loadData() {
         try {
+          const wasZeroed = localStorage.getItem('accounting_history_invoice_zero_v1') === 'true';
+          if (wasZeroed) {
+            localStorage.removeItem('accounting_history_invoice_zero_v1');
+          }
           const raw = localStorage.getItem(STORAGE_KEY);
           const seededBefore = localStorage.getItem(DEMO_SEED_FLAG) === 'true';
-          if (raw !== null) {
+          if (raw !== null && !wasZeroed) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed) && (parsed.length > 0 || seededBefore)) {
               if (localStorage.getItem(VERIF_RESET_FLAG) !== 'true') {

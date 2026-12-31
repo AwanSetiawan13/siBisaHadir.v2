@@ -1238,7 +1238,7 @@
           </div>
           <div class="dash-card-divider"></div>
           <div class="dash-table-container">
-            <table class="dash-table" data-page-sizes="5,10" data-page-size="5" data-unit="data">
+            <table class="dash-table no-pagination">
               <thead>
                 <tr>
                   <th style="width: 36px;">#</th>
@@ -1264,7 +1264,7 @@
           </div>
           <div class="dash-card-divider"></div>
           <div class="dash-table-container">
-            <table class="dash-table" data-page-sizes="5,10" data-page-size="5" data-unit="data">
+            <table class="dash-table no-pagination">
               <thead>
                 <tr>
                   <th style="width: 36px;">#</th>
@@ -1290,7 +1290,7 @@
           </div>
           <div class="dash-card-divider"></div>
           <div class="dash-table-container">
-            <table class="dash-table" data-page-sizes="5,10" data-page-size="5" data-unit="data">
+            <table class="dash-table no-pagination">
               <thead>
                 <tr>
                   <th style="width: 36px;">#</th>
@@ -1514,7 +1514,7 @@
             { id: 2, title: 'Payroll Dibayar tanpa kas', amount: 0 },
             { id: 3, title: 'Beban Lunas tanpa kas', amount: 0 },
             { id: 4, title: 'Tagihan perlu rincian', amount: 0 },
-            { id: 5, title: 'Piutang karyawan', amount: 45000000 },
+            { id: 5, title: 'Piutang karyawan', amount: 0 },
             { id: 6, title: 'Pajak belum terisi', amount: 0 },
             { id: 7, title: 'Selisih arus kas', amount: 0 },
             { id: 8, title: 'Selisih neraca', amount: 0 }
@@ -2682,45 +2682,105 @@
           return fallbackVal || 0;
         }
 
+        // Baca ringkasan resmi yang tersimpan dari Fitur Laba Rugi, Arus Kas, dan Neraca (jika sudah tersedia)
+        let lrSummary = null;
+        let akSummary = null;
+        let nrSummary = null;
+        try {
+          const rawLr = localStorage.getItem('accounting_laba_rugi_summary_v1');
+          if (rawLr) lrSummary = JSON.parse(rawLr);
+        } catch (e) {}
+        try {
+          const rawAk = localStorage.getItem('accounting_arus_kas_summary_v1');
+          if (rawAk) akSummary = JSON.parse(rawAk);
+        } catch (e) {}
+        try {
+          const rawNr = localStorage.getItem('accounting_neraca_summary_v1');
+          if (rawNr) nrSummary = JSON.parse(rawNr);
+        } catch (e) {}
+
         // 1. PENDAPATAN -> Dari Pendapatan Fitur Laba Rugi
-        const pndIni = finalPendapatan;
+        const pndIni = (lrSummary && typeof lrSummary.pendapatan === 'number') ? lrSummary.pendapatan : finalPendapatan;
         const pndLalu = getPrevValue(1, 0);
 
         // 2. TOTAL BEBAN + PAJAK -> Dari Total beban + Beban pajak penghasilan Fitur Laba Rugi
-        // Pajak penghasilan PPh Final UMKM 0.5% atau PPh Badan
-        const pphIni = Math.round(pndIni * 0.005);
-        const totBebanPajakIni = finalBeban + pphIni;
+        let pphIni = 0;
+        try {
+          const rawPajak = localStorage.getItem('bisa_pajak_data_v1');
+          if (rawPajak) {
+            const parsedPajak = JSON.parse(rawPajak);
+            if (Array.isArray(parsedPajak)) {
+              parsedPajak.forEach(function (pj) {
+                if (!pj) return;
+                const nom = Number(pj.nominalPajak !== undefined ? pj.nominalPajak : pj.pajakTerutang) || 0;
+                pphIni += nom;
+              });
+            }
+          }
+        } catch (e) {}
+        const totBebanPajakIni = (lrSummary && typeof lrSummary.totalBebanPlusPajak === 'number')
+          ? lrSummary.totalBebanPlusPajak
+          : (finalBeban + pphIni);
         const totBebanPajakLalu = getPrevValue(2, 0);
 
         // 3. LABA BERSIH -> Dari Laba Bersih Fitur Laba Rugi
-        const labaBersihIni = pndIni - totBebanPajakIni;
+        const labaBersihIni = (lrSummary && typeof lrSummary.labaBersih === 'number')
+          ? lrSummary.labaBersih
+          : (pndIni - totBebanPajakIni);
         const labaBersihLalu = getPrevValue(3, 0);
 
         // 4. SALDO KAS/BANK -> Dari Saldo menurut Kas & Bank Fitur Arus Kas
-        const saldoKasBankIni = finalBank;
+        const saldoKasBankIni = (akSummary && typeof akSummary.saldoMenurutKasBank === 'number')
+          ? akSummary.saldoMenurutKasBank
+          : finalBank;
         const saldoKasBankLalu = getPrevValue(4, 0);
+
+        // Peta pembayaran dari Kas & Bank berdasarkan referensiDokumen
+        const kbMasukByRef = {};
+        const kbKeluarByRef = {};
+        (live.kasBankList || []).forEach(function (kb) {
+          if (!kb) return;
+          const ref = String(kb.referensiDokumen || kb.referensi || kb.idReferensi || kb.idDokumen || '').trim().toLowerCase();
+          if (!ref || ref === '-') return;
+          kbMasukByRef[ref] = (kbMasukByRef[ref] || 0) + (Number(kb.uangMasuk) || 0);
+          kbKeluarByRef[ref] = (kbKeluarByRef[ref] || 0) + (Number(kb.uangKeluar) || 0);
+        });
 
         // 5. PIUTANG USAHA -> Total Sisa Piutang dalam Fitur Pendapatan
         let piutangUsahaIni = 0;
         if (live.pendapatanList && live.pendapatanList.length > 0) {
           live.pendapatanList.forEach(function (p) {
-            const sp = Number(p.sisaPiutang);
-            if (!isNaN(sp) && sp > 0) {
-              piutangUsahaIni += sp;
-            } else if (String(p.status || '').toLowerCase().includes('belum')) {
-              piutangUsahaIni += (Number(p.totalTagihan) || Number(p.dpp) || 0);
+            if (!p) return;
+            const invRef = String(p.noInvoice || p.idDokumen || p.id || '').trim().toLowerCase();
+            const paidKb = (invRef && kbMasukByRef[invRef]) ? kbMasukByRef[invRef] : 0;
+            const tagihan = Number(p.totalTagihan) || Number(p.dpp) || Number(p.tagihan) || 0;
+            if (p.sisaPiutang !== undefined && p.sisaPiutang !== null && p.sisaPiutang !== '') {
+              piutangUsahaIni += Math.max(0, Number(p.sisaPiutang) || 0);
+            } else {
+              const st = String(p.statusPembayaran || p.status || '').toLowerCase();
+              if (!st.includes('lunas') || paidKb < tagihan) {
+                piutangUsahaIni += Math.max(0, tagihan - paidKb);
+              }
             }
           });
         }
         const piutangUsahaLalu = getPrevValue(5, 0);
 
-        // 6. UTANG VENDOR & REIMBURSEMENT -> Total Sisa Utang dalam Fitur (Modul Pengeluaran & Beban / Neraca)
+        // 6. UTANG VENDOR & REIMBURSEMENT -> Total Sisa Utang dalam Fitur (Modul Pengeluaran & Beban / Utang)
         let utangVendorIni = 0;
         if (live.pengeluaranList && live.pengeluaranList.length > 0) {
           live.pengeluaranList.forEach(function (b) {
-            const st = String(b.statusApproval || b.status || '').toLowerCase();
-            if (st.includes('tunggu') || st.includes('pending') || b.sisaUtang) {
-              utangVendorIni += (Number(b.sisaUtang) || Number(b.tagihanBruto) || Number(b.nominal) || 0);
+            if (!b) return;
+            const docRef = String(b.idDokumen || b.idApproval || b.id || '').trim().toLowerCase();
+            const paidKb = (docRef && kbKeluarByRef[docRef]) ? kbKeluarByRef[docRef] : 0;
+            const bruto = Number(b.tagihanBruto !== undefined ? b.tagihanBruto : (b.nominal || b.tagihan || 0)) || 0;
+            if (b.sisaUtang !== undefined && b.sisaUtang !== null && b.sisaUtang !== '') {
+              utangVendorIni += Math.max(0, Number(b.sisaUtang) || 0);
+            } else {
+              const st = String(b.statusApproval || b.status || '').toLowerCase();
+              if (st.includes('tunggu') || st.includes('pending') || (!st.includes('lunas') && paidKb < bruto)) {
+                utangVendorIni += Math.max(0, bruto - paidKb);
+              }
             }
           });
         }
@@ -2753,11 +2813,16 @@
             }
           }
         } catch (e) {}
+        if (nrSummary && typeof nrSummary.asetTetapNeto === 'number') {
+          nilaiBukuAsetIni = nrSummary.asetTetapNeto;
+        }
         const nilaiBukuAsetLalu = getPrevValue(7, 0);
 
         // 8. ARUS KAS BERSIH -> Dari Total arus kas / Arus Bersih Fitur Arus Kas
         let arusKasBersihIni = 0;
-        if (live.kasBankList && live.kasBankList.length > 0) {
+        if (akSummary && typeof akSummary.arusKasBersih === 'number') {
+          arusKasBersihIni = akSummary.arusKasBersih;
+        } else if (live.kasBankList && live.kasBankList.length > 0) {
           let masuk = 0;
           let keluar = 0;
           live.kasBankList.forEach(function (it) {
@@ -2769,7 +2834,9 @@
         const arusKasBersihLalu = getPrevValue(8, 0);
 
         // 9. LABA SEBELUM PAJAK -> Dari Bulan Laporan pada Laba sebelum Pajak Fitur Laba Rugi
-        const labaSebelumPajakIni = pndIni - finalBeban;
+        const labaSebelumPajakIni = (lrSummary && typeof lrSummary.labaSebelumPajak === 'number')
+          ? lrSummary.labaSebelumPajak
+          : (pndIni - finalBeban);
         const labaSebelumPajakLalu = getPrevValue(9, 0);
 
         // Susun 9 baris indikator persis seperti gambar spesifikasi
@@ -2794,7 +2861,7 @@
           r.selisih = diff;
 
           if (laluVal === 0 || !laluVal) {
-            r.perubahan = iniVal > 0 ? 100 : 0;
+            r.perubahan = iniVal > 0 ? 100 : (iniVal < 0 ? -100 : 0);
           } else {
             r.perubahan = parseFloat(((diff / Math.abs(laluVal)) * 100).toFixed(1));
           }
@@ -2889,6 +2956,24 @@
           }
         } catch (e) {}
 
+        // 5. Pajak belum terisi / Belum Lunas dari modul Pajak
+        let pajakBelumLunas = 0;
+        try {
+          const rawPj = localStorage.getItem('bisa_pajak_data_v1');
+          if (rawPj) {
+            const parsedPj = JSON.parse(rawPj);
+            if (Array.isArray(parsedPj)) {
+              parsedPj.forEach(function (pj) {
+                if (!pj) return;
+                const st = String(pj.statusLama || pj.status || '').toLowerCase();
+                if (!st || st.includes('belum')) {
+                  pajakBelumLunas += Number(pj.nominalPajak !== undefined ? pj.nominalPajak : pj.pajakTerutang) || 0;
+                }
+              });
+            }
+          }
+        } catch (e) {}
+
         // 6. Selisih arus kas = Total Selisih Rekonsiliasi dari modul Arus Kas
         let selisihArusKas = 0;
         try {
@@ -2908,7 +2993,7 @@
           { id: 2, title: 'Beban Lunas tanpa kas', amount: bebanTanpaKas },
           { id: 3, title: 'Tagihan perlu rincian', amount: 0 },
           { id: 4, title: 'Piutang karyawan', amount: totalSisaPiutang },
-          { id: 5, title: 'Pajak belum terisi', amount: 0 },
+          { id: 5, title: 'Pajak belum terisi', amount: pajakBelumLunas },
           { id: 6, title: 'Selisih arus kas', amount: selisihArusKas },
           { id: 7, title: 'Selisih neraca', amount: selisihNeraca }
         ];
@@ -3141,7 +3226,7 @@
           { id: 2, title: 'Payroll Dibayar tanpa kas', amount: 0 },
           { id: 3, title: 'Beban Lunas tanpa kas', amount: 0 },
           { id: 4, title: 'Tagihan perlu rincian', amount: 0 },
-          { id: 5, title: 'Piutang karyawan', amount: 45000000 },
+          { id: 5, title: 'Piutang karyawan', amount: 0 },
           { id: 6, title: 'Pajak belum terisi', amount: 0 },
           { id: 7, title: 'Selisih arus kas', amount: 0 },
           { id: 8, title: 'Selisih neraca', amount: 0 }
