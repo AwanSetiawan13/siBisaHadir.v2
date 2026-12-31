@@ -79,21 +79,6 @@
     .pill-status.green { background: #dcfce7; color: #15803d; }
     .pill-status.amber { background: #fef3c7; color: #b45309; }
     .pill-status.blue { background: #e0f2fe; color: #0369a1; }
-
-    .table-footer-bar {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      padding-top: 14px; font-size: 12.5px; color: #64748b;
-    }
-    .pager-controls { display: inline-flex; align-items: center; gap: 6px; }
-    .pager-btn {
-      padding: 5px 11px; border-radius: 7px; border: 1px solid #e2e8f0; background: #fff;
-      color: #475569; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .pager-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .pager-page {
-      min-width: 28px; height: 28px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700; background: #f1f5f9; color: #0f172a;
-    }
   </style>
 </head>
 
@@ -224,15 +209,6 @@
             </thead>
             <tbody id="tbodyLaporanMitra"></tbody>
           </table>
-        </div>
-
-        <div class="table-footer-bar">
-          <div id="laporanSummaryText">Menampilkan 1-2 dari 2 data</div>
-          <div class="pager-controls">
-            <button type="button" class="pager-btn" id="btnPrevPage">&lsaquo; Sebelumnya</button>
-            <span class="pager-page" id="currentPageBadge">1</span>
-            <button type="button" class="pager-btn" id="btnNextPage">Selanjutnya &rsaquo;</button>
-          </div>
         </div>
       </section>
     </main>
@@ -438,12 +414,12 @@
         }
 
         const endIdx = Math.min(startIdx + rows.length, filtered.length);
-        document.getElementById('laporanSummaryText').textContent = filtered.length
+        if (document.getElementById('laporanSummaryText')) document.getElementById('laporanSummaryText').textContent = filtered.length
           ? `Menampilkan ${startIdx + 1}-${endIdx} dari ${filtered.length} data`
           : 'Menampilkan 0 dari 0 data';
-        document.getElementById('currentPageBadge').textContent = String(currentPage);
-        document.getElementById('btnPrevPage').disabled = currentPage <= 1;
-        document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
+        if (document.getElementById('currentPageBadge')) document.getElementById('currentPageBadge').textContent = String(currentPage);
+        if (document.getElementById('btnPrevPage')) document.getElementById('btnPrevPage').disabled = currentPage <= 1;
+        if (document.getElementById('btnNextPage')) document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
       }
 
       const btnFilter = document.getElementById('btnFilterLaporanMitra');
@@ -478,8 +454,8 @@
       });
 
       document.getElementById('searchLaporanInput').addEventListener('input', () => { currentPage = 1; renderTable(); });
-      document.getElementById('btnPrevPage').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTable(); } });
-      document.getElementById('btnNextPage').addEventListener('click', () => { currentPage++; renderTable(); });
+      document.getElementById('btnPrevPage')?.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTable(); } });
+      document.getElementById('btnNextPage')?.addEventListener('click', () => { currentPage++; renderTable(); });
       document.getElementById('btnExportExcel').addEventListener('click', () => {
         if (typeof exportBisaExcel === 'function') {
           const headers = [
