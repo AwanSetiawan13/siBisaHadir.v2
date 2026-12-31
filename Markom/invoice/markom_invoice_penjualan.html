@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="id" translate="no" class="notranslate">
+
+<head>
+  <meta name="google" content="notranslate" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice Penjualan | Bisa Media</title>
+  <link rel="stylesheet" href="../../assets/css/style.css?v=20261118_v2" />
+  <link rel="stylesheet" href="../markom_common.css?v=20261216" />
+  <link rel="icon" type="image/png" href="../../media/logo.png" />
+  <style>
+    .mk-table thead th:last-child {
+      position: sticky;
+      right: 0;
+      background: #f4f4f5;
+      z-index: 2;
+      box-shadow: -4px 0 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .mk-table tbody td:last-child {
+      position: sticky;
+      right: 0;
+      background: #ffffff;
+      z-index: 1;
+      box-shadow: -4px 0 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .mk-modal-dialog {
+      max-width: 1180px;
+      border-radius: 14px;
+      padding: 18px 22px 20px;
+    }
+
+    .mk-modal-head-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mk-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .mk-status-pill::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    /* 2-Column Invoice Builder */
+    .inv-builder {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .inv-acc-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 68vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .inv-acc-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .inv-acc-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      border: none;
+      background: #ffffff;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #0f172a;
+      text-align: left;
+    }
+
+    .inv-acc-head:hover {
+      background: #f8fafc;
+    }
+
+    .inv-acc-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inv-acc-icon {
+      width: 22px;
+      height: 22px;
+      color: #0076C5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .inv-acc-icon svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .inv-acc-chev {
+      width: 16px;
+      height: 16px;
+      color: #64748b;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .inv-acc-card.is-open .inv-acc-chev {
+      transform: rotate(180deg);
+    }
+
+    .inv-acc-body {
+      display: none;
+      padding: 4px 15px 15px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .inv-acc-card.is-open .inv-acc-body {
+      display: block;
+    }
+
+    .inv-acc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .inv-acc-grid .is-full {
+      grid-column: 1 / -1;
+    }
+
+    .inv-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .inv-field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .inv-field input,
+    .inv-field select,
+    .inv-field textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      color: #0f172a;
+      background: #ffffff;
+      box-sizing: border-box;
+    }
+
+    .inv-field input,
+    .inv-field select {
+      height: 35px;
+    }
+
+    .inv-field textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    .inv-item-row-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 10px;
+      margin-top: 10px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .inv-item-row-top {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inv-item-row-bot {
+      display: grid;
+      grid-template-columns: 1fr 80px 32px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inv-row-del {
+      width: 30px;
+      height: 30px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
+      cursor: pointer;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inv-btn-addrow {
+      margin-top: 10px;
+      width: 100%;
+      height: 34px;
+      border: 1px dashed #93c5fd;
+      border-radius: 8px;
+      background: #f0f9ff;
+      color: #0076C5;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .inv-add-sec-btn {
+      width: 100%;
+      height: 42px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #64748b;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .inv-add-sec-btn:hover {
+      border-color: #93c5fd;
+      color: #0076C5;
+      background: #f8fbff;
+    }
+
+    /* Live Preview Canvas */
+    .inv-canvas-wrap {
+      position: relative;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px;
+      max-height: 68vh;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .inv-zoom-bar {
+      position: sticky;
+      top: 0;
+      float: right;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .inv-zoom-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: #334155;
+      cursor: pointer;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inv-zoom-btn:hover {
+      background: #f1f5f9;
+      color: #0076C5;
+    }
+
+    .inv-live-paper {
+      position: relative;
+      width: 100%;
+      max-width: 794px;
+      aspect-ratio: 210 / 297;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+
+    .inv-ribbon-top {
+      position: relative;
+      height: 54px;
+      width: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .inv-ribbon-top svg,
+    .inv-ribbon-bot svg.inv-wave-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .inv-ribbon-bot {
+      position: relative;
+      height: 74px;
+      width: 100%;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+
+    .inv-bot-contact {
+      position: absolute;
+      left: 34px;
+      right: 24px;
+      bottom: 13px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #ffffff;
+    }
+
+    .inv-bot-contact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .inv-bot-contact-sep {
+      opacity: 0.55;
+    }
+
+    .inv-live-body {
+      position: relative;
+      padding: 28px 34px 18px;
+      flex: 1 1 auto;
+    }
+
+    .inv-watermark {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%) rotate(-32deg);
+      font-size: 74px;
+      font-weight: 800;
+      letter-spacing: 6px;
+      color: rgba(148, 163, 184, 0.13);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .inv-live-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .inv-live-logo {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .inv-live-issuer h4 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .inv-live-issuer p {
+      margin: 2px 0;
+      font-size: 11px;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .inv-live-right {
+      text-align: left;
+      min-width: 200px;
+    }
+
+    .inv-live-right h2 {
+      margin: 0 0 22px;
+      font-size: 36px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      color: #1e293b;
+      line-height: 1;
+    }
+
+    .inv-live-bill {
+      font-size: 11px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .inv-live-bill strong {
+      display: block;
+      font-size: 12.5px;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .inv-live-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .inv-live-meta-item {
+      border-left: 2.5px solid #0076C5;
+      padding-left: 10px;
+    }
+
+    .inv-live-meta-item small {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .inv-live-meta-item span {
+      font-size: 11.5px;
+      color: #334155;
+    }
+
+    .inv-live-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .inv-live-table th {
+      background: #0076C5;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: none;
+      letter-spacing: 0.2px;
+      border-radius: 0 !important;
+      padding: 9px 12px;
+      text-align: center;
+      border-right: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .inv-live-table th:first-child {
+      text-align: left;
+    }
+
+    .inv-live-table th:last-child {
+      border-right: none;
+    }
+
+    .inv-live-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #1e293b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inv-live-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .inv-live-table tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .inv-live-totals {
+      width: 260px;
+      margin-left: auto;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      z-index: 1;
+    }
+
+    .inv-live-tot-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      color: #334155;
+    }
+
+    .inv-live-tot-final {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 2px solid #0b66b2;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .inv-live-sign {
+      width: 210px;
+      margin-left: auto;
+      margin-top: 28px;
+      text-align: center;
+      font-size: 11.5px;
+      color: #334155;
+      position: relative;
+      z-index: 1;
+    }
+
+    .inv-live-sign strong {
+      display: block;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    .inv-live-sign svg {
+      width: 90px;
+      height: 42px;
+      display: block;
+      margin: 4px auto;
+      stroke: #0f172a;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .inv-live-sign strong {
+      display: block;
+      margin-top: 2px;
+      color: #0f172a;
+    }
+
+    .mk-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    @media (max-width: 960px) {
+      .inv-builder {
+        grid-template-columns: 1fr;
+      }
+
+      .inv-acc-col,
+      .inv-canvas-wrap {
+        max-height: none;
+      }
+    }
+
+    .mk-status-pill::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .inv-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+
+    .inv-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    .inv-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .inv-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .inv-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .inv-link-add {
+      border: none;
+      background: transparent;
+      color: #0076C5;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .inv-field input,
+    .inv-field select,
+    .inv-field textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      color: #0f172a;
+      background: #ffffff;
+      box-sizing: border-box;
+    }
+
+    .inv-field input,
+    .inv-field select {
+      height: 38px;
+    }
+
+    .inv-field textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .inv-field input[readonly] {
+      background: #f1f5f9;
+      color: #475569;
+      cursor: default;
+    }
+
+    .inv-items-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .inv-items-head h3 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .inv-items-head span {
+      font-size: 11.5px;
+      color: #64748b;
+    }
+
+    .inv-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .inv-items-table th {
+      text-align: left;
+      font-weight: 600;
+      color: #64748b;
+      padding: 8px 6px;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .inv-items-table td {
+      padding: 8px 4px;
+      vertical-align: middle;
+    }
+
+    .inv-items-table input,
+    .inv-items-table select {
+      height: 34px;
+      padding: 0 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      color: #0f172a;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .inv-row-del {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      cursor: pointer;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inv-row-del:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .inv-btn-addrow {
+      margin-top: 8px;
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #0076C5;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inv-btn-addrow:hover {
+      background: #f0f9ff;
+      border-color: #93c5fd;
+    }
+
+    .inv-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+
+    .inv-summary-title {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .inv-sum-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #475569;
+      padding: 5px 0;
+    }
+
+    .inv-sum-row strong {
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inv-sum-row input {
+      width: 120px;
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      text-align: right;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+    }
+
+    .inv-sum-total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .inv-sum-total strong {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0076C5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mk-modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .mk-btn-cancel {
+      height: 36px;
+      padding: 0 24px;
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mk-btn-save {
+      height: 36px;
+      padding: 0 26px;
+      border: none;
+      border-radius: 8px;
+      background: #0076C5;
+      color: #ffffff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-style: italic;
+      cursor: pointer;
+    }
+
+    .mk-btn-save:hover {
+      background: #0284c7;
+    }
+
+    /* Preview Invoice Sheet */
+    .inv-sheet {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px 26px;
+      background: #ffffff;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .inv-sheet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #0076C5;
+      margin-bottom: 18px;
+    }
+
+    .inv-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .inv-brand h4 {
+      margin: 0 0 3px;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .inv-brand p {
+      margin: 0;
+      font-size: 11.5px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    .inv-title-col {
+      text-align: right;
+    }
+
+    .inv-title-col h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #0076C5;
+      letter-spacing: 1px;
+    }
+
+    .inv-title-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: 0.4px;
+    }
+
+    .inv-meta-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .inv-meta-pair {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: baseline;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .inv-meta-pair p {
+      margin: 0;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    .inv-bill-to small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+
+    .inv-bill-to strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .inv-bill-to p {
+      margin: 2px 0;
+      font-size: 12.5px;
+      color: #475569;
+    }
+
+    .inv-meta-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+
+    .inv-meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+    }
+
+    .inv-meta-row span {
+      color: #64748b;
+      font-size: 12.5px;
+    }
+
+    .inv-meta-row strong {
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .inv-prev-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 18px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .inv-prev-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin: 0;
+    }
+
+    .inv-prev-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: none;
+      letter-spacing: 0;
+      padding: 9px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .inv-prev-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #0f172a;
+      font-size: 11.5px;
+      white-space: normal;
+    }
+
+    .inv-prev-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .inv-prev-table td:nth-child(1),
+    .inv-prev-table td:nth-child(4),
+    .inv-prev-table td:nth-child(6),
+    .inv-prev-table td:nth-child(7),
+    .inv-prev-table td:nth-child(8),
+    .inv-prev-table td:nth-child(9) {
+      white-space: nowrap;
+    }
+
+    .inv-prev-bottom {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .inv-prev-notes h5 {
+      margin: 0 0 3px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .inv-prev-notes p {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .inv-prev-summary {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fafcff;
+    }
+
+    .inv-prev-sisa {
+      color: #dc2626 !important;
+      font-weight: 700;
+    }
+
+    .inv-prev-sign-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 26px;
+      padding-top: 10px;
+    }
+
+    .inv-prev-sign {
+      width: 220px;
+      text-align: center;
+      font-size: 12px;
+      color: #334155;
+    }
+
+    .inv-prev-sign-label {
+      margin-bottom: 58px;
+      font-weight: 500;
+    }
+
+    .inv-prev-sign-line {
+      border-top: 1px solid #94a3b8;
+      padding-top: 6px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    @media (max-width: 1100px) {
+      .mk-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 780px) {
+
+      .inv-grid-3,
+      .inv-bottom-grid,
+      .inv-meta-grid,
+      .inv-prev-bottom {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .mk-kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body * { visibility: hidden; }
+      #invPreviewModal, #invPreviewModal .inv-live-paper, #invPreviewModal .inv-live-paper * { visibility: visible; }
+      #invPreviewModal { position: absolute; inset: 0; background: #ffffff; padding: 0; }
+      #invPreviewModal .mk-modal-dialog { box-shadow: none; border: none; max-width: 100%; max-height: none; padding: 0; }
+      #invPreviewModal .inv-live-paper { border: none; box-shadow: none; width: 190mm; max-width: 100%; min-height: 277mm; aspect-ratio: auto; margin: 0 auto; }
+      #invPreviewModal .mk-modal-header, #invPreviewModal .mk-modal-footer, #invPreviewModal .mk-modal-accent { display: none !important; }
+    }
+  </style>
+</head>
+
+<body class="dashboard-body">
+  <aside id="app-sidebar"></aside>
+  <div class="dashboard-shell">
+    <header class="topbar"></header>
+    <main class="dashboard-content">
+      <section class="mk-kpi-grid">
+        <div class="mk-kpi-card">
+          <div class="mk-kpi-info"><span class="mk-kpi-label">Nilai Invoice (Rp)</span><span class="mk-kpi-value"
+              id="kpiNilaiInvoice">Rp. -</span></div>
+          <div class="mk-kpi-icon"><svg viewBox="0 0 24 24">
+              <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path>
+              <path d="M8 7h8"></path>
+              <path d="M8 11h8"></path>
+              <path d="M8 15h4"></path>
+            </svg></div>
+        </div>
+        <div class="mk-kpi-card">
+          <div class="mk-kpi-info"><span class="mk-kpi-label">Proposal</span><span class="mk-kpi-value"
+              id="kpiProposal">-</span></div>
+          <div class="mk-kpi-icon"><svg viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg></div>
+        </div>
+        <div class="mk-kpi-card">
+          <div class="mk-kpi-info"><span class="mk-kpi-label">Closing</span><span class="mk-kpi-value"
+              id="kpiClosing">-</span></div>
+          <div class="mk-kpi-icon"><svg viewBox="0 0 24 24">
+              <path
+                d="M12 2l2.4 2.4 3.4-.5.5 3.4L20.7 9.7l-1.9 2.8 1.9 2.8-2.4 2.4-.5 3.4-3.4-.5L12 22l-2.4-2.4-3.4.5-.5-3.4L3.3 14.3l1.9-2.8-1.9-2.8 2.4-2.4.5-3.4 3.4.5z">
+              </path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg></div>
+        </div>
+        <div class="mk-kpi-card">
+          <div class="mk-kpi-info"><span class="mk-kpi-label">Nilai Closing (Rp)</span><span class="mk-kpi-value"
+              id="kpiNilaiClosing">Rp. -</span></div>
+          <div class="mk-kpi-icon"><svg viewBox="0 0 24 24">
+              <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+              <path d="M16 12h2"></path>
+            </svg></div>
+        </div>
+      </section>
+
+      <section class="mk-panel">
+        <span class="mk-panel-line"></span>
+        <div class="mk-toolbar">
+          <div class="mk-toolbar__left">
+            <div class="mk-dropdown-wrap">
+              <button type="button" id="btnFilterInv" class="mk-btn-icon" title="Filter Status Pembayaran"><svg
+                  viewBox="0 0 24 24">
+                  <path d="M4 5h16l-6 7v5l-4 2v-7z"></path>
+                </svg></button>
+              <div id="filterInvPop" class="mk-popover mk-filter-popover">
+                <label class="mk-filter-label" for="filterStatusInv">Status Pembayaran</label>
+                <select id="filterStatusInv" class="mk-filter-select">
+                  <option value="">Semua Status</option>
+                  <option value="Belum Dibayar">Belum Dibayar</option>
+                  <option value="Sebagian">Sebagian</option>
+                  <option value="Lunas">Lunas</option>
+                  <option value="Dibatalkan">Dibatalkan</option>
+                </select>
+                <div class="mk-popover-actions">
+                  <button type="button" id="btnResetFilterInv" class="mk-btn-sm mk-btn-reset">Riset</button>
+                  <button type="button" id="btnApplyFilterInv" class="mk-btn-sm mk-btn-apply">Terapkan</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mk-dropdown-wrap">
+              <button type="button" id="btnCalInv" class="mk-btn-icon" title="Filter Tanggal Invoice"><svg
+                  viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg></button>
+              <div id="calInvPop" class="mk-popover mk-cal-popover">
+                <label class="mk-filter-label" for="calStartInv">Dari Tanggal</label>
+                <input type="date" id="calStartInv" class="mk-cal-input" />
+                <label class="mk-filter-label" for="calEndInv">Sampai Tanggal</label>
+                <input type="date" id="calEndInv" class="mk-cal-input" />
+                <div class="mk-popover-actions">
+                  <button type="button" id="btnResetCalInv" class="mk-btn-sm mk-btn-reset">Riset</button>
+                  <button type="button" id="btnApplyCalInv" class="mk-btn-sm mk-btn-apply">Terapkan</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mk-search-wrap">
+              <span class="mk-search-prefix"><svg viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg></span>
+              <input type="search" id="searchInv" placeholder="Cari...." autocomplete="off" />
+            </div>
+          </div>
+
+          <button type="button" id="btnTambahInv" class="mk-btn-tambah">Tambah</button>
+        </div>
+
+        <div class="mk-table-wrap">
+          <table class="mk-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>No Invoice</th>
+                <th>ID Lead</th>
+                <th>Nama Customer</th>
+                <th>PIC Markom</th>
+                <th>Tgl Invoice</th>
+                <th>Tgl Jatuh Tempo</th>
+                <th>Nilai Invoice (Rp)</th>
+                <th>Dibayar Terverifikasi</th>
+                <th>Sisa Tagihan (Rp)</th>
+                <th>Status Pembayaran</th>
+                <th>Hari Overdue</th>
+                <th>Pembayaran Terakhir</th>
+                <th>Verifikasi Finance</th>
+                <th>Keterangan / Follow Up</th>
+                <th>WhatsApp Customer</th>
+                <th>Email Customer</th>
+                <th>Status Invoice</th>
+                <th>Alasan Pembatalan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyInv"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="invActionMenu" class="mk-action-menu">
+    <button type="button" class="mk-action-item" data-act="lihat"><span class="mk-action-icon"><svg viewBox="0 0 24 24">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg></span><span>Lihat</span></button>
+    <button type="button" class="mk-action-item" data-act="edit"><span class="mk-action-icon"><svg viewBox="0 0 24 24">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+        </svg></span><span>Edit</span></button>
+    <button type="button" class="mk-action-item is-danger" data-act="hapus"><span class="mk-action-icon"><svg
+          viewBox="0 0 24 24">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          <line x1="10" y1="11" x2="10" y2="17"></line>
+          <line x1="14" y1="11" x2="14" y2="17"></line>
+        </svg></span><span>Hapus</span></button>
+  </div>
+
+  <div id="invModal" class="mk-modal-overlay" role="dialog" aria-modal="true">
+    <div class="mk-modal-dialog">
+      <div class="mk-modal-accent"></div>
+      <div class="mk-modal-header">
+        <h2 class="mk-modal-title" id="invModalTitle">Buat Tagihan Penjualan</h2>
+        <div class="mk-modal-head-right">
+          <span class="mk-status-pill" id="invDraftPill">Draft Baru</span>
+          <button type="button" class="mk-modal-close" id="btnCloseInvModal">&times;</button>
+        </div>
+      </div>
+      <form id="invForm">
+        <input type="hidden" id="invEditIdx" value="" />
+        <div class="inv-builder">
+          <div class="inv-acc-col" id="invAccCol">
+            <div class="inv-acc-card" data-acc>
+              <button type="button" class="inv-acc-head">
+                <span class="inv-acc-title"><span class="inv-acc-icon"><svg viewBox="0 0 24 24">
+                      <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path>
+                      <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path>
+                      <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path>
+                    </svg></span>Penerbit Invoice</span>
+                <svg class="inv-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div class="inv-acc-body">
+                <div class="inv-acc-grid">
+                  <div class="inv-field is-full"><label for="bldPubLogoFile">Upload Logo</label><input type="file"
+                      id="bldPubLogoFile" accept="image/*" style="padding:5px 8px;" /></div>
+                  <div class="inv-field is-full"><label for="bldPubName">Nama Perusahaan</label><input type="text"
+                      id="bldPubName" placeholder="PT. Bisa Media Grup" /></div>
+                  <div class="inv-field is-full"><label for="bldPubAddr">Alamat</label><input type="text"
+                      id="bldPubAddr" placeholder="Jln. Cisalak 123" /></div>
+                  <div class="inv-field"><label for="bldPubPhone">No. Telp</label><input type="text" id="bldPubPhone"
+                      placeholder="085212345678" /></div>
+                  <div class="inv-field"><label for="bldPubEmail">Email</label><input type="email" id="bldPubEmail"
+                      placeholder="admin@bisamedia.com" /></div>
+                  <div class="inv-field"><label for="bldPubWeb">Website</label><input type="text" id="bldPubWeb"
+                      placeholder="bisamediamcn.com" /></div>
+                  <div class="inv-field"><label for="bldPubNpwp">NPWP</label><input type="text" id="bldPubNpwp"
+                      placeholder="1234567890-" /></div>
+                  <div class="inv-field is-full"><label for="bldPubTtdFile">Upload TTD</label><input type="file"
+                      id="bldPubTtdFile" accept="image/*" style="padding:5px 8px;" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inv-acc-card" data-acc>
+              <button type="button" class="inv-acc-head">
+                <span class="inv-acc-title"><span class="inv-acc-icon"><svg viewBox="0 0 24 24">
+                      <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                      <circle cx="12" cy="10" r="3"></circle>
+                      <path d="M7 20v-1a5 5 0 0 1 10 0v1"></path>
+                    </svg></span>Penerima Invoice</span>
+                <svg class="inv-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div class="inv-acc-body">
+                <div class="inv-acc-grid">
+                  <div class="inv-field is-full"><label for="invPelanggan">Nama Customer / Bill To</label><input
+                      type="text" id="invPelanggan" placeholder="Nama Customer" required /></div>
+                  <div class="inv-field is-full"><label for="bldCustAddr">Alamat</label><input type="text"
+                      id="bldCustAddr" placeholder="Jln. Panumbangan, Ciamias" /></div>
+                  <div class="inv-field"><label for="bldCustPhone">No. WA / Telp</label><input type="text"
+                      id="bldCustPhone" placeholder="085212345678" /></div>
+                  <div class="inv-field"><label for="bldCustEmail">Email</label><input type="email" id="bldCustEmail"
+                      placeholder="customer@gmail.com" /></div>
+                  <div class="inv-field"><label for="bldCustNpwp">NPWP</label><input type="text" id="bldCustNpwp"
+                      placeholder="1234567890" /></div>
+                  <div class="inv-field"><label for="invPic">PIC Markom</label><input type="text" id="invPic"
+                      placeholder="Nama PIC" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inv-acc-card" data-acc>
+              <button type="button" class="inv-acc-head">
+                <span class="inv-acc-title"><span class="inv-acc-icon"><svg viewBox="0 0 24 24">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg></span>Detail Invoice</span>
+                <svg class="inv-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div class="inv-acc-body">
+                <div class="inv-acc-grid">
+                  <div class="inv-field is-full"><label for="invNo">Invoice #</label><input type="text" id="invNo"
+                      required /></div>
+                  <div class="inv-field"><label for="invTgl">Invoice Date</label><input type="date" id="invTgl"
+                      required /></div>
+                  <div class="inv-field"><label for="invJatuhTempo">Due Date</label><input type="date"
+                      id="invJatuhTempo" /></div>
+                  <div class="inv-field is-full"><label for="bldIdLead">ID Lead</label><input type="text" id="bldIdLead"
+                      placeholder="CRT-202612-001" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inv-acc-card is-open" data-acc>
+              <button type="button" class="inv-acc-head">
+                <span class="inv-acc-title"><span class="inv-acc-icon"><svg viewBox="0 0 24 24">
+                      <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                      <line x1="12" y1="6" x2="12" y2="18"></line>
+                      <path d="M15 9.5a3 3 0 0 0-6 0c0 2 6 1.5 6 3.5a3 3 0 0 1-6 0"></path>
+                    </svg></span>Item dan Harga</span>
+                <svg class="inv-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div class="inv-acc-body">
+                <div id="invItemsBody"></div>
+                <button type="button" class="inv-btn-addrow" id="btnAddInvRow">+ Tambah Item</button>
+              </div>
+            </div>
+
+            <div class="inv-acc-card" data-acc>
+              <button type="button" class="inv-acc-head">
+                <span class="inv-acc-title"><span class="inv-acc-icon"><svg viewBox="0 0 24 24">
+                      <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                      <line x1="8" y1="6" x2="16" y2="6"></line>
+                      <line x1="8" y1="10" x2="16" y2="10"></line>
+                      <line x1="8" y1="14" x2="12" y2="14"></line>
+                    </svg></span>Biaya Tambahan</span>
+                <svg class="inv-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div class="inv-acc-body">
+                <div class="inv-acc-grid">
+                  <div class="inv-field"><label for="bldExtraLabel">Keterangan Biaya</label><input type="text"
+                      id="bldExtraLabel" placeholder="Biaya Tambahan" /></div>
+                  <div class="inv-field"><label for="invOngkir">Nominal (Rp)</label><input type="number" id="invOngkir"
+                      min="0" value="0" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inv-acc-card" data-acc>
+              <button type="button" class="inv-acc-head">
+                <span class="inv-acc-title"><span class="inv-acc-icon"><svg viewBox="0 0 24 24">
+                      <line x1="12" y1="1" x2="12" y2="23"></line>
+                      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg></span>Promo/Diskon</span>
+                <svg class="inv-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div class="inv-acc-body">
+                <div class="inv-acc-grid">
+                  <div class="inv-field is-full"><label for="bldDiscPct">Diskon (%)</label><input type="number"
+                      id="bldDiscPct" min="0" max="100" value="0" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inv-acc-card" data-acc>
+              <button type="button" class="inv-acc-head">
+                <span class="inv-acc-title"><span class="inv-acc-icon"><svg viewBox="0 0 24 24">
+                      <line x1="4" y1="9" x2="20" y2="9"></line>
+                      <line x1="4" y1="15" x2="20" y2="15"></line>
+                      <line x1="10" y1="3" x2="8" y2="21"></line>
+                      <line x1="16" y1="3" x2="14" y2="21"></line>
+                    </svg></span>Down Payment (DP)</span>
+                <svg class="inv-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div class="inv-acc-body">
+                <div class="inv-acc-grid">
+                  <div class="inv-field is-full"><label for="bldDp">Nominal DP (Rp)</label><input type="number"
+                      id="bldDp" min="0" value="0" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inv-acc-card" id="bldNoteCard" data-acc style="display:none;">
+              <button type="button" class="inv-acc-head">
+                <span class="inv-acc-title"><span class="inv-acc-icon"><svg viewBox="0 0 24 24">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg></span>Catatan / Keterangan</span>
+                <svg class="inv-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div class="inv-acc-body">
+                <div class="inv-acc-grid">
+                  <div class="inv-field is-full"><label for="invKeterangan">Catatan</label><textarea id="invKeterangan"
+                      placeholder="Tambahkan catatan..."></textarea></div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="inv-add-sec-btn" id="btnAddSection">+ Add Section</button>
+          </div>
+
+          <div class="inv-canvas-wrap">
+            <div style="width:100%;max-width:680px;">
+              <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+                <div class="inv-zoom-bar">
+                  <button type="button" class="inv-zoom-btn" id="btnZoomOut" title="Perkecil">-</button>
+                  <span id="zoomLabel">100%</span>
+                  <button type="button" class="inv-zoom-btn" id="btnZoomReset" title="Reset Zoom">&#x2922;</button>
+                  <button type="button" class="inv-zoom-btn" id="btnZoomIn" title="Perbesar">+</button>
+                </div>
+              </div>
+              <div class="inv-live-paper" id="invLivePaper">
+                <div class="inv-ribbon-top">
+                  <svg viewBox="0 0 800 70" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="invTopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#0b4fa8" />
+                        <stop offset="55%" stop-color="#0076C5" />
+                        <stop offset="100%" stop-color="#00a8c6" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M180,0 C380,35 580,68 800,56 L800,0 Z" fill="#0076C5" opacity="0.28" />
+                    <path d="M120,0 C350,32 580,58 800,44 L800,0 Z" fill="url(#invTopGrad)" />
+                  </svg>
+                </div>
+                <div class="inv-live-body">
+                  <div class="inv-watermark">PREVIEW</div>
+                  <div class="inv-live-top">
+                    <div class="inv-live-issuer">
+                      <img src="" alt="Logo" id="livePubLogo" class="inv-live-logo" style="display:none;" />
+                      <h4 id="livePubName">-</h4>
+                      <p id="livePubAddr">-</p>
+                      <p id="livePubPhone"></p>
+                      <p id="livePubEmail"></p>
+                      <p id="livePubWeb"></p>
+                      <p id="livePubNpwp"></p>
+                    </div>
+                    <div class="inv-live-right">
+                      <h2>INVOICE</h2>
+                      <div class="inv-live-bill">
+                        <span>Bill to:</span>
+                        <strong id="liveCustName">-</strong>
+                        <div id="liveCustAddr">-</div>
+                        <div id="liveCustPhone">-</div>
+                        <div id="liveCustEmail">-</div>
+                        <div id="liveCustNpwp"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="inv-live-meta">
+                    <div class="inv-live-meta-item"><small>Invoice #</small><span id="liveInvNo">-</span></div>
+                    <div class="inv-live-meta-item"><small>Invoice Date</small><span id="liveInvDate">-</span></div>
+                    <div class="inv-live-meta-item"><small>Due Date</small><span id="liveDueDate">-</span></div>
+                  </div>
+
+                  <table class="inv-live-table">
+                    <thead>
+                      <tr>
+                        <th>Item Description</th>
+                        <th>Unit Price</th>
+                        <th>Qty</th>
+                        <th>Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody id="liveItemsBody"></tbody>
+                  </table>
+
+                  <div class="inv-live-totals">
+                    <div class="inv-live-tot-row"><span>Subtotal</span><strong id="liveSubtotal">Rp 0</strong></div>
+                    <div class="inv-live-tot-row" id="liveExtraRow" style="display:none;"><span id="liveExtraLbl">Biaya
+                        Tambahan</span><strong id="liveExtraVal">Rp 0</strong></div>
+                    <div class="inv-live-tot-row" id="liveDiscRow" style="display:none;"><span id="liveDiscLbl">Discount
+                        (0%)</span><strong id="liveDiscVal">-Rp 0</strong></div>
+                    <div class="inv-live-tot-row" id="liveDpRow" style="display:none;"><span>Down Payment
+                        (DP)</span><strong id="liveDpVal">-Rp 0</strong></div>
+                    <div class="inv-live-tot-final"><span>TOTAL</span><strong id="liveTotal">Rp 0</strong></div>
+                  </div>
+
+                  <div class="inv-live-sign">
+                    <div>Hormat kami,</div>
+                    <img id="livePubTtdImg" src="" alt="TTD" style="display:none;max-width:130px;max-height:54px;object-fit:contain;margin:6px auto;" />
+                    <div id="livePubTtdSpace" style="height:46px;"></div>
+                    <strong id="liveSignCompany">-</strong>
+                  </div>
+                </div>
+                <div class="inv-ribbon-bot">
+                  <svg class="inv-wave-svg" viewBox="0 0 800 90" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="invBotGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#0b4fa8" />
+                        <stop offset="55%" stop-color="#0076C5" />
+                        <stop offset="100%" stop-color="#00a8c6" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M0,12 C95,22 145,42 260,36 C440,26 620,4 800,32 L800,90 L0,90 Z" fill="#0076C5" opacity="0.28" />
+                    <path d="M0,26 C90,34 140,56 260,50 C445,40 620,18 800,48 L800,90 L0,90 Z" fill="url(#invBotGrad)" />
+                  </svg>
+                  <div class="inv-bot-contact" id="liveBotContact">
+                    <span class="inv-bot-contact-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg><span id="liveBotWeb">-</span></span>
+                    <span class="inv-bot-contact-sep">|</span>
+                    <span class="inv-bot-contact-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><span id="liveBotPhone">-</span></span>
+                    <span class="inv-bot-contact-sep">|</span>
+                    <span class="inv-bot-contact-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><polyline points="22,6 12,13 2,6"></polyline></svg><span id="liveBotEmail">-</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mk-modal-footer">
+          <button type="button" class="mk-btn-cancel" id="btnCancelInvModal">Batal</button>
+          <button type="submit" class="mk-btn-save" id="btnSaveInvModal">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="invPreviewModal" class="mk-modal-overlay" role="dialog" aria-modal="true">
+    <div class="mk-modal-dialog" style="max-width:760px;">
+      <div class="mk-modal-accent"></div>
+      <div class="mk-modal-header">
+        <h2 class="mk-modal-title">Preview Invoice Penjualan</h2>
+        <div class="mk-modal-head-right">
+          <span class="mk-status-pill" id="prevStatusPill">Terkirim</span>
+          <button type="button" class="mk-modal-close" id="btnClosePrevModal">&times;</button>
+        </div>
+      </div>
+
+      <div class="inv-live-paper" style="max-width:100%;">
+        <div class="inv-ribbon-top">
+          <svg viewBox="0 0 800 70" preserveAspectRatio="none">
+            <path d="M180,0 C380,35 580,68 800,56 L800,0 Z" fill="#0076C5" opacity="0.28" />
+            <path d="M120,0 C350,32 580,58 800,44 L800,0 Z" fill="url(#invTopGrad)" />
+          </svg>
+        </div>
+        <div class="inv-live-body">
+          <div class="inv-live-top">
+            <div class="inv-live-issuer">
+              <img src="" alt="Logo" id="prevPubLogo" class="inv-live-logo" style="display:none;" />
+              <h4 id="prevPubName">-</h4>
+              <p id="prevPubAddr">-</p>
+              <p id="prevPubPhone"></p>
+              <p id="prevPubEmail"></p>
+              <p id="prevPubWeb"></p>
+              <p id="prevPubNpwp"></p>
+            </div>
+            <div class="inv-live-right">
+              <h2>INVOICE</h2>
+              <div class="inv-live-bill">
+                <span>Bill to:</span>
+                <strong id="prevCustomer">-</strong>
+                <div id="prevCustAddr">-</div>
+                <div id="prevWa">-</div>
+                <div id="prevEmail">-</div>
+                <div id="prevCustNpwp"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inv-live-meta">
+            <div class="inv-live-meta-item"><small>Invoice #</small><span id="prevNo">-</span></div>
+            <div class="inv-live-meta-item"><small>Invoice Date</small><span id="prevTgl">-</span></div>
+            <div class="inv-live-meta-item"><small>Due Date</small><span id="prevJatuhTempo">-</span></div>
+          </div>
+
+          <table class="inv-live-table">
+            <thead>
+              <tr>
+                <th>Item Description</th>
+                <th>Unit Price</th>
+                <th>Qty</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody id="prevItemsBody"></tbody>
+          </table>
+
+          <div class="inv-live-totals">
+            <div class="inv-live-tot-row"><span>Subtotal</span><strong id="prevSubtotal">Rp 0</strong></div>
+            <div class="inv-live-tot-row" id="prevExtraRow" style="display:none;"><span id="prevExtraLbl">Biaya Tambahan</span><strong id="prevOngkir">Rp 0</strong></div>
+            <div class="inv-live-tot-row" id="prevDiscRow" style="display:none;"><span id="prevDiscLbl">Discount (0%)</span><strong id="prevDiskon">-Rp 0</strong></div>
+            <div class="inv-live-tot-row" id="prevDpRow" style="display:none;"><span>Down Payment (DP)</span><strong id="prevDibayar">-Rp 0</strong></div>
+            <div class="inv-live-tot-final"><span>TOTAL</span><strong id="prevTotal">Rp 0</strong></div>
+          </div>
+
+          <div class="inv-live-sign">
+            <div>Hormat kami,</div>
+            <img id="prevPubTtdImg" src="" alt="TTD" style="display:none;max-width:130px;max-height:54px;object-fit:contain;margin:6px auto;" />
+            <div id="prevPubTtdSpace" style="height:46px;"></div>
+            <strong id="prevSignCompany">-</strong>
+          </div>
+        </div>
+        <div class="inv-ribbon-bot">
+          <svg class="inv-wave-svg" viewBox="0 0 800 90" preserveAspectRatio="none">
+            <path d="M0,12 C95,22 145,42 260,36 C440,26 620,4 800,32 L800,90 L0,90 Z" fill="#0076C5" opacity="0.28" />
+            <path d="M0,26 C90,34 140,56 260,50 C445,40 620,18 800,48 L800,90 L0,90 Z" fill="url(#invBotGrad)" />
+          </svg>
+          <div class="inv-bot-contact">
+            <span class="inv-bot-contact-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg><span id="prevBotWeb">-</span></span>
+            <span class="inv-bot-contact-sep">|</span>
+            <span class="inv-bot-contact-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><span id="prevBotPhone">-</span></span>
+            <span class="inv-bot-contact-sep">|</span>
+            <span class="inv-bot-contact-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><polyline points="22,6 12,13 2,6"></polyline></svg><span id="prevBotEmail">-</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mk-modal-footer">
+        <button type="button" class="mk-btn-cancel" id="btnPrintInv">Cetak Invoice</button>
+        <button type="button" class="mk-btn-save" id="btnClosePrevBtn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/js/layout.js?v=20261125_v7"></script>
+  <script src="../markom_common.js?v=20261216"></script>
+  <script>
+    (function () {
+      'use strict';
+      const STORAGE_KEY = 'markom_invoice_penjualan_v1';
+      const SEED = [];
+      let rows = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) rows = p; }
+      } catch (e) { }
+      if (rows.length === 0) rows = SEED.slice();
+
+      let fStatus = '', fStart = '', fEnd = '', activeIdx = -1;
+
+      function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+      function fmtRp(v) { const n = Number(v) || 0; return n > 0 ? 'Rp. ' + Math.round(n).toLocaleString('id-ID') : 'Rp. -'; }
+      function fmtRpCell(v) { const n = Number(v) || 0; return n > 0 ? 'Rp. ' + Math.round(n).toLocaleString('id-ID') : '-'; }
+      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rows)); } catch (e) { } }
+
+      function updateKpi(list) {
+        const totalNilai = list.reduce((s, r) => s + (Number(r.nilaiInvoice) || 0), 0);
+        const proposal = list.filter(r => r.statusInvoice === 'Terkirim' || r.statusInvoice === 'Selesai').length;
+        const closing = list.filter(r => r.statusPembayaran === 'Lunas').length;
+        const nilaiClosing = list.reduce((s, r) => s + (Number(r.dibayarTerverifikasi) || 0), 0);
+        document.getElementById('kpiNilaiInvoice').textContent = fmtRp(totalNilai);
+        document.getElementById('kpiProposal').textContent = proposal > 0 ? String(proposal) : '-';
+        document.getElementById('kpiClosing').textContent = closing > 0 ? String(closing) : '-';
+        document.getElementById('kpiNilaiClosing').textContent = fmtRp(nilaiClosing);
+      }
+
+      function badgeCls(st) {
+        if (st === 'Lunas') return 'is-lunas';
+        if (st === 'Sebagian') return 'is-sebagian';
+        if (st === 'Dibatalkan') return 'is-batal';
+        return 'is-belum';
+      }
+
+      function render() {
+        const q = (document.getElementById('searchInv')?.value || '').trim().toLowerCase();
+        const filtered = rows.filter(r => {
+          if (fStatus && r.statusPembayaran !== fStatus) return false;
+          if (fStart && r.tglInvoice && r.tglInvoice < fStart) return false;
+          if (fEnd && r.tglInvoice && r.tglInvoice > fEnd) return false;
+          if (!q) return true;
+          return [r.noInvoice, r.idLead, r.namaCustomer, r.picMarkom, r.statusPembayaran, r.statusInvoice].some(v => String(v || '').toLowerCase().includes(q));
+        });
+        updateKpi(rows);
+        const tbody = document.getElementById('tbodyInv');
+        if (!tbody) return;
+        tbody.innerHTML = filtered.map((r, i) => {
+          const origIdx = rows.indexOf(r);
+          const sisa = Math.max(0, (Number(r.nilaiInvoice) || 0) - (Number(r.dibayarTerverifikasi) || 0));
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.noInvoice || '-') + '</td><td>' + esc(r.idLead || '-') + '</td><td><strong>' + esc(r.namaCustomer || '-') + '</strong></td><td>' + esc(r.picMarkom || '-') + '</td><td>' + esc(r.tglInvoice || '-') + '</td><td>' + esc(r.tglJatuhTempo || '-') + '</td><td>' + fmtRpCell(r.nilaiInvoice) + '</td><td>' + fmtRpCell(r.dibayarTerverifikasi) + '</td><td>' + fmtRpCell(sisa) + '</td><td><span class="mk-badge ' + badgeCls(r.statusPembayaran) + '">' + esc(r.statusPembayaran || '-') + '</span></td><td>' + esc(r.hariOverdue ?? 0) + '</td><td>' + esc(r.pembayaranTerakhir || '-') + '</td><td>' + esc(r.verifikasiFinance || '-') + '</td><td>' + esc(r.keterangan || '-') + '</td><td>' + esc(r.waCustomer || '-') + '</td><td>' + esc(r.emailCustomer || '-') + '</td><td>' + esc(r.statusInvoice || '-') + '</td><td>' + esc(r.alasanPembatalan || '-') + '</td><td><button type="button" class="mk-btn-aksi" data-idx="' + origIdx + '">&#8942;</button></td></tr>';
+        }).join('');
+      }
+
+      function fmtRpPlain(v) { const n = Number(v) || 0; return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
+      function fmtDateId(d) {
+        if (!d) return '-';
+        const dt = new Date(d);
+        if (isNaN(dt.getTime())) return d;
+        return dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      const itemsBody = document.getElementById('invItemsBody');
+      let modalItems = [];
+      let zoomPct = 100;
+      let pubLogoData = '';
+      let pubTtdData = '';
+
+      function bindImageUpload(inputId, onLoad) {
+        document.getElementById(inputId)?.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            onLoad(String(ev.target?.result || ''));
+            syncLivePreview();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      bindImageUpload('bldPubLogoFile', data => { pubLogoData = data; });
+      bindImageUpload('bldPubTtdFile', data => { pubTtdData = data; });
+
+      document.getElementById('invAccCol')?.addEventListener('click', e => {
+        const head = e.target.closest('.inv-acc-head');
+        if (!head) return;
+        const card = head.closest('.inv-acc-card');
+        if (card) card.classList.toggle('is-open');
+      });
+
+      document.getElementById('btnAddSection')?.addEventListener('click', () => {
+        const noteCard = document.getElementById('bldNoteCard');
+        if (noteCard) {
+          noteCard.style.display = '';
+          noteCard.classList.add('is-open');
+          document.getElementById('btnAddSection').style.display = 'none';
+        }
+      });
+
+      function applyZoom() {
+        const paper = document.getElementById('invLivePaper');
+        const lbl = document.getElementById('zoomLabel');
+        if (paper) paper.style.transform = 'scale(' + (zoomPct / 100) + ')';
+        if (lbl) lbl.textContent = zoomPct + '%';
+      }
+      document.getElementById('btnZoomIn')?.addEventListener('click', () => { zoomPct = Math.min(130, zoomPct + 10); applyZoom(); });
+      document.getElementById('btnZoomOut')?.addEventListener('click', () => { zoomPct = Math.max(60, zoomPct - 10); applyZoom(); });
+      document.getElementById('btnZoomReset')?.addEventListener('click', () => { zoomPct = 100; applyZoom(); });
+
+      function calcSummary() {
+        let sub = 0;
+        modalItems.forEach(it => {
+          sub += (Number(it.qty) || 0) * (Number(it.harga) || 0);
+        });
+        const extra = Number(document.getElementById('invOngkir')?.value) || 0;
+        const discPct = Number(document.getElementById('bldDiscPct')?.value) || 0;
+        const discVal = Math.round(sub * (discPct / 100));
+        const dpVal = Number(document.getElementById('bldDp')?.value) || 0;
+        const total = Math.max(0, sub + extra - discVal - dpVal);
+        return { sub, extra, discPct, discVal, dpVal, total };
+      }
+
+      function syncLivePreview() {
+        const { sub, extra, discPct, discVal, dpVal, total } = calcSummary();
+        const pubName = document.getElementById('bldPubName')?.value || '';
+        const pubAddr = document.getElementById('bldPubAddr')?.value || '';
+        const pubPhone = document.getElementById('bldPubPhone')?.value || '';
+        const pubEmail = document.getElementById('bldPubEmail')?.value || '';
+        const pubWeb = document.getElementById('bldPubWeb')?.value || '';
+        const pubNpwp = document.getElementById('bldPubNpwp')?.value || '';
+
+        const logoEl = document.getElementById('livePubLogo');
+        if (logoEl) {
+          logoEl.src = pubLogoData || '';
+          logoEl.style.display = pubLogoData ? 'block' : 'none';
+        }
+        const ttdImgEl = document.getElementById('livePubTtdImg');
+        const ttdSpaceEl = document.getElementById('livePubTtdSpace');
+        if (ttdImgEl && ttdSpaceEl) {
+          ttdImgEl.src = pubTtdData || '';
+          ttdImgEl.style.display = pubTtdData ? 'block' : 'none';
+          ttdSpaceEl.style.display = pubTtdData ? 'none' : 'block';
+        }
+
+        document.getElementById('livePubName').textContent = pubName || '-';
+        document.getElementById('liveSignCompany').textContent = pubName || '-';
+        document.getElementById('livePubAddr').textContent = pubAddr || '-';
+        document.getElementById('livePubPhone').innerHTML = pubPhone ? ('&#9742; ' + esc(pubPhone)) : '';
+        document.getElementById('livePubEmail').innerHTML = pubEmail ? ('&#9993; ' + esc(pubEmail)) : '';
+        document.getElementById('livePubWeb').innerHTML = pubWeb ? ('&#127760; ' + esc(pubWeb)) : '';
+        document.getElementById('livePubNpwp').textContent = pubNpwp ? ('NPWP: ' + pubNpwp) : '';
+        document.getElementById('liveBotWeb').textContent = pubWeb || '-';
+        document.getElementById('liveBotPhone').textContent = pubPhone || '-';
+        document.getElementById('liveBotEmail').textContent = pubEmail || '-';
+
+        document.getElementById('liveCustName').textContent = document.getElementById('invPelanggan')?.value || '-';
+        document.getElementById('liveCustAddr').textContent = document.getElementById('bldCustAddr')?.value || '-';
+        const cPhone = document.getElementById('bldCustPhone')?.value || '';
+        const cEmail = document.getElementById('bldCustEmail')?.value || '';
+        const cNpwp = document.getElementById('bldCustNpwp')?.value || '';
+        document.getElementById('liveCustPhone').innerHTML = cPhone ? ('&#9742; ' + esc(cPhone)) : '';
+        document.getElementById('liveCustEmail').innerHTML = cEmail ? ('&#9993; ' + esc(cEmail)) : '';
+        document.getElementById('liveCustNpwp').textContent = cNpwp ? ('NPWP: ' + cNpwp) : '';
+
+        document.getElementById('liveInvNo').textContent = document.getElementById('invNo')?.value || '-';
+        document.getElementById('liveInvDate').textContent = fmtDateId(document.getElementById('invTgl')?.value);
+        document.getElementById('liveDueDate').textContent = fmtDateId(document.getElementById('invJatuhTempo')?.value);
+
+        const liveBody = document.getElementById('liveItemsBody');
+        if (liveBody) {
+          liveBody.innerHTML = modalItems.map(it => {
+            const amt = (Number(it.qty) || 0) * (Number(it.harga) || 0);
+            return '<tr><td>' + esc(it.deskripsi || it.produk || '-') + '</td><td>' + fmtRpPlain(it.harga) + '</td><td>' + (it.qty ?? 0) + '</td><td style="text-align:right;">' + fmtRpPlain(amt) + '</td></tr>';
+          }).join('');
+        }
+
+        document.getElementById('liveSubtotal').textContent = fmtRpPlain(sub);
+        const extraRow = document.getElementById('liveExtraRow');
+        extraRow.style.display = extra > 0 ? '' : 'none';
+        document.getElementById('liveExtraLbl').textContent = document.getElementById('bldExtraLabel')?.value || 'Biaya Tambahan';
+        document.getElementById('liveExtraVal').textContent = fmtRpPlain(extra);
+
+        const discRow = document.getElementById('liveDiscRow');
+        discRow.style.display = discVal > 0 ? '' : 'none';
+        document.getElementById('liveDiscLbl').textContent = 'Discount (' + discPct + '%)';
+        document.getElementById('liveDiscVal').textContent = '-' + fmtRpPlain(discVal);
+
+        const dpRow = document.getElementById('liveDpRow');
+        dpRow.style.display = dpVal > 0 ? '' : 'none';
+        document.getElementById('liveDpVal').textContent = '-' + fmtRpPlain(dpVal);
+
+        document.getElementById('liveTotal').textContent = fmtRpPlain(total);
+      }
+
+      function renderModalItems() {
+        if (!itemsBody) return;
+        itemsBody.innerHTML = modalItems.map((it, idx) =>
+          '<div class="inv-item-row-card" data-r="' + idx + '">' +
+          '<div class="inv-item-row-top"><input type="text" data-k="deskripsi" placeholder="Item Description" value="' + esc(it.deskripsi || it.produk || '') + '" style="width:100%;height:34px;padding:0 10px;border:1px solid #cbd5e1;border-radius:6px;font-family:Outfit,sans-serif;font-size:12px;"></div>' +
+          '<div class="inv-item-row-bot">' +
+          '<input type="number" data-k="harga" min="0" placeholder="Unit Price" value="' + (it.harga ?? 0) + '" style="height:34px;padding:0 8px;border:1px solid #cbd5e1;border-radius:6px;font-family:Outfit,sans-serif;font-size:12px;">' +
+          '<input type="number" data-k="qty" min="0" placeholder="Qty" value="' + (it.qty ?? 1) + '" style="height:34px;padding:0 8px;border:1px solid #cbd5e1;border-radius:6px;font-family:Outfit,sans-serif;font-size:12px;">' +
+          '<button type="button" class="inv-row-del" data-del="' + idx + '" title="Hapus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg></button>' +
+          '</div>' +
+          '</div>'
+        ).join('');
+        syncLivePreview();
+      }
+
+      itemsBody?.addEventListener('input', e => {
+        const card = e.target.closest('[data-r]');
+        const k = e.target.getAttribute('data-k');
+        if (!card || !k) return;
+        const idx = Number(card.getAttribute('data-r'));
+        modalItems[idx][k] = (k === 'qty' || k === 'harga') ? (Number(e.target.value) || 0) : e.target.value;
+        if (k === 'deskripsi') modalItems[idx].produk = e.target.value;
+        syncLivePreview();
+      });
+      itemsBody?.addEventListener('click', e => {
+        const del = e.target.closest('[data-del]');
+        if (!del) return;
+        if (modalItems.length > 1) modalItems.splice(Number(del.getAttribute('data-del')), 1);
+        else modalItems = [{ produk: 'Layanan', deskripsi: '', qty: 1, satuan: 'Paket', harga: 0, diskon: 0, pajak: '-' }];
+        renderModalItems();
+      });
+      document.getElementById('btnAddInvRow')?.addEventListener('click', () => {
+        modalItems.push({ produk: 'Layanan', deskripsi: '', qty: 1, satuan: 'Paket', harga: 0, diskon: 0, pajak: '-' });
+        renderModalItems();
+      });
+      document.getElementById('invForm')?.addEventListener('input', e => {
+        if (!e.target.closest('#invItemsBody')) syncLivePreview();
+      });
+
+      document.getElementById('searchInv')?.addEventListener('input', render);
+      const popF = document.getElementById('filterInvPop'), btnF = document.getElementById('btnFilterInv');
+      const popC = document.getElementById('calInvPop'), btnC = document.getElementById('btnCalInv');
+      btnF?.addEventListener('click', e => { e.stopPropagation(); popC?.classList.remove('is-active'); popF?.classList.toggle('is-active'); });
+      btnC?.addEventListener('click', e => { e.stopPropagation(); popF?.classList.remove('is-active'); popC?.classList.toggle('is-active'); });
+      document.getElementById('btnApplyFilterInv')?.addEventListener('click', () => { fStatus = document.getElementById('filterStatusInv')?.value || ''; btnF?.classList.toggle('has-filter', Boolean(fStatus)); popF?.classList.remove('is-active'); render(); });
+      document.getElementById('btnResetFilterInv')?.addEventListener('click', () => { document.getElementById('filterStatusInv').value = ''; fStatus = ''; btnF?.classList.remove('has-filter'); popF?.classList.remove('is-active'); render(); });
+      document.getElementById('btnApplyCalInv')?.addEventListener('click', () => { fStart = document.getElementById('calStartInv')?.value || ''; fEnd = document.getElementById('calEndInv')?.value || ''; btnC?.classList.toggle('has-filter', Boolean(fStart || fEnd)); popC?.classList.remove('is-active'); render(); });
+      document.getElementById('btnResetCalInv')?.addEventListener('click', () => { document.getElementById('calStartInv').value = ''; document.getElementById('calEndInv').value = ''; fStart = ''; fEnd = ''; btnC?.classList.remove('has-filter'); popC?.classList.remove('is-active'); render(); });
+
+      const modal = document.getElementById('invModal');
+      const prevModal = document.getElementById('invPreviewModal');
+
+      function openModal(idx) {
+        const isEdit = idx >= 0;
+        document.getElementById('invEditIdx').value = isEdit ? String(idx) : '';
+        document.getElementById('invModalTitle').textContent = isEdit ? 'Edit Tagihan Penjualan' : 'Buat Tagihan Penjualan';
+        const r = isEdit ? rows[idx] : {
+          pubName: '', pubAddr: '', pubPhone: '', pubEmail: '', pubWeb: '', pubNpwp: '', pubLogo: '', pubTtd: '',
+          noInvoice: '', idLead: '',
+          namaCustomer: '', custAddr: '', waCustomer: '', emailCustomer: '', custNpwp: '',
+          picMarkom: '', tglInvoice: '', tglJatuhTempo: '',
+          keterangan: '', extraLabel: '', ongkir: '', discPct: '', dibayarTerverifikasi: '',
+          statusInvoice: 'Draft Baru',
+          items: [{ produk: '', deskripsi: '', qty: '', satuan: 'Paket', harga: '', diskon: 0, pajak: '-' }]
+        };
+        pubLogoData = r.pubLogo || '';
+        pubTtdData = r.pubTtd || '';
+        const logoInput = document.getElementById('bldPubLogoFile');
+        const ttdInput = document.getElementById('bldPubTtdFile');
+        if (logoInput) logoInput.value = '';
+        if (ttdInput) ttdInput.value = '';
+
+        document.getElementById('invDraftPill').textContent = r.statusInvoice || 'Draft Baru';
+        document.getElementById('bldPubName').value = r.pubName || '';
+        document.getElementById('bldPubAddr').value = r.pubAddr || '';
+        document.getElementById('bldPubPhone').value = r.pubPhone || '';
+        document.getElementById('bldPubEmail').value = r.pubEmail || '';
+        document.getElementById('bldPubWeb').value = r.pubWeb || '';
+        document.getElementById('bldPubNpwp').value = r.pubNpwp || '';
+        document.getElementById('invPelanggan').value = r.namaCustomer || '';
+        document.getElementById('bldCustAddr').value = r.custAddr || '';
+        document.getElementById('bldCustPhone').value = r.waCustomer || '';
+        document.getElementById('bldCustEmail').value = r.emailCustomer || '';
+        document.getElementById('bldCustNpwp').value = r.custNpwp || '';
+        document.getElementById('invPic').value = r.picMarkom || '';
+        document.getElementById('invNo').value = r.noInvoice || '';
+        document.getElementById('invTgl').value = r.tglInvoice || '';
+        document.getElementById('invJatuhTempo').value = r.tglJatuhTempo || '';
+        document.getElementById('bldIdLead').value = r.idLead || '';
+        document.getElementById('bldExtraLabel').value = r.extraLabel || '';
+        document.getElementById('invOngkir').value = r.ongkir || '';
+        document.getElementById('bldDiscPct').value = r.discPct || '';
+        document.getElementById('bldDp').value = r.dibayarTerverifikasi || '';
+        document.getElementById('invKeterangan').value = r.keterangan || '';
+        modalItems = Array.isArray(r.items) && r.items.length
+          ? r.items.map(it => ({ ...it }))
+          : [{ produk: '', deskripsi: r.keterangan || '', qty: '', satuan: 'Paket', harga: r.nilaiInvoice || '', diskon: 0, pajak: '-' }];
+        zoomPct = 100;
+        applyZoom();
+        renderModalItems();
+        modal?.classList.add('is-active');
+      }
+
+      function openPreview(idx) {
+        const r = rows[idx];
+        if (!r) return;
+        const items = Array.isArray(r.items) && r.items.length
+          ? r.items
+          : [{ produk: 'Layanan / Penjualan', deskripsi: r.keterangan || 'Layanan Markom', qty: 1, harga: r.nilaiInvoice || 0 }];
+        let sub = 0;
+        items.forEach(it => {
+          sub += (Number(it.qty) || 0) * (Number(it.harga) || 0);
+        });
+        const extra = Number(r.ongkir) || 0;
+        const discPct = Number(r.discPct) || 0;
+        const disc = Math.round(sub * (discPct / 100));
+        const dp = Number(r.dibayarTerverifikasi) || 0;
+        const total = Math.max(0, sub + extra - disc - dp);
+
+        document.getElementById('prevStatusPill').textContent = r.statusInvoice || 'Terkirim';
+        const pLogo = document.getElementById('prevPubLogo');
+        if (pLogo) {
+          pLogo.src = r.pubLogo || '';
+          pLogo.style.display = r.pubLogo ? 'block' : 'none';
+        }
+        const pTtd = document.getElementById('prevPubTtdImg');
+        const pTtdSpace = document.getElementById('prevPubTtdSpace');
+        if (pTtd && pTtdSpace) {
+          pTtd.src = r.pubTtd || '';
+          pTtd.style.display = r.pubTtd ? 'block' : 'none';
+          pTtdSpace.style.display = r.pubTtd ? 'none' : 'block';
+        }
+        document.getElementById('prevPubName').textContent = r.pubName || '-';
+        document.getElementById('prevSignCompany').textContent = r.pubName || '-';
+        document.getElementById('prevPubAddr').textContent = r.pubAddr || '-';
+        document.getElementById('prevPubPhone').innerHTML = r.pubPhone ? ('&#9742; ' + esc(r.pubPhone)) : '';
+        document.getElementById('prevPubEmail').innerHTML = r.pubEmail ? ('&#9993; ' + esc(r.pubEmail)) : '';
+        document.getElementById('prevPubWeb').innerHTML = r.pubWeb ? ('&#127760; ' + esc(r.pubWeb)) : '';
+        document.getElementById('prevPubNpwp').textContent = r.pubNpwp ? ('NPWP: ' + r.pubNpwp) : '';
+        document.getElementById('prevBotWeb').textContent = r.pubWeb || '-';
+        document.getElementById('prevBotPhone').textContent = r.pubPhone || '-';
+        document.getElementById('prevBotEmail').textContent = r.pubEmail || '-';
+        document.getElementById('prevCustomer').textContent = r.namaCustomer || '-';
+        document.getElementById('prevCustAddr').textContent = r.custAddr || '-';
+        document.getElementById('prevWa').innerHTML = r.waCustomer ? ('&#9742; ' + esc(r.waCustomer)) : '';
+        document.getElementById('prevEmail').innerHTML = r.emailCustomer ? ('&#9993; ' + esc(r.emailCustomer)) : '';
+        document.getElementById('prevCustNpwp').textContent = r.custNpwp ? ('NPWP: ' + r.custNpwp) : '';
+        document.getElementById('prevNo').textContent = r.noInvoice || '-';
+        document.getElementById('prevTgl').textContent = fmtDateId(r.tglInvoice);
+        document.getElementById('prevJatuhTempo').textContent = fmtDateId(r.tglJatuhTempo);
+
+        document.getElementById('prevItemsBody').innerHTML = items.map(it => {
+          const amt = (Number(it.qty) || 0) * (Number(it.harga) || 0);
+          return '<tr><td>' + esc(it.deskripsi || it.produk || '-') + '</td><td>' + fmtRpPlain(it.harga) + '</td><td>' + (it.qty ?? 0) + '</td><td style="text-align:right;">' + fmtRpPlain(amt) + '</td></tr>';
+        }).join('');
+
+        document.getElementById('prevSubtotal').textContent = fmtRpPlain(sub);
+        document.getElementById('prevExtraRow').style.display = extra > 0 ? '' : 'none';
+        document.getElementById('prevExtraLbl').textContent = r.extraLabel || 'Biaya Tambahan';
+        document.getElementById('prevOngkir').textContent = fmtRpPlain(extra);
+        document.getElementById('prevDiscRow').style.display = disc > 0 ? '' : 'none';
+        document.getElementById('prevDiscLbl').textContent = 'Discount (' + discPct + '%)';
+        document.getElementById('prevDiskon').textContent = '-' + fmtRpPlain(disc);
+        document.getElementById('prevDpRow').style.display = dp > 0 ? '' : 'none';
+        document.getElementById('prevDibayar').textContent = '-' + fmtRpPlain(dp);
+        document.getElementById('prevTotal').textContent = fmtRpPlain(total);
+        prevModal?.classList.add('is-active');
+      }
+
+      document.getElementById('btnTambahInv')?.addEventListener('click', () => openModal(-1));
+      document.getElementById('btnCloseInvModal')?.addEventListener('click', () => modal?.classList.remove('is-active'));
+      document.getElementById('btnCancelInvModal')?.addEventListener('click', () => modal?.classList.remove('is-active'));
+      document.getElementById('btnClosePrevModal')?.addEventListener('click', () => prevModal?.classList.remove('is-active'));
+      document.getElementById('btnClosePrevBtn')?.addEventListener('click', () => prevModal?.classList.remove('is-active'));
+      document.getElementById('btnPrintInv')?.addEventListener('click', () => window.print());
+
+      document.getElementById('invForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const { sub, extra, discPct, discVal, dpVal, total } = calcSummary();
+        const ei = document.getElementById('invEditIdx').value;
+        const prev = ei !== '' ? rows[Number(ei)] : {};
+        const nilaiInv = Math.max(0, sub + extra - discVal);
+        const statusBayar = dpVal >= nilaiInv && nilaiInv > 0 ? 'Lunas' : (dpVal > 0 ? 'Sebagian' : (prev.statusPembayaran || 'Belum Dibayar'));
+        const obj = {
+          pubName: document.getElementById('bldPubName').value,
+          pubAddr: document.getElementById('bldPubAddr').value,
+          pubPhone: document.getElementById('bldPubPhone').value,
+          pubEmail: document.getElementById('bldPubEmail').value,
+          pubWeb: document.getElementById('bldPubWeb').value,
+          pubNpwp: document.getElementById('bldPubNpwp').value,
+          pubLogo: pubLogoData,
+          pubTtd: pubTtdData,
+          noInvoice: document.getElementById('invNo').value,
+          idLead: document.getElementById('bldIdLead').value || prev.idLead || ('CRT-202612-' + String(rows.length + 1).padStart(3, '0')),
+          namaCustomer: document.getElementById('invPelanggan').value,
+          custAddr: document.getElementById('bldCustAddr').value,
+          custNpwp: document.getElementById('bldCustNpwp').value,
+          picMarkom: document.getElementById('invPic').value || 'Adel',
+          tglInvoice: document.getElementById('invTgl').value,
+          tglJatuhTempo: document.getElementById('invJatuhTempo').value,
+          termin: prev.termin || 'Net 30 (30 Hari)',
+          nilaiInvoice: nilaiInv,
+          dibayarTerverifikasi: dpVal,
+          statusPembayaran: statusBayar,
+          hariOverdue: prev.hariOverdue || 0,
+          pembayaranTerakhir: dpVal > 0 ? (document.getElementById('invTgl').value || '') : (prev.pembayaranTerakhir || ''),
+          verifikasiFinance: prev.verifikasiFinance || 'Menunggu',
+          waCustomer: document.getElementById('bldCustPhone').value || '-',
+          emailCustomer: document.getElementById('bldCustEmail').value || '-',
+          statusInvoice: prev.statusInvoice || 'Terkirim',
+          keterangan: document.getElementById('invKeterangan').value,
+          extraLabel: document.getElementById('bldExtraLabel').value || 'Biaya Tambahan',
+          discPct: discPct,
+          syarat: prev.syarat || '',
+          ongkir: extra,
+          items: modalItems.map(it => ({ ...it })),
+          alasanPembatalan: prev.alasanPembatalan || ''
+        };
+        if (ei !== '') rows[Number(ei)] = obj;
+        else rows.unshift(obj);
+        save(); render(); modal?.classList.remove('is-active');
+      });
+
+      const actMenu = document.getElementById('invActionMenu');
+      document.getElementById('tbodyInv')?.addEventListener('click', e => {
+        const b = e.target.closest('.mk-btn-aksi');
+        if (!b || !actMenu) return;
+        e.stopPropagation();
+        activeIdx = Number(b.getAttribute('data-idx'));
+        const rect = b.getBoundingClientRect();
+        actMenu.classList.add('is-active');
+        actMenu.style.left = Math.max(8, rect.right - 145) + 'px';
+        actMenu.style.top = (rect.bottom + 6) + 'px';
+      });
+      actMenu?.addEventListener('click', e => {
+        const it = e.target.closest('[data-act]');
+        if (!it) return;
+        const a = it.getAttribute('data-act');
+        actMenu.classList.remove('is-active');
+        if (a === 'lihat') openPreview(activeIdx);
+        else if (a === 'edit') openModal(activeIdx);
+        else if (a === 'hapus' && activeIdx >= 0) { rows.splice(activeIdx, 1); save(); render(); }
+      });
+      document.addEventListener('click', e => {
+        if (popF && btnF && !popF.contains(e.target) && !btnF.contains(e.target)) popF.classList.remove('is-active');
+        if (popC && btnC && !popC.contains(e.target) && !btnC.contains(e.target)) popC.classList.remove('is-active');
+        if (actMenu && !actMenu.contains(e.target) && !e.target.closest('.mk-btn-aksi')) actMenu.classList.remove('is-active');
+      });
+      render();
+    })();
+  </script>
+</body>
+
+</html>

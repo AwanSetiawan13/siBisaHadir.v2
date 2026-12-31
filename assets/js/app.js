@@ -17064,6 +17064,34 @@
         localStorage.setItem('user_avatar', 'media/avatar.png');
         localStorage.removeItem('user_pic');
         window.location.href = 'Accounting/accounting_dashboard.html';
+      } else if ((userVal === 'seller@bisamedia.com' || userVal === 'seller') && (passVal === 'seller123' || passVal === '123456')) {
+        localStorage.setItem('user_role', 'seller');
+        localStorage.setItem('user_name', 'Budi Sudarderdor');
+        localStorage.setItem('user_display_role', 'Seller');
+        localStorage.setItem('user_avatar', 'media/avatar.png');
+        localStorage.removeItem('user_pic');
+        window.location.href = 'Seller/seller_dashboard.html';
+      } else if ((userVal === 'markom@bisamedia.com' || userVal === 'markom') && (passVal === 'markom123' || passVal === '123456')) {
+        localStorage.setItem('user_role', 'markom');
+        localStorage.setItem('user_name', 'Tim Markom');
+        localStorage.setItem('user_display_role', 'Markom');
+        localStorage.setItem('user_avatar', 'media/avatar.png');
+        localStorage.removeItem('user_pic');
+        window.location.href = 'Markom/markom_dashboard.html';
+      } else if ((userVal === 'brand@bisamedia.com' || userVal === 'brand') && (passVal === 'brand123' || passVal === '123456')) {
+        localStorage.setItem('user_role', 'brand');
+        localStorage.setItem('user_name', 'Brand');
+        localStorage.setItem('user_display_role', 'Brand');
+        localStorage.setItem('user_avatar', 'media/avatar.png');
+        localStorage.removeItem('user_pic');
+        window.location.href = 'Brand/brand_dashboard.html';
+      } else if ((userVal === 'mitra@bisamedia.com' || userVal === 'mitra') && (passVal === 'mitra123' || passVal === '123456')) {
+        localStorage.setItem('user_role', 'mitra');
+        localStorage.setItem('user_name', 'Mitra');
+        localStorage.setItem('user_display_role', 'Mitra');
+        localStorage.setItem('user_avatar', 'media/avatar.png');
+        localStorage.removeItem('user_pic');
+        window.location.href = 'Mitra/mitra_dashboard.html';
       } else {
         showLoginError();
       }
@@ -17142,6 +17170,8 @@
     ? "spvkol"
     : currentPath.includes("/accounting/")
     ? "accounting"
+    : currentPath.includes("/seller/")
+    ? "seller"
     : "default";
 
   document.querySelectorAll(".nav-group").forEach((group, index) => {

@@ -3179,12 +3179,16 @@
                   <span style="color: #64748b; font-style: italic;">- Tanpa PPN -</span>
                 </label>
                 <label class="pnd-select-item">
-                  <input type="radio" name="optPpn" value="VAT(11%)" data-label="VAT(11%)" />
-                  <span>VAT(11%)</span>
+                  <input type="radio" name="optPpn" value="VAT (11%)" data-label="VAT (11%)" />
+                  <span>VAT (11%)</span>
                 </label>
                 <label class="pnd-select-item">
-                  <input type="radio" name="optPpn" value="7%" data-label="7%" />
-                  <span>7%</span>
+                  <input type="radio" name="optPpn" value="VAT (11%) & WHT (-2%)" data-label="VAT (11%) & WHT (-2%)" />
+                  <span>VAT (11%) &amp; WHT (-2%)</span>
+                </label>
+                <label class="pnd-select-item">
+                  <input type="radio" name="optPpn" value="WHT (-2%)" data-label="WHT (-2%)" />
+                  <span>WHT (-2%)</span>
                 </label>
               </div>
             </div>
@@ -5068,7 +5072,10 @@
       const wrapPpn = document.getElementById('wrapPpn');
       const btnTriggerPpn = document.getElementById('btnTriggerPpn');
       function setPpnTypeValue(ppnType) {
-        const val = (ppnType || '').trim();
+        let val = (ppnType || '').trim();
+        if (val === 'VAT(11%)') val = 'VAT (11%)';
+        else if (val === 'VAT(11%) & WHT(-2%)' || val === 'VAT(11%) + WHT(-2%)') val = 'VAT (11%) & WHT (-2%)';
+        else if (val === 'WHT(-2%)') val = 'WHT (-2%)';
         const hiddenType = document.getElementById('pndPpnType');
         const label = document.getElementById('labelPpn');
         if (hiddenType) hiddenType.value = val;
@@ -5158,19 +5165,21 @@
         const ppnTypeEl = document.getElementById('pndPpnType');
         const ppnType = ppnTypeEl ? ppnTypeEl.value.trim() : '';
         let ppn = 0;
-        if (ppnType === 'VAT(11%)') {
+        if (ppnType === 'VAT (11%)' || ppnType === 'VAT(11%)') {
           ppn = Math.round(dpp * 0.11);
         } else if (ppnType === '7%') {
           ppn = Math.round(dpp * 0.07);
-        } else if (ppnType === 'VAT(11%) & WHT(-2%)' || ppnType === 'VAT(11%) + WHT(-2%)') {
+        } else if (ppnType === 'VAT (11%) & WHT (-2%)' || ppnType === 'VAT(11%) & WHT(-2%)' || ppnType === 'VAT(11%) + WHT(-2%)') {
           ppn = Math.round(dpp * 0.11) - Math.round(dpp * 0.02);
+        } else if (ppnType === 'WHT (-2%)' || ppnType === 'WHT(-2%)') {
+          ppn = -Math.round(dpp * 0.02);
         }
         if (pndPpn) pndPpn.value = String(ppn);
         const totalPpnEl = document.getElementById('pndTotalPpn');
         if (totalPpnEl) {
-          totalPpnEl.value = (ppnType && ppn > 0) ? formatRupiah(ppn) : 'Rp. -';
+          totalPpnEl.value = (ppnType && dpp > 0 && ppn !== 0) ? ((ppn < 0 ? '-' : '') + formatRupiah(Math.abs(ppn))) : 'Rp. -';
         }
-        const total = dpp + ppn;
+        const total = Math.max(0, dpp + ppn);
 
         const invInput = document.getElementById('pndNoInvoice');
         const noInvoice = invInput ? invInput.value.trim() : '';
@@ -5553,20 +5562,25 @@
 
       /* ===== FILTER KODE COA (Sesuai Referensi Gambar 1 & 2) ===== */
       function getCoaOptions() {
-        const set = new Set();
+        const map = new Map();
         getMasterCoaList()
           .filter(isPendapatanCoa)
           .forEach(function (c) {
             if (c && c.kode) {
-              set.add(c.kode + (c.nama ? ' | ' + c.nama : ''));
+              const code = String(c.kode).split('|')[0].trim();
+              if (code && !map.has(code)) {
+                map.set(code, code + (c.nama ? ' | ' + c.nama : ''));
+              }
             }
           });
         pndData.forEach(function (d) {
-          if (d.kodeCoa && String(d.kodeCoa).trim().startsWith('4')) {
-            set.add(d.kodeCoa);
+          const raw = String(d.kodeCoa || '').trim();
+          const code = raw.split('|')[0].trim();
+          if (code && code.startsWith('4') && !map.has(code)) {
+            map.set(code, raw);
           }
         });
-        return Array.from(set);
+        return Array.from(map.values());
       }
 
       function initSearchableCoaFilter() {

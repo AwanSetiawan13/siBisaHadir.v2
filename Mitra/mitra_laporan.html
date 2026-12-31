@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id" translate="no" class="notranslate">
+
+<head>
+  <meta name="google" content="notranslate" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan | Mitra - Bisa Media</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link href="https://cdn.jsdelivr.net/npm/sneat-bootstrap-html-admin-template-free@1.0.0/assets/vendor/fonts/boxicons.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="../media/logo.png" />
+  <style>
+    .dashboard-content { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .dashboard-heading { margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .dashboard-heading h1 { font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px; margin: 0; font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; }
+
+    .campaign-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .campaign-panel__line {
+      display: block !important;
+      height: 3px !important;
+      margin: -4px 0 14px 0 !important;
+      border-radius: 999px !important;
+      background: #0076C5 !important;
+      width: 100% !important;
+    }
+
+    .campaign-toolbar {
+      padding: 0 0 16px 0 !important;
+    }
+
+    .campaign-table {
+      overflow-x: auto;
+    }
+
+    .campaign-table th,
+    .campaign-table td {
+      white-space: nowrap;
+    }
+
+    .campaign-table th:nth-child(1),
+    .campaign-table td:nth-child(1) {
+      position: sticky;
+      left: 0;
+      z-index: 12;
+      background: #f8fafc;
+      text-align: center;
+      width: 48px;
+      min-width: 48px;
+      max-width: 48px;
+      box-sizing: border-box;
+    }
+
+    .campaign-table td:nth-child(1) {
+      background: #ffffff;
+      color: #64748b;
+      font-weight: 600;
+      z-index: 11;
+    }
+
+    .campaign-table tr:hover td:nth-child(1) {
+      background: #f8fafc;
+    }
+
+    .pill-status {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; background: #f1f5f9; color: #475569;
+    }
+    .pill-status.green { background: #dcfce7; color: #15803d; }
+    .pill-status.amber { background: #fef3c7; color: #b45309; }
+    .pill-status.blue { background: #e0f2fe; color: #0369a1; }
+
+    .table-footer-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding-top: 14px; font-size: 12.5px; color: #64748b;
+    }
+    .pager-controls { display: inline-flex; align-items: center; gap: 6px; }
+    .pager-btn {
+      padding: 5px 11px; border-radius: 7px; border: 1px solid #e2e8f0; background: #fff;
+      color: #475569; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .pager-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pager-page {
+      min-width: 28px; height: 28px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; background: #f1f5f9; color: #0f172a;
+    }
+  </style>
+</head>
+
+<body class="dashboard-body">
+  <aside id="app-sidebar"></aside>
+
+  <div class="dashboard-shell">
+    <header class="topbar"></header>
+
+    <main class="dashboard-content">
+      <div class="dashboard-heading">
+        <h1>Laporan</h1>
+      </div>
+
+      <section class="panel campaign-panel">
+        <div class="campaign-panel__line"></div>
+
+        <div class="campaign-toolbar">
+          <div class="campaign-toolbar__left">
+            <button id="btnExportExcel" class="small-action-button btn-excel-green" type="button" title="Export Excel (.xlsx)">
+              <svg viewBox="0 0 24 24">
+                <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="#107c41" stroke="#0e6b37" stroke-width="1.2" />
+                <line x1="12" y1="7" x2="18" y2="7" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="12" y1="12" x2="18" y2="12" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="12" y1="17" x2="18" y2="17" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="12" y1="7" x2="12" y2="17" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M5.5 8.5L9.5 15.5M9.5 8.5L5.5 15.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <div class="filter-dropdown-wrapper">
+              <button id="btnFilterLaporanMitra" class="small-action-button" type="button" aria-label="Filter" title="Filter Data Laporan">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 5h16l-6 7v5l-4 2v-7z"></path>
+                </svg>
+              </button>
+              <div id="filterLaporanMitraDropdown" class="filter-popover" style="width: 260px;">
+                <div class="form-group" style="margin-bottom: 12px;">
+                  <label class="form-label" style="font-size: 11.5px; font-weight: 700;">Kreator</label>
+                  <select id="filterLapKreator" class="form-select" style="font-size: 12px; padding: 6px 10px;">
+                    <option value="Semua">Semua Kreator</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                  <label class="form-label" style="font-size: 11.5px; font-weight: 700;">Nama Toko</label>
+                  <select id="filterLapToko" class="form-select" style="font-size: 12px; padding: 6px 10px;">
+                    <option value="Semua">Semua Toko</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 16px;">
+                  <label class="form-label" style="font-size: 11.5px; font-weight: 700;">Status Pembayaran</label>
+                  <select id="filterLapStatus" class="form-select" style="font-size: 12px; padding: 6px 10px;">
+                    <option value="Semua">Semua Status</option>
+                    <option value="Lunas">Lunas</option>
+                    <option value="Pending">Pending</option>
+                  </select>
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                  <button id="resetFilterLap" type="button" style="background: #ef4444; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer;">Reset</button>
+                  <button id="applyFilterLap" type="button" style="background: #1c64f2; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer;">Terapkan</button>
+                </div>
+              </div>
+            </div>
+
+            <label class="campaign-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="searchLaporanInput" placeholder="Cari ID pesanan, produk, kreator, toko..." autocomplete="off" />
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap campaign-table">
+          <table data-ceo-custom-crud="1">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>ID Pesanan</th>
+                <th>ID SKU</th>
+                <th>ID Produk</th>
+                <th>Produk</th>
+                <th>Harga</th>
+                <th>Jumlah</th>
+                <th>Pengembalian barang atau dana penuh</th>
+                <th>Nama pengguna kreator</th>
+                <th>ID tag kreator</th>
+                <th>Nama toko</th>
+                <th>Kode toko</th>
+                <th>Mata uang</th>
+                <th>Jenis pesanan</th>
+                <th>Status penyelesaian pembayaran pesanan</th>
+                <th>Jenis Konten</th>
+                <th>Karosel</th>
+                <th>ID Konten</th>
+                <th>Jenis atribusi</th>
+                <th>Jenis komisi</th>
+                <th>Persentase komisi standar</th>
+                <th>Persentase komisi Iklan Toko</th>
+                <th>Persentase komisi bonus TikTok Shop</th>
+                <th>Persentase komisi bonus mitra</th>
+                <th>GMV Komisi</th>
+                <th>Estimasi acuan komisi</th>
+                <th>Perkiraan komisi standar</th>
+                <th>Perkiraan komisi Iklan Toko</th>
+                <th>Perkiraan biaya komisi TikTok Shop</th>
+                <th>Perkiraan bonus komisi mitra</th>
+                <th>Acuan komisi</th>
+                <th>Komisi standar</th>
+                <th>Komisi Iklan Toko</th>
+                <th>Bonus TikTok Shop</th>
+                <th>Bonus mitra afiliasi</th>
+                <th>Pajak kreator</th>
+                <th>Penghasilan kreator sebelum bagi hasil</th>
+                <th>Porsi bagi hasil komisi agensi</th>
+                <th>Komisi &amp; hadiah</th>
+                <th>Total penghasilan agensi sebelum pajak</th>
+                <th>ISR</th>
+                <th>IVA</th>
+                <th>Komisi &amp; hadiah</th>
+                <th>Invitation ID</th>
+                <th>Waktu Dibuat</th>
+                <th>Waktu pengiriman pesanan</th>
+                <th>ID pembayaran</th>
+                <th>Status Pembayaran</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyLaporanMitra"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer-bar">
+          <div id="laporanSummaryText">Menampilkan 1-2 dari 2 data</div>
+          <div class="pager-controls">
+            <button type="button" class="pager-btn" id="btnPrevPage">&lsaquo; Sebelumnya</button>
+            <span class="pager-page" id="currentPageBadge">1</span>
+            <button type="button" class="pager-btn" id="btnNextPage">Selanjutnya &rsaquo;</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/js/layout.js?v=20261125_v7"></script>
+  <script>
+    (function () {
+      const laporanList = [
+        {
+          idPesanan: '5798123409812301',
+          idSku: 'SKU-MRS-001',
+          idProduk: '1732081090573010321',
+          produk: 'MARISSA Set Gamis Premium',
+          harga: 'Rp 249.000',
+          jumlah: 2,
+          pengembalian: 'Rp 0',
+          namaKreator: 'jejemonica02',
+          idTagKreator: 'TAG-71519505',
+          namaToko: 'MARISSA COLLECTIONS',
+          kodeToko: 'SHP-MRS-01',
+          mataUang: 'IDR',
+          jenisPesanan: 'Affiliate Order',
+          statusSelesaiPembayaran: 'Selesai',
+          jenisKonten: 'Siaran LIVE',
+          karosel: 'Tidak',
+          idKonten: 'LIVE-99281723',
+          jenisAtribusi: 'Last Click',
+          jenisKomisi: 'Komisi Terbuka',
+          pctStandar: '10%',
+          pctIklanToko: '2%',
+          pctBonusTts: '1%',
+          pctBonusMitra: '5%',
+          gmvKomisi: 'Rp 498.000',
+          estimasiAcuan: 'Rp 498.000',
+          perkiraanStandar: 'Rp 49.800',
+          perkiraanIklanToko: 'Rp 9.960',
+          perkiraanBiayaTts: 'Rp 4.980',
+          perkiraanBonusMitra: 'Rp 2.490',
+          acuanKomisi: 'Rp 498.000',
+          komisiStandar: 'Rp 49.800',
+          komisiIklanToko: 'Rp 9.960',
+          bonusTts: 'Rp 4.980',
+          bonusMitraAfiliasi: 'Rp 2.490',
+          pajakKreator: 'Rp 1.245',
+          penghasilanKreator: 'Rp 44.820',
+          porsiAgensi: '10%',
+          komisiHadiah1: 'Rp 4.980',
+          totalPenghasilanAgensi: 'Rp 4.980',
+          isr: 'Rp 0',
+          iva: 'Rp 0',
+          komisiHadiah2: 'Rp 4.980',
+          invitationId: 'INV-20260911-01',
+          waktuDibuat: '11-Sep-2026 15:12:04',
+          waktuPengiriman: '11-Sep-2026 18:30:00',
+          idPembayaran: 'PAY-88291001',
+          statusPembayaran: 'Lunas'
+        },
+        {
+          idPesanan: '5798123409812302',
+          idSku: 'SKU-NBM-004',
+          idProduk: '1733403863848486289',
+          produk: 'Nina Baby Setelan Bayi Katun',
+          harga: 'Rp 135.000',
+          jumlah: 3,
+          pengembalian: 'Rp 0',
+          namaKreator: 'fi.acaaa',
+          idTagKreator: 'TAG-67030374',
+          namaToko: 'Nina baby MALL',
+          kodeToko: 'SHP-NBM-02',
+          mataUang: 'IDR',
+          jenisPesanan: 'Affiliate Order',
+          statusSelesaiPembayaran: 'Selesai',
+          jenisKonten: 'Video',
+          karosel: 'Tidak',
+          idKonten: 'VID-77210944',
+          jenisAtribusi: 'Last Click',
+          jenisKomisi: 'Komisi Bertarget',
+          pctStandar: '12%',
+          pctIklanToko: '0%',
+          pctBonusTts: '1%',
+          pctBonusMitra: '5%',
+          gmvKomisi: 'Rp 405.000',
+          estimasiAcuan: 'Rp 405.000',
+          perkiraanStandar: 'Rp 48.600',
+          perkiraanIklanToko: 'Rp 0',
+          perkiraanBiayaTts: 'Rp 4.050',
+          perkiraanBonusMitra: 'Rp 2.430',
+          acuanKomisi: 'Rp 405.000',
+          komisiStandar: 'Rp 48.600',
+          komisiIklanToko: 'Rp 0',
+          bonusTts: 'Rp 4.050',
+          bonusMitraAfiliasi: 'Rp 2.430',
+          pajakKreator: 'Rp 1.215',
+          penghasilanKreator: 'Rp 43.740',
+          porsiAgensi: '10%',
+          komisiHadiah1: 'Rp 4.860',
+          totalPenghasilanAgensi: 'Rp 4.860',
+          isr: 'Rp 0',
+          iva: 'Rp 0',
+          komisiHadiah2: 'Rp 4.860',
+          invitationId: 'INV-20260912-02',
+          waktuDibuat: '12-Sep-2026 19:22:18',
+          waktuPengiriman: '13-Sep-2026 09:15:00',
+          idPembayaran: 'PAY-88291002',
+          statusPembayaran: 'Lunas'
+        }
+      ];
+
+      const filterState = { kreator: 'Semua', toko: 'Semua', status: 'Semua' };
+      let currentPage = 1;
+      const pageSize = 10;
+
+      function populateFilters() {
+        const selK = document.getElementById('filterLapKreator');
+        const selT = document.getElementById('filterLapToko');
+        if (!selK || !selT) return;
+
+        const kreators = Array.from(new Set(laporanList.map(d => d.namaKreator).filter(Boolean)));
+        selK.innerHTML = '<option value="Semua">Semua Kreator</option>' + kreators.map(k => `<option value="${k}">${k}</option>`).join('');
+        selK.value = kreators.includes(filterState.kreator) ? filterState.kreator : 'Semua';
+
+        const tokos = Array.from(new Set(laporanList.map(d => d.namaToko).filter(Boolean)));
+        selT.innerHTML = '<option value="Semua">Semua Toko</option>' + tokos.map(t => `<option value="${t}">${t}</option>`).join('');
+        selT.value = tokos.includes(filterState.toko) ? filterState.toko : 'Semua';
+      }
+
+      function getFilteredRows() {
+        const q = (document.getElementById('searchLaporanInput')?.value || '').toLowerCase().trim();
+        return laporanList.filter(item => {
+          const matchK = filterState.kreator === 'Semua' || item.namaKreator === filterState.kreator;
+          const matchT = filterState.toko === 'Semua' || item.namaToko === filterState.toko;
+          const matchS = filterState.status === 'Semua' || item.statusPembayaran === filterState.status;
+          const matchQ = !q || Object.values(item).some(v => String(v || '').toLowerCase().includes(q));
+          return matchK && matchT && matchS && matchQ;
+        });
+      }
+
+      function renderTable() {
+        populateFilters();
+        const filtered = getFilteredRows();
+        const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const startIdx = (currentPage - 1) * pageSize;
+        const rows = filtered.slice(startIdx, startIdx + pageSize);
+
+        const tbody = document.getElementById('tbodyLaporanMitra');
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="48" style="text-align:center; padding:28px; color:#94a3b8; font-style:italic;">Tidak ditemukan data laporan yang sesuai.</td></tr>`;
+        } else {
+          tbody.innerHTML = rows.map((r, idx) => `
+            <tr>
+              <td>${startIdx + idx + 1}</td>
+              <td style="font-family:monospace; font-weight:600;">${r.idPesanan}</td>
+              <td style="font-family:monospace;">${r.idSku}</td>
+              <td style="font-family:monospace;">${r.idProduk}</td>
+              <td style="font-weight:600; color:#0f172a;">${r.produk}</td>
+              <td>${r.harga}</td>
+              <td>${r.jumlah}</td>
+              <td>${r.pengembalian}</td>
+              <td style="font-weight:700; color:#0284c7;">${r.namaKreator}</td>
+              <td style="font-family:monospace;">${r.idTagKreator}</td>
+              <td style="font-weight:600;">${r.namaToko}</td>
+              <td style="font-family:monospace;">${r.kodeToko}</td>
+              <td>${r.mataUang}</td>
+              <td>${r.jenisPesanan}</td>
+              <td><span class="pill-status green">${r.statusSelesaiPembayaran}</span></td>
+              <td><span class="pill-status blue">${r.jenisKonten}</span></td>
+              <td>${r.karosel}</td>
+              <td style="font-family:monospace;">${r.idKonten}</td>
+              <td>${r.jenisAtribusi}</td>
+              <td>${r.jenisKomisi}</td>
+              <td>${r.pctStandar}</td>
+              <td>${r.pctIklanToko}</td>
+              <td>${r.pctBonusTts}</td>
+              <td>${r.pctBonusMitra}</td>
+              <td style="font-weight:700; color:#1c64f2;">${r.gmvKomisi}</td>
+              <td>${r.estimasiAcuan}</td>
+              <td>${r.perkiraanStandar}</td>
+              <td>${r.perkiraanIklanToko}</td>
+              <td>${r.perkiraanBiayaTts}</td>
+              <td>${r.perkiraanBonusMitra}</td>
+              <td>${r.acuanKomisi}</td>
+              <td>${r.komisiStandar}</td>
+              <td>${r.komisiIklanToko}</td>
+              <td>${r.bonusTts}</td>
+              <td>${r.bonusMitraAfiliasi}</td>
+              <td>${r.pajakKreator}</td>
+              <td>${r.penghasilanKreator}</td>
+              <td>${r.porsiAgensi}</td>
+              <td>${r.komisiHadiah1}</td>
+              <td style="font-weight:700;">${r.totalPenghasilanAgensi}</td>
+              <td>${r.isr}</td>
+              <td>${r.iva}</td>
+              <td>${r.komisiHadiah2}</td>
+              <td style="font-family:monospace;">${r.invitationId}</td>
+              <td>${r.waktuDibuat}</td>
+              <td>${r.waktuPengiriman}</td>
+              <td style="font-family:monospace;">${r.idPembayaran}</td>
+              <td><span class="pill-status ${r.statusPembayaran === 'Lunas' ? 'green' : 'amber'}">${r.statusPembayaran}</span></td>
+            </tr>
+          `).join('');
+        }
+
+        const endIdx = Math.min(startIdx + rows.length, filtered.length);
+        document.getElementById('laporanSummaryText').textContent = filtered.length
+          ? `Menampilkan ${startIdx + 1}-${endIdx} dari ${filtered.length} data`
+          : 'Menampilkan 0 dari 0 data';
+        document.getElementById('currentPageBadge').textContent = String(currentPage);
+        document.getElementById('btnPrevPage').disabled = currentPage <= 1;
+        document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
+      }
+
+      const btnFilter = document.getElementById('btnFilterLaporanMitra');
+      const dropdown = document.getElementById('filterLaporanMitraDropdown');
+      const selK = document.getElementById('filterLapKreator');
+      const selT = document.getElementById('filterLapToko');
+      const selS = document.getElementById('filterLapStatus');
+
+      function applyFilter() {
+        filterState.kreator = selK.value || 'Semua';
+        filterState.toko = selT.value || 'Semua';
+        filterState.status = selS.value || 'Semua';
+        btnFilter.classList.toggle('is-active', filterState.kreator !== 'Semua' || filterState.toko !== 'Semua' || filterState.status !== 'Semua');
+        currentPage = 1;
+        renderTable();
+      }
+
+      btnFilter.addEventListener('click', (e) => { e.stopPropagation(); dropdown.classList.toggle('is-active'); });
+      dropdown.addEventListener('click', (e) => e.stopPropagation());
+      document.addEventListener('click', () => dropdown.classList.remove('is-active'));
+      [selK, selT, selS].forEach(el => el.addEventListener('change', applyFilter));
+      document.getElementById('applyFilterLap').addEventListener('click', () => { applyFilter(); dropdown.classList.remove('is-active'); });
+      document.getElementById('resetFilterLap').addEventListener('click', () => {
+        filterState.kreator = 'Semua';
+        filterState.toko = 'Semua';
+        filterState.status = 'Semua';
+        selS.value = 'Semua';
+        btnFilter.classList.remove('is-active');
+        dropdown.classList.remove('is-active');
+        currentPage = 1;
+        renderTable();
+      });
+
+      document.getElementById('searchLaporanInput').addEventListener('input', () => { currentPage = 1; renderTable(); });
+      document.getElementById('btnPrevPage').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTable(); } });
+      document.getElementById('btnNextPage').addEventListener('click', () => { currentPage++; renderTable(); });
+      document.getElementById('btnExportExcel').addEventListener('click', () => {
+        if (typeof exportBisaExcel === 'function') {
+          const headers = [
+            '#', 'ID Pesanan', 'ID SKU', 'ID Produk', 'Produk', 'Harga', 'Jumlah',
+            'Pengembalian barang atau dana penuh', 'Nama pengguna kreator', 'ID tag kreator',
+            'Nama toko', 'Kode toko', 'Mata uang', 'Jenis pesanan',
+            'Status penyelesaian pembayaran pesanan', 'Jenis Konten', 'Karosel', 'ID Konten',
+            'Jenis atribusi', 'Jenis komisi', 'Persentase komisi standar',
+            'Persentase komisi Iklan Toko', 'Persentase komisi bonus TikTok Shop',
+            'Persentase komisi bonus mitra', 'GMV Komisi', 'Estimasi acuan komisi',
+            'Perkiraan komisi standar', 'Perkiraan komisi Iklan Toko',
+            'Perkiraan biaya komisi TikTok Shop', 'Perkiraan bonus komisi mitra',
+            'Acuan komisi', 'Komisi standar', 'Komisi Iklan Toko', 'Bonus TikTok Shop',
+            'Bonus mitra afiliasi', 'Pajak kreator', 'Penghasilan kreator sebelum bagi hasil',
+            'Porsi bagi hasil komisi agensi', 'Komisi & hadiah',
+            'Total penghasilan agensi sebelum pajak', 'ISR', 'IVA', 'Komisi & hadiah',
+            'Invitation ID', 'Waktu Dibuat', 'Waktu pengiriman pesanan', 'ID pembayaran',
+            'Status Pembayaran'
+          ];
+          const rows = getFilteredRows().map((r, i) => [
+            i + 1, r.idPesanan, r.idSku, r.idProduk, r.produk, r.harga, r.jumlah,
+            r.pengembalian, r.namaKreator, r.idTagKreator, r.namaToko, r.kodeToko,
+            r.mataUang, r.jenisPesanan, r.statusSelesaiPembayaran, r.jenisKonten, r.karosel,
+            r.idKonten, r.jenisAtribusi, r.jenisKomisi, r.pctStandar, r.pctIklanToko,
+            r.pctBonusTts, r.pctBonusMitra, r.gmvKomisi, r.estimasiAcuan,
+            r.perkiraanStandar, r.perkiraanIklanToko, r.perkiraanBiayaTts,
+            r.perkiraanBonusMitra, r.acuanKomisi, r.komisiStandar, r.komisiIklanToko,
+            r.bonusTts, r.bonusMitraAfiliasi, r.pajakKreator, r.penghasilanKreator,
+            r.porsiAgensi, r.komisiHadiah1, r.totalPenghasilanAgensi, r.isr, r.iva,
+            r.komisiHadiah2, r.invitationId, r.waktuDibuat, r.waktuPengiriman,
+            r.idPembayaran, r.statusPembayaran
+          ]);
+          exportBisaExcel({
+            title: 'LAPORAN MITRA',
+            filename: `laporan_mitra_${new Date().toISOString().split('T')[0]}.xlsx`,
+            sheetName: 'Laporan Mitra',
+            headers,
+            rows
+          });
+        }
+      });
+
+      renderTable();
+    })();
+  </script>
+</body>
+
+</html>

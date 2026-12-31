@@ -1,0 +1,4519 @@
+<!DOCTYPE html>
+<html lang="id" translate="no" class="notranslate">
+
+<head>
+  <meta name="google" content="notranslate" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brand | Mitra - Bisa Media</title>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="icon" type="image/png" href="../media/logo.png" />
+  <!-- Boxicons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css" />
+  <!-- Google Fonts Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <style>
+    .campaign-toolbar .filter-dropdown-wrapper {
+      position: relative;
+    }
+
+    .campaign-toolbar .filter-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      padding: 16px;
+      z-index: 60;
+      min-width: 260px;
+    }
+
+    .campaign-toolbar .filter-popover.is-open {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .campaign-toolbar .filter-popover .form-select {
+      width: 100%;
+    }
+
+    .brand-card .bm-action-dropdown {
+      position: relative;
+      display: inline-block;
+      margin-top: 8px;
+    }
+    .brand-card .bm-table-action-menu {
+      position: absolute !important;
+      top: calc(100% + 4px) !important;
+      left: 0 !important;
+      right: auto !important;
+      z-index: 9999 !important;
+      min-width: 145px;
+      background: #ffffff !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+      border: 1px solid rgba(0, 0, 0, 0.08) !important;
+      border-radius: 8px !important;
+    }
+    .brand-card__logo-box {
+      width: 90px !important;
+      height: 90px !important;
+      border: 1px solid #e2e2e5 !important;
+      border-radius: 8px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+      background: #ffffff !important;
+      padding: 8px !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+    }
+    .brand-card__logo-box img {
+      max-width: 100% !important;
+      max-height: 100% !important;
+      width: auto !important;
+      height: auto !important;
+      object-fit: contain !important;
+      display: block !important;
+    }
+    .brand-logo-upload-box {
+      padding: 10px !important;
+      box-sizing: border-box !important;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .brand-logo-upload-box.has-image:hover {
+      border-color: #29A3D8 !important;
+      box-shadow: 0 4px 12px rgba(41, 163, 216, 0.15) !important;
+    }
+    .brand-logo-preview img {
+      max-width: 100% !important;
+      max-height: 100% !important;
+      width: auto !important;
+      height: auto !important;
+      object-fit: contain !important;
+      display: block !important;
+    }
+    .brand-logo-change-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+      border: 1.5px solid #ffffff;
+      white-space: nowrap;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 5;
+      pointer-events: none;
+      font-family: 'Outfit', sans-serif;
+      letter-spacing: 0.2px;
+    }
+    .brand-logo-upload-box:hover .brand-logo-change-badge {
+      background: #29A3D8;
+      border-color: #ffffff;
+      transform: translateX(-50%) translateY(-2px);
+      box-shadow: 0 5px 14px rgba(41, 163, 216, 0.4);
+    }
+    .brand-logo-hint {
+      font-size: 11.5px;
+      color: #64748b;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+      user-select: none;
+      margin-top: 2px;
+    }
+    .brand-logo-hint:hover {
+      color: #29A3D8;
+    }
+    #brandViewModal .modal-box {
+      background: #ffffff !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
+      border-radius: 8px !important;
+      max-height: 90vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    #brandViewModal .modal-form-grid-brand {
+      overflow-y: auto !important;
+      padding-right: 4px;
+    }
+    /* Brand View Modal Sampel Component */
+    .view-sampel-box {
+      grid-column: span 12;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      padding: 14px 16px;
+      margin: 4px 0;
+    }
+    .view-sampel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .view-sampel-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .view-sampel-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      background: #e0f2fe;
+      color: #0284c7;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .view-sampel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 216px; /* Consistent height for 3 cards so modal doesn't jump */
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .view-sampel-list.is-changing {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    .view-sampel-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      height: 64px;
+      box-sizing: border-box;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      animation: sampelCardFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    @keyframes sampelCardFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .view-sampel-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+      transform: translateY(-1.5px);
+    }
+    .view-sampel-card-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .view-sampel-img {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      flex-shrink: 0;
+    }
+    .view-sampel-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .view-sampel-name {
+      font-weight: 600;
+      font-size: 13px;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .view-sampel-pid {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .view-sampel-pid-tag {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+    /* Pagination Styles */
+    .view-sampel-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .view-sampel-page-info {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .view-sampel-page-buttons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .view-sampel-page-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: 'Outfit', sans-serif;
+    }
+    .view-sampel-page-btn:hover:not(:disabled):not(.active) {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    .view-sampel-page-btn.active {
+      background: #29A3D8 !important;
+      border-color: #29A3D8 !important;
+      color: #ffffff !important;
+      cursor: default;
+    }
+    .view-sampel-page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Brand Modal Container & Scroll */
+    .brand-modal-box {
+      max-height: 92vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #brandForm {
+      overflow-y: auto !important;
+      max-height: calc(92vh - 130px) !important;
+      padding-right: 6px;
+    }
+
+    /* Sampel Section & Card Styling matching Image 2 */
+    .brand-sampel-section {
+      grid-column: span 12;
+      margin-top: 6px;
+      margin-bottom: 8px;
+    }
+    .brand-sampel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: #ffffff;
+      padding: 8px 0 10px 0;
+      border-bottom: 1.5px solid #f1f5f9;
+    }
+    .brand-sampel-title {
+      font-size: 16px;
+      color: #17171a;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+    }
+    .btn-tambah-sampel {
+      font-size: 13px;
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-tambah-sampel:hover {
+      background: #0369a1;
+      transform: translateY(-1px);
+    }
+
+    .btn-import-sampel {
+      font-size: 13px;
+      background: #ffffff;
+      color: #0284c7;
+      border: 1.5px solid #0284c7;
+      border-radius: 6px;
+      padding: 7px 18px;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-import-sampel:hover {
+      background: #f0f9ff;
+      border-color: #0369a1;
+      color: #0369a1;
+      transform: translateY(-1px);
+    }
+
+    .sampel-card-number-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #e0f2fe;
+      color: #0284c7;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      border: 1px solid #bae6fd;
+      flex-shrink: 0;
+    }
+
+    #sampelImportModal {
+      z-index: 2000 !important;
+    }
+    #sampelImportModal .modal-box {
+      max-width: 1040px;
+      width: 94%;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 22px 26px 20px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+    }
+    .sampel-import-heading {
+      padding-right: 36px;
+      margin-bottom: 16px;
+    }
+    .sampel-import-heading-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+    .sampel-import-heading-sub {
+      font-family: "Outfit", sans-serif;
+      font-size: 12.5px;
+      color: #64748b;
+      margin-top: 3px;
+    }
+    #closeSampelImportModal {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      background: transparent;
+      border: none;
+      font-size: 22px;
+      color: #94a3b8;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+    #closeSampelImportModal:hover {
+      color: #ef4444;
+      background: #fef2f2;
+    }
+    .sampel-import-grid {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    .sampel-import-col {
+      min-width: 0;
+    }
+    .sampel-import-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
+    .sampel-dropzone {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      padding: 18px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .sampel-dropzone:hover {
+      border-color: #7dd3fc;
+      background: #f0f9ff;
+    }
+    .sampel-dropzone-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .sampel-dropzone.is-filled .sampel-dropzone-empty {
+      display: none;
+    }
+    .sampel-dropzone-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sampel-dropzone-text {
+      font-family: "Outfit", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .sampel-dropzone-sub {
+      font-family: "Outfit", sans-serif;
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+    .sampel-choose-btn {
+      background: #0284c7;
+      border: 1.5px solid #0284c7;
+      color: #ffffff;
+      padding: 7px 18px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 12.5px;
+      font-family: "Outfit", sans-serif;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .sampel-choose-btn:hover {
+      background: #0369a1;
+      border-color: #0369a1;
+    }
+    .sampel-file-info {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .sampel-file-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #dcfce7;
+      color: #16a34a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sampel-file-name {
+      font-family: "Outfit", sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0f172a;
+      max-width: 220px;
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sampel-file-size {
+      font-family: "Outfit", sans-serif;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .sampel-file-remove {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #e11d48;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-family: "Outfit", sans-serif;
+      transition: background 0.15s;
+    }
+    .sampel-file-remove:hover {
+      background: #ffe4e6;
+    }
+    .sampel-import-hint {
+      font-family: "Outfit", sans-serif;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .sampel-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .sampel-preview-head .sampel-import-title {
+      margin-bottom: 0;
+    }
+    .sampel-preview-badge {
+      font-family: "Outfit", sans-serif;
+      font-size: 11.5px;
+      color: #0284c7;
+      background: #e0f2fe;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      display: none;
+      white-space: nowrap;
+    }
+    .sampel-preview-container {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      height: 320px;
+      overflow: auto;
+      background: #ffffff;
+      box-sizing: border-box;
+    }
+    .sampel-preview-empty {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #94a3b8;
+      font-family: "Outfit", sans-serif;
+      font-size: 12.5px;
+      text-align: center;
+      padding: 20px;
+    }
+    .sampel-preview-empty-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2px;
+    }
+    .sampel-preview-empty-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      max-width: 260px;
+    }
+    .sampel-preview-table {
+      width: 100%;
+      min-width: 560px;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-family: "Outfit", sans-serif;
+      font-size: 11.5px;
+      text-align: left;
+    }
+    .sampel-preview-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      padding: 8px 7px;
+      border-bottom: 1.5px solid #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 10.5px;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+    }
+    .sampel-preview-table td {
+      padding: 8px 7px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .sampel-preview-table tbody tr:hover td {
+      background: #f8fafc;
+    }
+    .sampel-preview-table .sampel-cell-nama {
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .sampel-preview-table .sampel-cell-varian {
+      color: #475569;
+    }
+    .sampel-variant-count {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #475569;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .sampel-preview-table .sampel-variant-row td {
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 9px 7px 10px;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+    }
+    .sampel-variant-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      white-space: normal;
+    }
+    .sampel-variant-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-right: 2px;
+    }
+    .sampel-variant-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      font-size: 11px;
+      color: #475569;
+      line-height: 1.3;
+    }
+    .sampel-variant-name {
+      font-weight: 600;
+      color: #0f172a;
+      max-width: 220px;
+      white-space: normal;
+    }
+    .sampel-variant-sub {
+      color: #64748b;
+      white-space: normal;
+    }
+    .sampel-variant-qty {
+      background: #e0f2fe;
+      color: #0284c7;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      min-width: 18px;
+      text-align: center;
+    }
+    .sampel-import-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 16px;
+      margin-top: 18px;
+    }
+    .sampel-btn-cancel {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #475569;
+      border-radius: 7px;
+      padding: 7px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: "Outfit", sans-serif;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .sampel-btn-cancel:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    #btnSubmitImportSampel {
+      min-width: 110px;
+      border-radius: 7px;
+      padding: 7px 26px;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: "Outfit", sans-serif;
+      transition: all 0.15s ease;
+    }
+    @media (max-width: 980px) {
+      .sampel-import-grid {
+        grid-template-columns: 1fr;
+      }
+      .sampel-dropzone {
+        min-height: 180px;
+      }
+      .sampel-preview-container {
+        height: 280px;
+      }
+    }
+
+    .brand-card {
+      position: relative !important;
+    }
+    .btn-card-export-excel {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #f0fdf4 !important;
+      border: 1px solid #86efac !important;
+      color: #15803d !important;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      z-index: 5;
+    }
+    .btn-card-export-excel:hover {
+      background: #dcfce7 !important;
+      border-color: #4ade80 !important;
+      color: #166534 !important;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(16, 185, 129, 0.2);
+    }
+    .btn-export-sampel-excel {
+      background: #f0fdf4 !important;
+      border: 1px solid #86efac !important;
+      color: #15803d !important;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-export-sampel-excel:hover {
+      background: #dcfce7 !important;
+      border-color: #4ade80 !important;
+      color: #166534 !important;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(16, 124, 65, 0.15);
+    }
+    .brand-sampel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Individual Sample Card Item */
+    .sampel-card-item {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      position: relative;
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .sampel-card-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .sampel-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+      font-family: 'Outfit', sans-serif;
+    }
+    .btn-hapus-sampel-card {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 18px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-hapus-sampel-card:hover {
+      background: #b91c1c;
+      transform: translateY(-1px);
+    }
+
+    /* Grid layout inside card */
+    .sampel-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px 16px;
+    }
+    .sampel-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sampel-field-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1f2937;
+      font-family: 'Outfit', sans-serif;
+    }
+    .sampel-field-input {
+      width: 100%;
+      height: 38px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 13px;
+      color: #1f2937;
+      background: #ffffff;
+      font-family: 'Outfit', sans-serif;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .sampel-field-input:focus {
+      border-color: #29A3D8;
+      box-shadow: 0 0 0 2px rgba(41, 163, 216, 0.15);
+    }
+    .sampel-field-input::placeholder {
+      color: #9ca3af;
+    }
+
+    /* Foto Sampel Box in Card */
+    .sampel-foto-box {
+      width: 100%;
+      height: 38px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 0 8px;
+      background: #ffffff;
+      box-sizing: border-box;
+      transition: border-color 0.15s;
+    }
+    .sampel-foto-box:hover {
+      border-color: #29A3D8;
+    }
+    .btn-choose-file-styled {
+      background: #ffffff;
+      border: 1.5px solid #38bdf8;
+      color: #0284c7;
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-choose-file-styled:hover {
+      background: #f0f9ff;
+      border-color: #0284c7;
+    }
+    /* Thumbnail with Eye Overlay on Hover */
+    .sampel-foto-thumb-wrap {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1.5px solid #0284c7;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #f8fafc;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .sampel-foto-thumb-wrap:hover {
+      transform: scale(1.12);
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.25);
+      border-color: #0369a1;
+    }
+    .sampel-foto-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.2s ease;
+    }
+    .sampel-foto-thumb-wrap:hover img {
+      filter: brightness(0.8);
+    }
+    .sampel-foto-thumb-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      opacity: 0.35;
+      transition: opacity 0.2s ease, background 0.2s ease;
+      pointer-events: none;
+    }
+    .sampel-foto-thumb-wrap:hover .sampel-foto-thumb-overlay {
+      opacity: 1;
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .sampel-foto-thumb-overlay i {
+      font-size: 15px;
+      color: #ffffff;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
+      transition: transform 0.2s ease;
+    }
+    .sampel-foto-thumb-wrap:hover .sampel-foto-thumb-overlay i {
+      transform: scale(1.15);
+    }
+    .sampel-foto-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-action-icon-styled {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #ffffff;
+      padding: 0;
+      transition: all 0.15s;
+    }
+    .btn-action-del {
+      border: 1px solid #f87171;
+      color: #dc2626;
+    }
+    .btn-action-del:hover {
+      background: #fee2e2;
+    }
+
+    /* Date input styling for Sampel Periode */
+    input[type="date"].sampel-field-input {
+      position: relative;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+    }
+    input[type="date"].sampel-field-input::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.65;
+      font-size: 16px;
+      transition: opacity 0.15s;
+    }
+    input[type="date"].sampel-field-input::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+
+    /* Varian Table Styling inside Sample Card */
+    .sampel-varian-table-wrap {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .sampel-varian-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-family: 'Outfit', sans-serif;
+    }
+    .sampel-varian-table thead th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      padding: 9px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .sampel-varian-table tbody td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      background: #ffffff;
+    }
+    .sampel-varian-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .sampel-varian-table tbody tr:hover td {
+      background: #f8fafc;
+    }
+    .sampel-table-input {
+      width: 100%;
+      height: 34px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      color: #1f2937;
+      background: #ffffff;
+      font-family: 'Outfit', sans-serif;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .sampel-table-input:focus {
+      border-color: #29A3D8;
+      box-shadow: 0 0 0 2px rgba(41, 163, 216, 0.12);
+    }
+    .sampel-table-input::placeholder {
+      color: #9ca3af;
+    }
+    .btn-tambah-varian-row {
+      background: #f0f9ff;
+      border: 1.5px solid #38bdf8;
+      color: #0284c7;
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.15s;
+    }
+    .btn-tambah-varian-row:hover {
+      background: #e0f2fe;
+      border-color: #0284c7;
+    }
+    .btn-del-varian-row {
+      width: 30px;
+      height: 30px;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #ef4444;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      padding: 0;
+      font-size: 15px;
+    }
+    .btn-del-varian-row:hover {
+      background: #fee2e2;
+      border-color: #f87171;
+    }
+    .sampel-varian-empty-row td {
+      text-align: center;
+      padding: 18px 12px;
+      color: #94a3b8;
+      font-style: italic;
+      font-size: 12px;
+    }
+
+    /* Lightbox Modal for Sampel Photo Preview */
+    #sampelPhotoPreviewModal {
+      z-index: 10005 !important;
+    }
+    #sampelPhotoPreviewModal .modal-box {
+      max-width: 460px;
+      width: 90%;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .preview-modal-img-wrap {
+      width: 100%;
+      max-height: 340px;
+      min-height: 200px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .preview-modal-img-wrap img {
+      max-width: 100%;
+      max-height: 340px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+  
+    /* Sticky Aksi Column */
+    table th.col-sticky-action,
+    table td.col-sticky-action {
+      position: sticky !important;
+      right: 0 !important;
+      z-index: 10 !important;
+      background-color: #fff !important;
+      border-left: 1px solid #cbd5e1 !important;
+      padding-left: 20px !important;
+      padding-right: 20px !important;
+    }
+    table th.col-sticky-action {
+      background-color: #f8fafc !important;
+      z-index: 11 !important;
+    }
+
+    .campaign-panel__line {
+      display: block !important;
+      height: 3px !important;
+      margin: -4px 0 14px 0 !important;
+      border-radius: 999px !important;
+      background: #0076C5 !important;
+      width: 100% !important;
+    }
+
+    .campaign-toolbar {
+      padding: 0 0 16px 0 !important;
+    }
+</style>
+
+  <!-- ExcelJS & Universal Bisa Excel Engine (.xlsx) -->
+
+  <!-- ExcelJS & Universal Bisa Excel Engine (.xlsx) -->
+  <script src="../vendor/exceljs.min.js"></script>
+  <script src="../assets/js/excel_engine.js?v=20261103_grup"></script>
+</head>
+
+<body class="dashboard-body">
+        <aside id="app-sidebar"></aside>
+
+  <div class="dashboard-shell">
+    <header class="topbar">
+      <div class="topbar__left">
+        <button id="sidebarToggle" class="icon-button icon-button--menu" type="button"
+          aria-label="Buka atau tutup sidebar">
+          <span></span><span></span><span></span>
+        </button>
+
+        <svg class="topbar-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6"></circle>
+          <path d="M15 15l5 5"></path>
+        </svg>
+
+        <input id="menuSearch" class="menu-search" type="search" placeholder="Cari Menu" />
+      </div>
+
+      <div class="topbar__actions">
+        <button class="icon-button" type="button" aria-label="Notifikasi">
+          <svg class="topbar-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 17h14"></path>
+            <path d="M8 17v-7a4 4 0 118 0v7"></path>
+            <path d="M10 20h4"></path>
+          </svg>
+        </button>
+
+        <div class="topbar-user-dropdown-wrap">
+          <button id="userMenuButton" class="icon-button icon-button--avatar" type="button" aria-label="Menu Pengguna"
+            aria-expanded="false" title="Menu Pengguna">
+            <img src="../media/avatar.png" alt="Avatar" class="topbar-user-avatar" data-ceo-avatar="" />
+          </button>
+          <div id="userMenuDropdown" class="user-menu-dropdown">
+            <div class="user-menu-dropdown__header">
+              <img src="../media/avatar.png" alt="Avatar" class="user-menu-dropdown__avatar" data-ceo-avatar="" />
+              <div class="user-menu-dropdown__info">
+                <span class="user-menu-dropdown__name">Setiawan</span>
+                <span class="user-menu-dropdown__role">SPV KOL</span>
+              </div>
+            </div>
+            <div class="user-menu-dropdown__divider"></div>
+            <a href="../BM/BM_dashboard.html" class="user-menu-dropdown__item">
+              <svg class="user-menu-dropdown__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+              <div class="user-menu-dropdown__item-text">
+                <span class="user-menu-dropdown__title">Kembali</span>
+                <span class="user-menu-dropdown__desc">Buka dashboard utama</span>
+              </div>
+            </a>
+            <a href="../login.html" class="user-menu-dropdown__item user-menu-dropdown__item--danger">
+              <svg class="user-menu-dropdown__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <div class="user-menu-dropdown__item-text">
+                <span class="user-menu-dropdown__title">Logout</span>
+                <span class="user-menu-dropdown__desc">Keluar dari aplikasi</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-content">
+      <div class="dashboard-heading">
+        <h1>Brand</h1>
+      </div>
+
+      <!-- Metric Summary Cards outside Panel -->
+      <div class="milestone-metric-grid-new"
+        style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 29px; margin-bottom: 26px;">
+
+        <article class="metric-card">
+          <div class="metric-icon-box" title="Brand Aktif">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </div>
+          <div>
+            <span class="metric-label">Aktif</span>
+            <strong class="metric-value">1</strong>
+          </div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-icon-box" title="Selesai Kerja Sama">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <div>
+            <span class="metric-label">Selesai Kerja Sama</span>
+            <strong class="metric-value">0</strong>
+          </div>
+        </article>
+
+      </div>
+
+      <section class="panel campaign-panel">
+        <div class="campaign-panel__line"></div>
+
+        <div class="campaign-toolbar">
+          <div class="campaign-toolbar__left">
+            <div class="filter-dropdown-wrapper">
+              <button id="btnFilterBrandData" class="small-action-button" type="button" aria-label="Filter" title="Filter Kategori Brand">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 5h16l-6 7v5l-4 2v-7z"></path>
+                </svg>
+              </button>
+
+              <div id="filterBrandDataDropdown" class="filter-popover" style="width: 260px;">
+                <div class="form-group" style="margin-bottom: 16px;">
+                  <label class="form-label" style="font-size: 11.5px; font-weight: 700;">Kategori Brand</label>
+                  <select id="filterKategoriBrand" class="form-select" style="font-size: 12px; padding: 6px 10px;">
+                    <option value="Semua">Semua Kategori</option>
+                  </select>
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                  <button id="resetFilterBrandData" type="button" style="background: #ef4444; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer;">Reset</button>
+                  <button id="applyFilterBrandData" type="button" style="background: #1c64f2; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer;">Terapkan</button>
+                </div>
+              </div>
+            </div>
+
+            <label class="campaign-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="searchBrandData" type="search" placeholder="Cari...." />
+            </label>
+          </div>
+
+          <div class="campaign-toolbar__right"></div>
+        </div>
+
+        <div class="brand-grid" id="brandGrid"></div>
+      </section>
+
+    </main>
+
+    <footer class="dashboard-footer">Ã‚Â© 2026 Bisa Media</footer>
+  </div>
+
+  <!-- ===== MODAL POPUP TAMBAH / EDIT BRAND ===== -->
+  <div id="brandModal" class="modal-overlay">
+    <div class="modal-box brand-modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="brandModalTitle" style="font-weight: 500; font-size: 16px; color: #17171a;">Tambah <strong
+            style="font-weight: 700;">Brand</strong></h2>
+        <button id="closeBrandModal" class="modal-close" type="button" aria-label="Tutup popup">&times;</button>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <form id="brandForm" class="modal-form-grid-brand">
+        <input type="hidden" id="brandEditId" value="" />
+        <input type="hidden" id="brandLogoData" value="" />
+        <!-- Logo Brand -->
+        <div class="form-group-full"
+          style="grid-column: span 12; display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 8px;">
+          <label class="form-label" style="font-weight: 600; font-size: 14px;">Logo Brand</label>
+          <div class="brand-logo-upload-box" id="brandLogoUploadBox" title="Klik untuk memilih / mengganti logo brand">
+            <input type="file" id="brandLogoInput" accept="image/*" style="display: none;" />
+            <div class="brand-logo-preview" id="brandLogoPreview">
+              <span class="choose-file-btn">Choose File</span>
+            </div>
+          </div>
+          <span class="brand-logo-hint" id="brandLogoHint" title="Klik untuk memilih file baru">
+            <i class="bx bx-camera" style="font-size: 14px; color: #29A3D8;"></i> Klik kotak logo untuk ganti logo
+          </span>
+        </div>
+
+        <!-- Shop Code & Nama Brand -->
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600;">Shop Code</label>
+          <input type="text" id="brandShopCode" class="form-input" placeholder="Tambah ID Brand" required />
+        </div>
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600;">Nama Brand</label>
+          <input type="text" id="brandNama" class="form-input" placeholder="Tambah Nama Brand" required />
+        </div>
+
+        <!-- Kategori & Telepon -->
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600;">Kategori</label>
+          <select id="brandKategoriSelect" class="form-input" style="cursor: pointer;" required>
+            <option value="" disabled selected hidden>Pilih Kategori Produk</option>
+          </select>
+          <input type="hidden" name="kategori_produk" id="kategoriProdukVal" value="" />
+        </div>
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600;">Telepon</label>
+          <input type="text" id="brandTelepon" class="form-input" placeholder="Tambah Nomor Telepon" required />
+        </div>
+
+        <!-- Kontrak awal & Kontrak Akhir -->
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600;">Kontrak awal</label>
+          <input type="date" id="brandKontrakAwal" class="form-input" required />
+        </div>
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600;">Kontrak Akhir</label>
+          <input type="date" id="brandKontrakAkhir" class="form-input" required />
+        </div>
+
+        <!-- Sampel Section -->
+        <div class="brand-sampel-section" style="grid-column: span 12;">
+          <div class="brand-sampel-header">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <span class="brand-sampel-title" style="font-weight: 600;">Sampel</span>
+              <div class="brand-sampel-search-wrap" style="position: relative; display: flex; align-items: center;">
+                <i class="bx bx-search" style="position: absolute; left: 10px; color: #94a3b8; font-size: 15px; pointer-events: none;"></i>
+                <input type="text" id="searchBrandSampelInput" placeholder="Cari nama produk, PID..." style="padding: 6px 12px 6px 32px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px; width: 220px; font-family: 'Outfit', sans-serif; outline: none; transition: border-color 0.15s, box-shadow 0.15s;" onfocus="this.style.borderColor='#0284c7'; this.style.boxShadow='0 0 0 2px rgba(2,132,199,0.15)';" onblur="this.style.borderColor='#cbd5e1'; this.style.boxShadow='none';" />
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button type="button" class="btn-import-sampel" id="btnImportSampel">Import</button>
+              <button type="button" class="btn-tambah-sampel" id="btnAddSampel">Tambah</button>
+            </div>
+          </div>
+
+          <div class="brand-sampel-list" id="brandSampelList">
+            <!-- Dynamic rows will go here -->
+          </div>
+        </div>
+
+        <!-- ID ads account & Nama ads account -->
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600;">ID ads account</label>
+          <input type="text" id="brandAdsId" class="form-input" placeholder="Tambah ID Ads Account" />
+        </div>
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600;">Nama ads account</label>
+          <input type="text" id="brandAdsName" class="form-input" placeholder="Tambah Nama Ads Account" />
+        </div>
+
+        <!-- Email & Password -->
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600;">Email</label>
+          <input type="email" id="brandEmail" class="form-input" placeholder="Tambah Email" required />
+        </div>
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600;">Password</label>
+          <div style="position: relative; display: flex; align-items: center;">
+            <input type="password" id="brandPassword" class="form-input" placeholder="Tambah Password" required
+              style="padding-right: 40px; width: 100%;" />
+            <button type="button" class="password-toggle-btn" id="toggleBrandPassword"
+              style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #9e9ea3;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Alamat -->
+        <div class="form-group" style="grid-column: span 12;">
+          <label class="form-label" style="font-weight: 600;">Alamat</label>
+          <input type="text" id="brandAlamat" class="form-input" placeholder="Tambah Alamat Lengkap" />
+        </div>
+        <!-- Footer with standard full-width dashed line and blue outline button -->
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #ababaf; width: 100%; grid-column: span 12;">
+          <button type="submit" id="brandSubmitBtn" style="background: #fff; border: 1.5px solid #29A3D8; color: #29A3D8; border-radius: 6px; padding: 8px 30px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: all 0.15s ease-in-out; font-family: 'Outfit', sans-serif;" onmouseover="this.style.background='#29A3D8';this.style.color='#fff';" onmouseout="this.style.background='#fff';this.style.color='#29A3D8';">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL POPUP LIHAT DETAIL BRAND ===== -->
+  <div id="brandViewModal" class="modal-overlay">
+    <div class="modal-box modal-box--medium" style="max-width: 680px; width: 95%;">
+      <div class="modal-header">
+        <h2 class="modal-title" style="font-weight: 500; font-size: 16px; color: #17171a;">Detail <strong style="font-weight: 700;">Brand</strong></h2>
+        <button id="closeBrandViewModal" class="modal-close" type="button" aria-label="Tutup popup">&times;</button>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <div class="modal-form-grid-brand" style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; padding-top: 8px;">
+        <!-- Logo Preview -->
+        <div style="grid-column: span 12; display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 6px;">
+          <label class="form-label" style="font-weight: 600; font-size: 13px;">Logo Brand</label>
+          <div style="width: 80px; height: 80px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 6px; box-sizing: border-box;">
+            <img id="viewBrandLogoImg" src="" alt="Logo Brand" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: none;" />
+            <span id="viewBrandLogoPlaceholder" style="color: #94a3b8; font-size: 12px;"><i class="bx bx-image" style="font-size: 32px;"></i></span>
+          </div>
+        </div>
+
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600; font-size: 13px;">Shop Code</label>
+          <input type="text" id="viewBrandShopCode" class="form-input" readonly style="background-color: #f8fafc; cursor: default;" />
+        </div>
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600; font-size: 13px;">Nama Brand</label>
+          <input type="text" id="viewBrandNama" class="form-input" readonly style="background-color: #f8fafc; cursor: default;" />
+        </div>
+
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600; font-size: 13px;">Kategori</label>
+          <input type="text" id="viewBrandKategori" class="form-input" readonly style="background-color: #f8fafc; cursor: default;" />
+        </div>
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600; font-size: 13px;">Telepon</label>
+          <input type="text" id="viewBrandTelepon" class="form-input" readonly style="background-color: #f8fafc; cursor: default;" />
+        </div>
+
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600; font-size: 13px;">Kontrak Awal</label>
+          <input type="text" id="viewBrandKontrakAwal" class="form-input" readonly style="background-color: #f8fafc; cursor: default;" />
+        </div>
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600; font-size: 13px;">Kontrak Akhir</label>
+          <input type="text" id="viewBrandKontrakAkhir" class="form-input" readonly style="background-color: #f8fafc; cursor: default;" />
+        </div>
+
+        <!-- Sampel list in view modal with enhanced UI & Pagination -->
+        <div class="view-sampel-box">
+          <div class="view-sampel-header">
+            <div class="view-sampel-title">
+              <i class="bx bx-package" style="font-size: 18px; color: #29A3D8;"></i>
+              <span>Daftar Sampel</span>
+              <span class="view-sampel-badge" id="viewSampelTotalBadge">0 Sampel</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span id="viewSampelCountText" style="font-size: 12px; color: #64748b;">Halaman 1</span>
+              <button type="button" id="btnExportSampelExcel" class="btn-export-sampel-excel" title="Export Seluruh Data Sampel ke Excel (.xlsx)">
+                <svg viewBox="0 0 24 24" style="width: 14px; height: 14px; display: block; pointer-events: none;" fill="none" stroke="currentColor">
+                  <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="#107c41" stroke="#0e6b37" stroke-width="1.2" />
+                  <line x1="12" y1="7.5" x2="18" y2="7.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+                  <line x1="12" y1="12" x2="18" y2="12" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+                  <line x1="12" y1="16.5" x2="18" y2="16.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+                  <path d="M6.5 9.5l3 5m0-5l-3 5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <span>Export Excel</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Cards Container -->
+          <div class="view-sampel-list" id="viewBrandSampelContainer">
+          </div>
+
+          <!-- Pagination Bar -->
+          <div class="view-sampel-pagination" id="viewSampelPagination" style="display: none;">
+            <span class="view-sampel-page-info" id="viewSampelPageInfo">Menampilkan 1-3 dari 5 sampel</span>
+            <div class="view-sampel-page-buttons" id="viewSampelPageButtons">
+              <!-- Buttons dynamically generated -->
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600; font-size: 13px;">ID Ads Account</label>
+          <input type="text" id="viewBrandAdsId" class="form-input" readonly style="background-color: #f8fafc; cursor: default;" />
+        </div>
+        <div class="form-group" style="grid-column: span 6;">
+          <label class="form-label" style="font-weight: 600; font-size: 13px;">Nama Ads Account</label>
+          <input type="text" id="viewBrandAdsName" class="form-input" readonly style="background-color: #f8fafc; cursor: default;" />
+        </div>
+
+        <div class="form-group" style="grid-column: span 12;">
+          <label class="form-label" style="font-weight: 600; font-size: 13px;">Email</label>
+          <input type="text" id="viewBrandEmail" class="form-input" readonly style="background-color: #f8fafc; cursor: default;" />
+        </div>
+        <div class="form-group" style="grid-column: span 12;">
+          <label class="form-label" style="font-weight: 600; font-size: 13px;">Alamat</label>
+          <input type="text" id="viewBrandAlamat" class="form-input" readonly style="background-color: #f8fafc; cursor: default;" />
+        </div>
+      </div>
+
+      <!-- Footer with standard full-width dashed line and blue outline Tutup button -->
+      <div class="modal-footer" style="display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #ababaf; width: 100%;">
+        <button type="button" class="btn-cancel-modal" id="btnTutupViewBrand" onclick="document.getElementById('brandViewModal').classList.remove('is-active')" style="background: #fff; border: 1.5px solid #29A3D8; color: #29A3D8; border-radius: 6px; padding: 8px 30px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: all 0.15s ease-in-out; font-family: 'Outfit', sans-serif;" onmouseover="this.style.background='#29A3D8';this.style.color='#fff';" onmouseout="this.style.background='#fff';this.style.color='#29A3D8';">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL POPUP HAPUS BRAND ===== -->
+  <div id="brandDeleteModal" class="modal-overlay">
+    <div class="modal-box delete-modal-box">
+      <h3 class="delete-modal-title">Hapus</h3>
+      <div class="delete-modal-icon-box">
+        <i class="bx bx-trash"></i>
+      </div>
+      <p class="delete-modal-desc">
+        Apakah Anda yakin ingin menghapus "<span id="deleteBrandNamaText">-</span>"?
+      </p>
+      <div class="delete-modal-actions">
+        <button type="button" class="btn-delete-cancel" onclick="document.getElementById('brandDeleteModal').classList.remove('is-active')">Batal</button>
+        <button type="button" class="btn-delete-confirm" id="confirmDeleteBrandBtn">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL POPUP PREVIEW FOTO SAMPEL (LIGHTBOX) ===== -->
+  <div id="sampelPhotoPreviewModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between;">
+        <h3 style="font-size: 15px; font-weight: 700; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 8px;">
+          <i class="bx bx-image" style="color: #29A3D8; font-size: 20px;"></i>
+          <span id="sampelPhotoPreviewTitle">Preview Foto Sampel</span>
+        </h3>
+        <button type="button" class="modal-close" onclick="document.getElementById('sampelPhotoPreviewModal').classList.remove('is-active')" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #64748b;">&times;</button>
+      </div>
+      <div class="modal-divider" style="margin: 10px 0;"></div>
+      <div class="preview-modal-img-wrap">
+        <img id="sampelPhotoPreviewImg" src="" alt="Foto Sampel" />
+      </div>
+      <p id="sampelPhotoPreviewMeta" style="font-size: 12.5px; color: #64748b; margin: 6px 0 14px 0; text-align: center;"></p>
+      <div style="display: flex; justify-content: flex-end;">
+        <button type="button" onclick="document.getElementById('sampelPhotoPreviewModal').classList.remove('is-active')" style="background: #29A3D8; color: #ffffff; border: none; border-radius: 6px; padding: 7px 22px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Outfit', sans-serif;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL IMPORT EXCEL SAMPEL ===== -->
+  <div id="sampelImportModal" class="modal-overlay">
+    <div class="modal-box">
+      <button id="closeSampelImportModal" type="button" aria-label="Tutup popup">&times;</button>
+
+      <div class="sampel-import-heading">
+        <div class="sampel-import-heading-title">Import Data Sampel</div>
+        <div class="sampel-import-heading-sub">Unggah file Excel untuk menambah produk baru atau memperbarui stok varian yang sudah ada.</div>
+      </div>
+
+      <div class="sampel-import-grid">
+        <!-- Left: Input Data -->
+        <div class="sampel-import-col">
+          <div class="sampel-import-title">Input Data</div>
+          <div id="sampelDropzone" class="sampel-dropzone">
+            <input type="file" id="sampelImportFileInput" accept=".xlsx, .xls, .csv" style="display: none;" />
+            <div class="sampel-dropzone-empty">
+              <div class="sampel-dropzone-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="sampel-dropzone-text">Tarik &amp; lepas file di sini</div>
+              <div class="sampel-dropzone-sub">atau</div>
+              <button type="button" id="btnChooseSampelFile" class="sampel-choose-btn">Pilih File Excel</button>
+            </div>
+            <div id="sampelImportFileInfo" class="sampel-file-info">
+              <div class="sampel-file-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+              </div>
+              <span id="sampelImportFileName" class="sampel-file-name"></span>
+              <span id="sampelImportFileSize" class="sampel-file-size"></span>
+              <button type="button" id="btnRemoveSampelFile" class="sampel-file-remove">Hapus file</button>
+            </div>
+          </div>
+          <div class="sampel-import-hint">Format yang didukung: .xlsx, .xls, .csv</div>
+        </div>
+
+        <!-- Right: Preview -->
+        <div class="sampel-import-col">
+          <div class="sampel-preview-head">
+            <div class="sampel-import-title">Preview</div>
+            <span id="sampelPreviewCountBadge" class="sampel-preview-badge"></span>
+          </div>
+          <div id="sampelPreviewContainer" class="sampel-preview-container">
+            <div id="sampelPreviewEmpty" class="sampel-preview-empty">
+              <div class="sampel-preview-empty-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <div>Belum ada file dipilih</div>
+              <div class="sampel-preview-empty-sub">Preview data akan muncul setelah file Excel berhasil dibaca.</div>
+            </div>
+            <div id="sampelPreviewTableWrap" style="display: none;">
+              <table class="sampel-preview-table">
+                <colgroup>
+                  <col style="width: 34px;" />
+                  <col style="width: 19%;" />
+                  <col style="width: 9%;" />
+                  <col style="width: 12%;" />
+                  <col style="width: 7%;" />
+                  <col style="width: 9%;" />
+                  <col style="width: 11%;" />
+                  <col style="width: 11%;" />
+                  <col />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Nama Produk</th>
+                    <th>PID</th>
+                    <th>Type</th>
+                    <th>Stok</th>
+                    <th>Komisi</th>
+                    <th>Periode</th>
+                    <th>Publish</th>
+                    <th>Varian</th>
+                  </tr>
+                </thead>
+                <tbody id="sampelPreviewTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="sampel-import-hint">Data yang cocok akan diperbarui, data baru akan ditambahkan.</div>
+        </div>
+      </div>
+
+      <!-- Bottom Actions -->
+      <div class="sampel-import-footer">
+        <button type="button" id="btnCancelImportSampel" class="sampel-btn-cancel">Batal</button>
+        <button type="button" id="btnSubmitImportSampel" disabled style="background: #fff; border: 1.5px solid #0284c7; color: #0284c7; cursor: not-allowed; opacity: 0.6;">Submit</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    (function () {
+      const modal = document.getElementById("brandModal");
+      const modalView = document.getElementById("brandViewModal");
+      const modalDelete = document.getElementById("brandDeleteModal");
+
+      const btnTambah = document.querySelector(".btn-tambah");
+      const btnClose = document.getElementById("closeBrandModal");
+      const form = document.getElementById("brandForm");
+
+      const logoInput = document.getElementById("brandLogoInput");
+      const logoPreview = document.getElementById("brandLogoPreview");
+      const logoUploadBox = document.getElementById("brandLogoUploadBox");
+
+      const btnAddSampel = document.getElementById("btnAddSampel");
+      const sampelList = document.getElementById("brandSampelList");
+
+      const togglePasswordBtn = document.getElementById("toggleBrandPassword");
+      const passwordInput = document.getElementById("brandPassword");
+      const confirmDeleteBtn = document.getElementById("confirmDeleteBrandBtn");
+
+      let pendingDeleteBrandId = null;
+
+      // Password Toggle
+      togglePasswordBtn && togglePasswordBtn.addEventListener("click", () => {
+        const isPassword = passwordInput.type === "password";
+        passwordInput.type = isPassword ? "text" : "password";
+      });
+
+      // Brand Logo Helpers (preview & badge penanda ganti logo)
+      function showBrandLogoWithBadge(src) {
+        logoUploadBox.classList.add("has-image");
+        logoPreview.innerHTML = `
+          <img src="${src}" alt="Logo Brand Preview" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 4px;" />
+          <div class="brand-logo-change-badge" title="Klik untuk mengganti logo">
+            <i class="bx bx-camera" style="font-size: 13px;"></i>
+            <span>Ganti Logo</span>
+          </div>
+        `;
+        const hint = document.getElementById("brandLogoHint");
+        if (hint) hint.style.display = "inline-flex";
+      }
+
+      function clearBrandLogoPreview() {
+        logoUploadBox.classList.remove("has-image");
+        logoPreview.innerHTML = `<span class="choose-file-btn">Choose File</span>`;
+        const hint = document.getElementById("brandLogoHint");
+        if (hint) hint.style.display = "none";
+      }
+
+      // Brand Logo Preview Trigger
+      logoUploadBox.addEventListener("click", () => {
+        logoInput.click();
+      });
+
+      document.getElementById("brandLogoHint")?.addEventListener("click", () => {
+        logoInput.click();
+      });
+
+      logoInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            showBrandLogoWithBadge(evt.target.result);
+            const hiddenData = document.getElementById("brandLogoData");
+            if (hiddenData) hiddenData.value = evt.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      // Show / Hide Modal
+      btnTambah && btnTambah.addEventListener("click", () => {
+        resetBrandForm();
+        modal.classList.add("is-active");
+      });
+
+      btnClose && btnClose.addEventListener("click", () => {
+        modal.classList.remove("is-active");
+      });
+
+      // Dynamic Sampel Cards matching Image 2
+      let sampelIndex = 0;
+
+      
+      function reindexSampelCards() {
+        if (!sampelList) return;
+        const cards = sampelList.querySelectorAll(".sampel-card-item");
+        cards.forEach((card, idx) => {
+          const numBadge = card.querySelector(".sampel-card-number-badge");
+          if (numBadge) numBadge.textContent = idx + 1;
+        });
+      }
+
+      const searchBrandSampelInput = document.getElementById("searchBrandSampelInput");
+      if (searchBrandSampelInput) {
+        searchBrandSampelInput.addEventListener("input", (e) => {
+          const query = e.target.value.trim().toLowerCase();
+          const cards = sampelList.querySelectorAll(".sampel-card-item");
+          cards.forEach(card => {
+            const nama = card.querySelector(".sampel-nama-input")?.value.trim().toLowerCase() || "";
+            const pid = card.querySelector(".sampel-pid-input")?.value.trim().toLowerCase() || "";
+            const type = card.querySelector(".sampel-type-input")?.value.trim().toLowerCase() || "";
+            if (!query || nama.includes(query) || pid.includes(query) || type.includes(query)) {
+              card.style.display = "";
+            } else {
+              card.style.display = "none";
+            }
+          });
+        });
+      }
+
+      function createSampelRow(dataOrName = "", pidVal = "", varian1Val = "", varian2Val = "", fotoSrc = "") {
+        let sampleData = {};
+        if (typeof dataOrName === "object" && dataOrName !== null) {
+          sampleData = { ...dataOrName };
+        } else {
+          // Backward compatibility if called with multiple parameters
+          if (typeof varian1Val === "string" && (varian1Val.startsWith("data:image") || varian1Val.startsWith("http") || varian1Val.includes("/") || varian1Val.includes(".svg") || varian1Val.includes(".png") || varian1Val.includes(".jpg"))) {
+            fotoSrc = varian1Val;
+            varian1Val = "";
+            varian2Val = "";
+          }
+          sampleData = {
+            nama: dataOrName || "",
+            pid: pidVal || "",
+            varian1: varian1Val || "",
+            varian2: varian2Val || "",
+            foto: fotoSrc || "",
+            type: "",
+            link: "",
+            stok: "",
+            komisi: "",
+            periode: "",
+            publish: "Aktif",
+            varian1List: [],
+            varian2List: []
+          };
+        }
+
+        // Initialize legacy variant lists
+        let v1List = [];
+        if (Array.isArray(sampleData.varian1List) && sampleData.varian1List.length > 0) {
+          v1List = [...sampleData.varian1List];
+        } else if (sampleData.varian1 && typeof sampleData.varian1 === "string") {
+          v1List = sampleData.varian1.split(",").map(s => s.trim()).filter(Boolean);
+        }
+
+        let v2List = [];
+        if (Array.isArray(sampleData.varian2List) && sampleData.varian2List.length > 0) {
+          v2List = [...sampleData.varian2List];
+        } else if (sampleData.varian2 && typeof sampleData.varian2 === "string") {
+          v2List = sampleData.varian2.split(",").map(s => s.trim()).filter(Boolean);
+        }
+
+        // Initialize variant table rows
+        let variantRows = [];
+        if (Array.isArray(sampleData.variants) && sampleData.variants.length > 0) {
+          variantRows = sampleData.variants.map(v => ({
+            varian1: v.varian1 || "",
+            varian2: v.varian2 || "",
+            stok: v.stok !== undefined ? v.stok : ""
+          }));
+        } else {
+          // Construct rows from legacy v1List / v2List / sampleData.stok
+          if (v1List.length > 0 && v2List.length > 0) {
+            const defaultPerStock = Math.max(1, Math.floor((Number(sampleData.stok) || 10) / (v1List.length * v2List.length)));
+            v1List.forEach(item1 => {
+              v2List.forEach(item2 => {
+                variantRows.push({
+                  varian1: item1,
+                  varian2: item2,
+                  stok: defaultPerStock
+                });
+              });
+            });
+          } else if (v1List.length > 0) {
+            const defaultPerStock = Math.max(1, Math.floor((Number(sampleData.stok) || 10) / v1List.length));
+            v1List.forEach(item1 => {
+              variantRows.push({
+                varian1: item1,
+                varian2: "All Size",
+                stok: defaultPerStock
+              });
+            });
+          } else if (v2List.length > 0) {
+            const defaultPerStock = Math.max(1, Math.floor((Number(sampleData.stok) || 10) / v2List.length));
+            v2List.forEach(item2 => {
+              variantRows.push({
+                varian1: "Standar",
+                varian2: item2,
+                stok: defaultPerStock
+              });
+            });
+          } else {
+            variantRows = [
+              { varian1: "", varian2: "", stok: "" }
+            ];
+          }
+        }
+
+        function normalizeMonthName(p) {
+          if (!p) return "";
+          const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+          const clean = String(p).trim();
+          const found = months.find(m => m.toLowerCase() === clean.toLowerCase());
+          if (found) return found;
+          // If date format like YYYY-MM-DD or DD/MM/YYYY
+          if (clean.includes("-") || clean.includes("/")) {
+            const parts = clean.split(/[-/]/);
+            if (parts.length === 3) {
+              let monthNum = 0;
+              if (parts[0].length === 4) monthNum = parseInt(parts[1], 10);
+              else monthNum = parseInt(parts[1], 10);
+              if (monthNum >= 1 && monthNum <= 12) return months[monthNum - 1];
+            }
+          }
+          return clean;
+        }
+
+        const rowId = `sampel-card-${sampelIndex++}`;
+        const card = document.createElement("div");
+        card.className = "sampel-card-item";
+        card.id = rowId;
+
+        const currentFoto = sampleData.foto || "";
+        const currentType = sampleData.type || "";
+        const currentPublish = sampleData.publish || "Aktif";
+        const currentPeriode = normalizeMonthName(sampleData.periode || "");
+
+        card.innerHTML = `
+          <div class="sampel-card-topbar">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="sampel-card-number-badge">1</span>
+              <span class="sampel-card-title">Tambah Produk</span>
+            </div>
+            <button type="button" class="btn-hapus-sampel-card" data-target="${rowId}">Hapus</button>
+          </div>
+
+          <div class="sampel-card-grid">
+            <!-- Row 1: Nama Produk, PID Sempel, Foto Sampel -->
+            <div class="sampel-field-group">
+              <label class="sampel-field-label">Nama Produk</label>
+              <input type="text" class="sampel-field-input sampel-nama-input" placeholder="Nama Produk" value="${sampleData.nama ? sampleData.nama.replace(/"/g, '&quot;') : ''}" />
+            </div>
+
+            <div class="sampel-field-group">
+              <label class="sampel-field-label">PID Sempel</label>
+              <input type="text" class="sampel-field-input sampel-pid-input" placeholder="XXX" value="${sampleData.pid ? sampleData.pid.replace(/"/g, '&quot;') : ''}" />
+            </div>
+
+            <div class="sampel-field-group">
+              <label class="sampel-field-label">Foto Sampel</label>
+              <input type="hidden" class="sampel-foto-data" value="${currentFoto}" />
+              <input type="file" accept="image/*" class="sampel-file-input" style="display: none;" />
+              <div class="sampel-foto-box" id="fotoBox-${rowId}">
+                <button type="button" class="btn-choose-file-styled">Choose File</button>
+                <div class="sampel-foto-actions" id="fotoActions-${rowId}" style="display: ${currentFoto ? 'flex' : 'none'}; align-items: center; gap: 6px;">
+                  <div class="sampel-foto-thumb-wrap" id="fotoThumbWrap-${rowId}" title="Klik untuk melihat foto">
+                    <img id="fotoThumb-${rowId}" 
+                         src="${currentFoto || ''}" 
+                         alt="Foto Sampel" />
+                    <div class="sampel-foto-thumb-overlay">
+                      <i class="bx bx-show"></i>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-action-icon-styled btn-action-del btn-sampel-del" title="Hapus Foto">
+                    <i class="bx bx-trash" style="font-size: 15px;"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 2: Type, Link Produk, Total Stok -->
+            <div class="sampel-field-group">
+              <label class="sampel-field-label">Type</label>
+              <select class="sampel-field-input sampel-type-input" style="cursor: pointer;">
+                <option value="" ${!currentType ? 'selected' : ''} disabled hidden>Campaign / Umum</option>
+                <option value="Campaign" ${currentType === 'Campaign' ? 'selected' : ''}>Campaign</option>
+                <option value="Umum" ${currentType === 'Umum' ? 'selected' : ''}>Umum</option>
+              </select>
+            </div>
+
+            <div class="sampel-field-group">
+              <label class="sampel-field-label">Link Produk</label>
+              <input type="text" class="sampel-field-input sampel-link-input" placeholder="Link..." value="${sampleData.link ? sampleData.link.replace(/"/g, '&quot;') : ''}" />
+            </div>
+
+            <div class="sampel-field-group">
+              <label class="sampel-field-label">Total Stok</label>
+              <input type="text" class="sampel-field-input sampel-stok-input" placeholder="0" value="0" readonly disabled style="background: #f1f5f9 !important; color: #475569 !important; cursor: not-allowed !important; border-color: #cbd5e1 !important; font-weight: 700 !important;" />
+            </div>
+
+            <!-- Row 3: komisi %, Periode, Publish -->
+            <div class="sampel-field-group">
+              <label class="sampel-field-label">komisi %</label>
+              <input type="text" class="sampel-field-input sampel-komisi-input" placeholder="xxx %" value="${sampleData.komisi ? sampleData.komisi.replace(/"/g, '&quot;') : ''}" />
+            </div>
+
+            <div class="sampel-field-group">
+              <label class="sampel-field-label">Periode</label>
+              <select class="sampel-field-input sampel-periode-input" style="cursor: pointer; width: 100%; font-family: 'Outfit', sans-serif;">
+                <option value="" ${!currentPeriode ? 'selected' : ''} disabled hidden>Pilih Bulan</option>
+                <option value="Januari" ${currentPeriode === 'Januari' ? 'selected' : ''}>Januari</option>
+                <option value="Februari" ${currentPeriode === 'Februari' ? 'selected' : ''}>Februari</option>
+                <option value="Maret" ${currentPeriode === 'Maret' ? 'selected' : ''}>Maret</option>
+                <option value="April" ${currentPeriode === 'April' ? 'selected' : ''}>April</option>
+                <option value="Mei" ${currentPeriode === 'Mei' ? 'selected' : ''}>Mei</option>
+                <option value="Juni" ${currentPeriode === 'Juni' ? 'selected' : ''}>Juni</option>
+                <option value="Juli" ${currentPeriode === 'Juli' ? 'selected' : ''}>Juli</option>
+                <option value="Agustus" ${currentPeriode === 'Agustus' ? 'selected' : ''}>Agustus</option>
+                <option value="September" ${currentPeriode === 'September' ? 'selected' : ''}>September</option>
+                <option value="Oktober" ${currentPeriode === 'Oktober' ? 'selected' : ''}>Oktober</option>
+                <option value="November" ${currentPeriode === 'November' ? 'selected' : ''}>November</option>
+                <option value="Desember" ${currentPeriode === 'Desember' ? 'selected' : ''}>Desember</option>
+              </select>
+            </div>
+
+            <div class="sampel-field-group">
+              <label class="sampel-field-label">Publish</label>
+              <select class="sampel-field-input sampel-publish-input" style="cursor: pointer;">
+                <option value="Aktif" ${currentPublish === 'Aktif' ? 'selected' : ''}>Aktif</option>
+                <option value="Non Aktif" ${currentPublish === 'Non Aktif' ? 'selected' : ''}>Non Aktif</option>
+              </select>
+            </div>
+
+            <!-- Row 4: Tabel Varian (3 Kolom: Varian 1, Varian 2, Stok & Aksi) -->
+            <div class="sampel-field-group" style="grid-column: span 3; display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <label class="sampel-field-label" style="font-size: 13px; font-weight: 700; color: #1e293b; margin: 0;">Tabel Varian & Stok</label>
+                  <span style="font-size: 11.5px; color: #64748b; font-weight: 500;">(Varian 1 & 2 Opsional, Stok Ready)</span>
+                </div>
+                <button type="button" class="btn-tambah-varian-row" title="Tambah baris varian baru">
+                  <i class="bx bx-plus" style="font-size: 15px;"></i>
+                  <span>Tambah Varian</span>
+                </button>
+              </div>
+
+              <div class="sampel-varian-table-wrap">
+                <table class="sampel-varian-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 35%;">Varian 1 (Opsional)</th>
+                      <th style="width: 35%;">Varian 2 (Opsional)</th>
+                      <th style="width: 20%;">Stok</th>
+                      <th style="width: 10%; text-align: center;" class="col-sticky-action text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="sampel-varian-tbody">
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Logic for Variant Table
+        const tbody = card.querySelector(".sampel-varian-tbody");
+        const btnAddVar = card.querySelector(".btn-tambah-varian-row");
+
+        function updateTotalStokFromVariants() {
+          const total = variantRows.reduce((sum, r) => sum + (parseInt(r.stok, 10) || 0), 0);
+          const mainStokInp = card.querySelector(".sampel-stok-input");
+          if (mainStokInp) {
+            mainStokInp.value = total;
+          }
+        }
+
+        function renderVariantTable() {
+          if (variantRows.length === 0) {
+            tbody.innerHTML = `
+              <tr class="sampel-varian-empty-row">
+                <td colspan="4">Belum ada data varian. Klik tombol "+ Tambah Varian" untuk menambahkan.</td>
+              </tr>
+            `;
+            updateTotalStokFromVariants();
+            return;
+          }
+
+          tbody.innerHTML = variantRows.map((r, idx) => `
+            <tr class="varian-row-item" data-idx="${idx}">
+              <td>
+                <input type="text" class="sampel-table-input var-v1-input" placeholder="Varian 1 (Opsional)" value="${(r.varian1 || '').replace(/"/g, '&quot;')}" />
+              </td>
+              <td>
+                <input type="text" class="sampel-table-input var-v2-input" placeholder="Varian 2 (Opsional)" value="${(r.varian2 || '').replace(/"/g, '&quot;')}" />
+              </td>
+              <td>
+                <input type="number" min="0" class="sampel-table-input var-stok-input" placeholder="0" value="${r.stok !== undefined ? String(r.stok).replace(/"/g, '&quot;') : ''}" />
+              </td>
+              <td style="text-align: center;">
+                <button type="button" class="btn-del-varian-row" data-idx="${idx}" title="Hapus varian ini">
+                  <i class="bx bx-trash" style="font-size: 15px;"></i>
+                </button>
+              </td>
+            </tr>
+          `).join("");
+
+          // Attach change listeners to sync state
+          tbody.querySelectorAll(".varian-row-item").forEach(tr => {
+            const idx = parseInt(tr.getAttribute("data-idx"), 10);
+            const inpV1 = tr.querySelector(".var-v1-input");
+            const inpV2 = tr.querySelector(".var-v2-input");
+            const inpStok = tr.querySelector(".var-stok-input");
+
+            if (inpV1) {
+              inpV1.addEventListener("input", () => {
+                if (variantRows[idx]) variantRows[idx].varian1 = inpV1.value;
+              });
+            }
+            if (inpV2) {
+              inpV2.addEventListener("input", () => {
+                if (variantRows[idx]) variantRows[idx].varian2 = inpV2.value;
+              });
+            }
+            if (inpStok) {
+              inpStok.addEventListener("input", () => {
+                if (variantRows[idx]) variantRows[idx].stok = inpStok.value;
+                updateTotalStokFromVariants();
+              });
+              inpStok.addEventListener("change", () => {
+                if (variantRows[idx]) variantRows[idx].stok = inpStok.value;
+                updateTotalStokFromVariants();
+              });
+              inpStok.addEventListener("keyup", () => {
+                if (variantRows[idx]) variantRows[idx].stok = inpStok.value;
+                updateTotalStokFromVariants();
+              });
+            }
+          });
+
+          // Delete buttons
+          tbody.querySelectorAll(".btn-del-varian-row").forEach(btn => {
+            btn.onclick = (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const idx = parseInt(btn.getAttribute("data-idx"), 10);
+              variantRows.splice(idx, 1);
+              if (variantRows.length === 0) {
+                variantRows.push({ varian1: "", varian2: "", stok: "" });
+              }
+              renderVariantTable();
+              updateTotalStokFromVariants();
+            };
+          });
+
+          updateTotalStokFromVariants();
+        }
+
+        if (btnAddVar) {
+          btnAddVar.addEventListener("click", (e) => {
+            e.preventDefault();
+            const lastRow = variantRows.length > 0 ? variantRows[variantRows.length - 1] : null;
+            const defaultColor = lastRow ? (lastRow.varian1 || "") : "";
+            variantRows.push({ varian1: defaultColor, varian2: "", stok: "" });
+            renderVariantTable();
+            updateTotalStokFromVariants();
+            // Focus on the new row's varian 2 input
+            const newRows = tbody.querySelectorAll(".varian-row-item");
+            if (newRows.length > 0) {
+              const lastTr = newRows[newRows.length - 1];
+              const targetFocus = defaultColor ? lastTr.querySelector(".var-v2-input") : lastTr.querySelector(".var-v1-input");
+              if (targetFocus) targetFocus.focus();
+            }
+          });
+        }
+
+        renderVariantTable();
+        updateTotalStokFromVariants();
+
+        // Expose variants for form submission serialization
+        card._getVariants = () => {
+          return variantRows.map(r => ({
+            varian1: (r.varian1 || "").trim(),
+            varian2: (r.varian2 || "").trim(),
+            stok: r.stok !== undefined && r.stok !== "" ? String(r.stok).trim() : "0"
+          })).filter(r => r.varian1 || r.varian2 || (r.stok && r.stok !== "0"));
+        };
+        card._getV1List = () => Array.from(new Set(card._getVariants().map(v => v.varian1).filter(Boolean)));
+        card._getV2List = () => Array.from(new Set(card._getVariants().map(v => v.varian2).filter(Boolean)));
+        card._setVariants = (rows) => {
+          variantRows = (Array.isArray(rows) ? rows : []).map(r => ({
+            varian1: r && r.varian1 !== undefined && r.varian1 !== null ? String(r.varian1) : "",
+            varian2: r && r.varian2 !== undefined && r.varian2 !== null ? String(r.varian2) : "",
+            stok: r && r.stok !== undefined && r.stok !== null ? String(r.stok) : ""
+          }));
+          if (variantRows.length === 0) variantRows = [{ varian1: "", varian2: "", stok: "" }];
+          renderVariantTable();
+          updateTotalStokFromVariants();
+        };
+
+        // Foto Sampel Actions
+        const fileInp = card.querySelector(".sampel-file-input");
+        const chooseBtn = card.querySelector(".btn-choose-file-styled");
+        const hiddenFoto = card.querySelector(".sampel-foto-data");
+        const fotoActions = card.querySelector(`#fotoActions-${rowId}`);
+        const fotoThumbWrap = card.querySelector(`#fotoThumbWrap-${rowId}`);
+        const fotoThumb = card.querySelector(`#fotoThumb-${rowId}`);
+        const delBtn = card.querySelector(".btn-sampel-del");
+
+        card._setFoto = (src) => {
+          const val = src ? String(src) : "";
+          hiddenFoto.value = val;
+          if (fotoThumb) fotoThumb.src = val;
+          if (fotoThumbWrap) fotoThumbWrap.style.display = val ? "inline-flex" : "none";
+          if (fotoActions) fotoActions.style.display = val ? "flex" : "none";
+        };
+
+        chooseBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          fileInp.click();
+        });
+
+        fileInp.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = function (evt) {
+              hiddenFoto.value = evt.target.result;
+              if (fotoThumb) {
+                fotoThumb.src = evt.target.result;
+              }
+              if (fotoThumbWrap) {
+                fotoThumbWrap.style.display = "inline-flex";
+              }
+              if (fotoActions) fotoActions.style.display = "flex";
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+
+        if (delBtn) {
+          delBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            hiddenFoto.value = "";
+            fileInp.value = "";
+            if (fotoThumb) {
+              fotoThumb.src = "";
+            }
+            if (fotoThumbWrap) {
+              fotoThumbWrap.style.display = "none";
+            }
+            if (fotoActions) fotoActions.style.display = "none";
+          });
+        }
+
+        if (fotoThumbWrap) {
+          fotoThumbWrap.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const src = hiddenFoto.value;
+            if (!src) return;
+            const nameVal = card.querySelector(".sampel-nama-input")?.value.trim() || "Foto Sampel";
+            const pidVal = card.querySelector(".sampel-pid-input")?.value.trim() || "";
+            const sPid = pidVal ? `PID: ${pidVal}` : "";
+
+            const pModal = document.getElementById("sampelPhotoPreviewModal");
+            const pImg = document.getElementById("sampelPhotoPreviewImg");
+            const pTitle = document.getElementById("sampelPhotoPreviewTitle");
+            const pMeta = document.getElementById("sampelPhotoPreviewMeta");
+
+            if (pImg) pImg.src = src;
+            if (pTitle) pTitle.textContent = nameVal;
+            if (pMeta) pMeta.textContent = sPid;
+            if (pModal) pModal.classList.add("is-active");
+          });
+        }
+
+        // Hapus card button
+        card.querySelector(".btn-hapus-sampel-card").addEventListener("click", () => {
+          card.remove();
+          reindexSampelCards();
+        });
+
+        sampelList.appendChild(card);
+        reindexSampelCards();
+        return card;
+      }
+
+      btnAddSampel && btnAddSampel.addEventListener("click", () => {
+        createSampelRow();
+      });
+
+      // ================= IMPORT EXCEL SAMPEL =================
+      const btnImportSampel = document.getElementById("btnImportSampel");
+      const sampelImportModal = document.getElementById("sampelImportModal");
+      const closeSampelImportModal = document.getElementById("closeSampelImportModal");
+      const sampelDropzone = document.getElementById("sampelDropzone");
+      const btnChooseSampelFile = document.getElementById("btnChooseSampelFile");
+      const sampelImportFileInput = document.getElementById("sampelImportFileInput");
+      const sampelImportFileInfo = document.getElementById("sampelImportFileInfo");
+      const sampelImportFileName = document.getElementById("sampelImportFileName");
+      const sampelImportFileSize = document.getElementById("sampelImportFileSize");
+      const btnRemoveSampelFile = document.getElementById("btnRemoveSampelFile");
+      const sampelPreviewEmpty = document.getElementById("sampelPreviewEmpty");
+      const sampelPreviewTableWrap = document.getElementById("sampelPreviewTableWrap");
+      const sampelPreviewTableBody = document.getElementById("sampelPreviewTableBody");
+      const sampelPreviewCountBadge = document.getElementById("sampelPreviewCountBadge");
+      const btnSubmitImportSampel = document.getElementById("btnSubmitImportSampel");
+      const btnCancelImportSampel = document.getElementById("btnCancelImportSampel");
+
+      let parsedImportSampelList = [];
+
+      function resetSampelImportState() {
+        parsedImportSampelList = [];
+        if (sampelImportFileInput) sampelImportFileInput.value = "";
+        if (sampelImportFileInfo) sampelImportFileInfo.style.display = "none";
+        if (btnChooseSampelFile) btnChooseSampelFile.style.display = "inline-block";
+        if (sampelDropzone) sampelDropzone.classList.remove("is-filled");
+        if (sampelPreviewEmpty) sampelPreviewEmpty.style.display = "flex";
+        if (sampelPreviewTableWrap) sampelPreviewTableWrap.style.display = "none";
+        if (sampelPreviewTableBody) sampelPreviewTableBody.innerHTML = "";
+        if (sampelPreviewCountBadge) {
+          sampelPreviewCountBadge.style.display = "none";
+          sampelPreviewCountBadge.textContent = "";
+        }
+        if (btnSubmitImportSampel) {
+          btnSubmitImportSampel.disabled = true;
+          btnSubmitImportSampel.style.cursor = "not-allowed";
+          btnSubmitImportSampel.style.opacity = "0.6";
+          btnSubmitImportSampel.style.background = "#fff";
+          btnSubmitImportSampel.style.color = "#0284c7";
+          btnSubmitImportSampel.onmouseover = null;
+          btnSubmitImportSampel.onmouseout = null;
+        }
+      }
+
+      function openSampelImportModal() {
+        resetSampelImportState();
+        if (sampelImportModal) sampelImportModal.classList.add("is-active");
+      }
+
+      function closeSampelImportModalFunc() {
+        if (sampelImportModal) sampelImportModal.classList.remove("is-active");
+        resetSampelImportState();
+      }
+
+      btnImportSampel && btnImportSampel.addEventListener("click", openSampelImportModal);
+      closeSampelImportModal && closeSampelImportModal.addEventListener("click", closeSampelImportModalFunc);
+      btnCancelImportSampel && btnCancelImportSampel.addEventListener("click", closeSampelImportModalFunc);
+      if (sampelImportModal) {
+        sampelImportModal.addEventListener("click", (e) => {
+          if (e.target === sampelImportModal) closeSampelImportModalFunc();
+        });
+      }
+
+      btnChooseSampelFile && btnChooseSampelFile.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sampelImportFileInput && sampelImportFileInput.click();
+      });
+
+      sampelDropzone && sampelDropzone.addEventListener("click", (e) => {
+        if (e.target !== btnRemoveSampelFile) {
+          sampelImportFileInput && sampelImportFileInput.click();
+        }
+      });
+
+      btnRemoveSampelFile && btnRemoveSampelFile.addEventListener("click", (e) => {
+        e.stopPropagation();
+        resetSampelImportState();
+      });
+
+      // Drag and Drop
+      if (sampelDropzone) {
+        ["dragenter", "dragover"].forEach(evtName => {
+          sampelDropzone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            sampelDropzone.style.borderColor = "#0284c7";
+            sampelDropzone.style.background = "#f0f9ff";
+          });
+        });
+        ["dragleave", "drop"].forEach(evtName => {
+          sampelDropzone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            sampelDropzone.style.borderColor = "";
+            sampelDropzone.style.background = "";
+          });
+        });
+        sampelDropzone.addEventListener("drop", (e) => {
+          const dt = e.dataTransfer;
+          if (dt && dt.files && dt.files.length > 0) {
+            handleSelectedSampelFile(dt.files[0]);
+          }
+        });
+      }
+
+      sampelImportFileInput && sampelImportFileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          handleSelectedSampelFile(e.target.files[0]);
+        }
+      });
+
+      async function handleSelectedSampelFile(file) {
+        if (!file) return;
+        const validExts = [".xlsx", ".xls", ".csv"];
+        const lowerName = file.name.toLowerCase();
+        if (!validExts.some(ext => lowerName.endsWith(ext))) {
+          if (typeof Swal !== "undefined") {
+            Swal.fire({
+              icon: "error",
+              title: "Format Tidak Sesuai",
+              text: "Silakan unggah file dengan format .xlsx, .xls, atau .csv",
+              confirmButtonColor: "#0284c7"
+            });
+          } else {
+            alert("Silakan unggah file dengan format .xlsx, .xls, atau .csv");
+          }
+          return;
+        }
+
+        if (sampelImportFileName) {
+          sampelImportFileName.textContent = file.name;
+          sampelImportFileName.title = file.name;
+        }
+        if (sampelImportFileSize) sampelImportFileSize.textContent = (file.size / 1024).toFixed(1) + " KB";
+        if (sampelImportFileInfo) sampelImportFileInfo.style.display = "flex";
+        if (btnChooseSampelFile) btnChooseSampelFile.style.display = "none";
+        if (sampelDropzone) sampelDropzone.classList.add("is-filled");
+
+        try {
+          if (typeof Swal !== "undefined") {
+            Swal.fire({
+              title: "Membaca file...",
+              text: "Mohon tunggu sebentar",
+              allowOutsideClick: false,
+              didOpen: () => { Swal.showLoading(); }
+            });
+          }
+
+          const parsedList = await parseSampelExcelFile(file);
+          if (typeof Swal !== "undefined" && Swal.isVisible()) Swal.close();
+
+          if (!parsedList || parsedList.length === 0) {
+            if (typeof Swal !== "undefined") {
+              Swal.fire({
+                icon: "warning",
+                title: "Data Tidak Ditemukan",
+                text: "Tidak ada baris sampel yang dapat dibaca dari file Excel tersebut.",
+                confirmButtonColor: "#0284c7"
+              });
+            }
+            resetSampelImportState();
+            return;
+          }
+
+          parsedImportSampelList = parsedList;
+          renderSampelPreview(parsedList);
+
+          if (btnSubmitImportSampel) {
+            btnSubmitImportSampel.disabled = false;
+            btnSubmitImportSampel.style.cursor = "pointer";
+            btnSubmitImportSampel.style.opacity = "1";
+            btnSubmitImportSampel.style.background = "#fff";
+            btnSubmitImportSampel.style.color = "#0284c7";
+            btnSubmitImportSampel.onmouseover = function() { this.style.background = "#0284c7"; this.style.color = "#fff"; };
+            btnSubmitImportSampel.onmouseout = function() { this.style.background = "#fff"; this.style.color = "#0284c7"; };
+          }
+        } catch (err) {
+          if (typeof Swal !== "undefined" && Swal.isVisible()) Swal.close();
+          console.error("Error reading sampel Excel:", err);
+          if (typeof Swal !== "undefined") {
+            Swal.fire({
+              icon: "error",
+              title: "Gagal Membaca File",
+              text: err.message || "Pastikan format file Excel valid.",
+              confirmButtonColor: "#0284c7"
+            });
+          } else {
+            alert("Gagal membaca file: " + err.message);
+          }
+          resetSampelImportState();
+        }
+      }
+
+      function mapSampelHeaderCols(row) {
+        const map = {};
+        row.forEach((cell, idx) => {
+          if (!cell) return;
+          const str = String(cell).toLowerCase().replace(/[^a-z0-9]/g, "");
+          if (str.includes("namaproduk") || str === "produk" || str === "nama" || str.includes("namasampel") || str === "sampel" || str.includes("product")) {
+            if (map.nama === undefined) map.nama = idx;
+          } else if (str.includes("pid") || str === "id" || str === "sku" || str.includes("kodeproduk")) {
+            if (map.pid === undefined) map.pid = idx;
+          } else if (str === "type" || str === "tipe" || str === "jenis") {
+            if (map.type === undefined) map.type = idx;
+          } else if (str.includes("totalstok") || str.includes("totalstock") || str.includes("totalqty")) {
+            if (map.totalStok === undefined) map.totalStok = idx;
+          } else if (str.includes("stokvarian") || str.includes("stokvariant") || str.includes("varianready") || str.includes("variantstock")) {
+            if (map.stokVarian === undefined) map.stokVarian = idx;
+          } else if (str === "stok" || str === "stock" || str === "qty" || str === "jumlah") {
+            if (map.stok === undefined) map.stok = idx;
+          } else if (str.includes("komisi") || str.includes("commission") || str.includes("fee")) {
+            if (map.komisi === undefined) map.komisi = idx;
+          } else if (str.includes("periode") || str.includes("bulan") || str.includes("month")) {
+            if (map.periode === undefined) map.periode = idx;
+          } else if (str.includes("publish") || str.includes("publikasi") || str.includes("publik") || str === "status") {
+            if (map.publish === undefined) map.publish = idx;
+          } else if (str.includes("link") || str.includes("url")) {
+            if (map.link === undefined) map.link = idx;
+          } else if (str.includes("foto") || str.includes("image") || str.includes("gambar")) {
+            if (map.foto === undefined) map.foto = idx;
+          } else if (str.includes("varian1") || str === "warna" || str === "rasa") {
+            if (map.varian1 === undefined) map.varian1 = idx;
+          } else if (str.includes("varian2") || str === "ukuran" || str === "size") {
+            if (map.varian2 === undefined) map.varian2 = idx;
+          } else if (str.includes("varian") || str.includes("variants")) {
+            if (map.varian === undefined) map.varian = idx;
+          }
+        });
+        return map;
+      }
+
+      function excelBufferToDataUrl(buffer, ext) {
+        try {
+          let bytes;
+          if (buffer instanceof Uint8Array) bytes = buffer;
+          else if (buffer instanceof ArrayBuffer) bytes = new Uint8Array(buffer);
+          else if (buffer && buffer.data instanceof Uint8Array) bytes = buffer.data;
+          else bytes = new Uint8Array(buffer);
+          let binary = "";
+          const chunkSize = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunkSize) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+          }
+          const cleanExt = String(ext || "png").toLowerCase().replace(/^\./, "");
+          const mimeExt = cleanExt === "jpg" ? "jpeg" : cleanExt;
+          return "data:image/" + mimeExt + ";base64," + window.btoa(binary);
+        } catch (err) {
+          return "";
+        }
+      }
+
+      function isImageSource(value) {
+        if (!value) return false;
+        const s = String(value).trim();
+        if (!s) return false;
+        return /^data:image\//i.test(s) ||
+          /^https?:\/\//i.test(s) ||
+          /^\.{0,2}\//.test(s) ||
+          /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(s);
+      }
+
+      async function parseSampelExcelFile(file) {
+        let rawRows = [];
+        let rawRowNumbers = [];
+        let imageByRow = new Map();
+        const lowerName = file.name.toLowerCase();
+
+        if (lowerName.endsWith(".csv")) {
+          const text = await file.text();
+          const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+          rawRows = lines.map((line, lineIdx) => {
+            const row = [];
+            let inQuotes = false;
+            let current = "";
+            for (let i = 0; i < line.length; i++) {
+              const char = line[i];
+              if (char === '"') inQuotes = !inQuotes;
+              else if ((char === ',' || char === ';') && !inQuotes) {
+                row.push(current.trim());
+                current = "";
+              } else {
+                current += char;
+              }
+            }
+            row.push(current.trim());
+            rawRowNumbers.push(lineIdx + 1);
+            return row;
+          });
+        } else {
+          let ExcelLib = window.ExcelJS;
+          if (!ExcelLib || !ExcelLib.Workbook) {
+            if (typeof ensureExcelJs === "function") {
+              ExcelLib = await ensureExcelJs();
+            }
+          }
+          if (!ExcelLib || !ExcelLib.Workbook) {
+            throw new Error("Pustaka ExcelJS belum siap. Silakan coba kembali dalam beberapa detik.");
+          }
+          const buffer = await file.arrayBuffer();
+          const wb = new ExcelLib.Workbook();
+          await wb.xlsx.load(buffer);
+          const ws = wb.worksheets[0];
+          if (!ws) throw new Error("File Excel tidak memiliki sheet yang aktif.");
+
+          ws.eachRow({ includeEmpty: false }, (row) => {
+            const values = [];
+            row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+              let val = cell.value;
+              if (val && typeof val === "object") {
+                if (val.result !== undefined) val = val.result;
+                else if (val.text !== undefined) val = val.text;
+                else if (val.richText) val = val.richText.map(t => t.text).join("");
+              }
+              values[colNumber - 1] = val !== null && val !== undefined ? String(val).trim() : "";
+            });
+            rawRows.push(values);
+            rawRowNumbers.push(row.number);
+          });
+
+          // Extract embedded photos (floating images) and map them to their Excel rows
+          try {
+            const embeddedImages = typeof ws.getImages === "function" ? ws.getImages() : [];
+            embeddedImages.forEach(img => {
+              if (!img) return;
+              const media = typeof wb.getImage === "function" ? wb.getImage(img.imageId) : null;
+              if (!media || !media.buffer) return;
+              const dataUrl = excelBufferToDataUrl(media.buffer, media.extension);
+              if (!dataUrl) return;
+              const tl = img.range && img.range.tl ? img.range.tl : null;
+              if (!tl) return;
+              let zeroBasedRow = null;
+              if (tl.nativeRow !== undefined && tl.nativeRow !== null) zeroBasedRow = tl.nativeRow;
+              else if (tl.row !== undefined && tl.row !== null) zeroBasedRow = tl.row;
+              if (zeroBasedRow === null) return;
+              const excelRow = Math.floor(zeroBasedRow) + 1;
+              if (!imageByRow.has(excelRow)) imageByRow.set(excelRow, dataUrl);
+            });
+          } catch (imgErr) {
+            console.warn("Tidak dapat membaca gambar tertanam dari Excel:", imgErr);
+          }
+        }
+
+        if (rawRows.length < 2) return [];
+
+        let headerIdx = 0;
+        let colMap = null;
+        for (let r = 0; r < Math.min(rawRows.length, 5); r++) {
+          const testMap = mapSampelHeaderCols(rawRows[r]);
+          if (testMap.nama !== undefined || testMap.pid !== undefined) {
+            headerIdx = r;
+            colMap = testMap;
+            break;
+          }
+        }
+
+        if (!colMap) {
+          colMap = mapSampelHeaderCols(rawRows[0]);
+        }
+
+        const getCell = (row, key) => {
+          if (colMap[key] === undefined) return "";
+          const val = row[colMap[key]];
+          return val !== undefined && val !== null ? String(val).trim() : "";
+        };
+
+        const normalizePeriode = (p) => {
+          if (!p) return "";
+          const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+          const clean = String(p).trim();
+          const found = months.find(m => m.toLowerCase() === clean.toLowerCase());
+          if (found) return found;
+          if (clean.includes("-") || clean.includes("/")) {
+            const parts = clean.split(/[-/]/);
+            if (parts.length === 3) {
+              const monthNum = parseInt(parts[1], 10);
+              if (monthNum >= 1 && monthNum <= 12) return months[monthNum - 1];
+            }
+          }
+          return clean;
+        };
+
+        const groups = new Map();
+        let lastProduct = null;
+
+        for (let i = headerIdx + 1; i < rawRows.length; i++) {
+          const row = rawRows[i];
+          if (!row || row.length === 0 || row.every(c => !c)) continue;
+
+          const rowNumber = rawRowNumbers[i] !== undefined ? rawRowNumbers[i] : (i + 1);
+
+          let nama = getCell(row, "nama");
+          let pid = getCell(row, "pid");
+          if (pid === "-") pid = "";
+
+          const hasOwnIdentity = Boolean(nama || pid);
+          if (!hasOwnIdentity && !lastProduct) continue;
+
+          const embeddedFoto = imageByRow.get(rowNumber) || "";
+          const cellFotoRaw = getCell(row, "foto");
+          const cellFoto = isImageSource(cellFotoRaw) ? cellFotoRaw : "";
+
+          let type, link, komisi, periode, publish, foto;
+
+          if (hasOwnIdentity) {
+            type = getCell(row, "type") || "Campaign";
+            link = getCell(row, "link") || "";
+            komisi = getCell(row, "komisi") || "10%";
+            periode = getCell(row, "periode") || "November";
+            publish = getCell(row, "publish") || "Aktif";
+            foto = embeddedFoto || cellFoto || "";
+          } else {
+            nama = lastProduct.nama;
+            pid = lastProduct.pid === "-" ? "" : lastProduct.pid;
+            type = lastProduct.type;
+            link = lastProduct.link;
+            komisi = lastProduct.komisi;
+            periode = lastProduct.periode;
+            publish = lastProduct.publish;
+            foto = embeddedFoto || cellFoto || lastProduct.foto || "";
+          }
+
+          if (type.toLowerCase().includes("umum")) type = "Umum";
+          else type = "Campaign";
+
+          if (komisi && !komisi.endsWith("%") && !isNaN(Number(komisi))) {
+            const num = Number(komisi);
+            komisi = (num <= 1 && num > 0 ? (num * 100) : num) + "%";
+          }
+          if (komisi && !komisi.endsWith("%")) komisi += "%";
+
+          periode = normalizePeriode(periode) || "November";
+
+          if (publish.toLowerCase().includes("non")) publish = "Non Aktif";
+          else publish = "Aktif";
+
+          const perVariantStokRaw = getCell(row, "stok");
+          const totalStokRaw = getCell(row, "totalStok");
+          const perVariantStokNum = perVariantStokRaw !== "" ? parseInt(perVariantStokRaw, 10) : NaN;
+          const totalStokNum = totalStokRaw !== "" ? parseInt(totalStokRaw, 10) : NaN;
+          const rowStokVal = !isNaN(perVariantStokNum) ? perVariantStokNum : (!isNaN(totalStokNum) ? totalStokNum : 0);
+
+          const v1 = getCell(row, "varian1");
+          const v2 = getCell(row, "varian2");
+          const stokVarianRaw = getCell(row, "stokVarian");
+          const vStok = stokVarianRaw !== "" ? parseInt(stokVarianRaw, 10) : rowStokVal;
+          const vCombined = getCell(row, "varian");
+
+          const groupKey = (pid ? "pid_" + pid.toLowerCase() : "nama_" + nama.toLowerCase());
+
+          if (!groups.has(groupKey)) {
+            groups.set(groupKey, {
+              nama: nama || "Sampel Produk",
+              pid: pid || "-",
+              foto: foto || "",
+              type: type,
+              link: link || "",
+              komisi: komisi,
+              periode: periode,
+              publish: publish,
+              stok: 0,
+              variants: []
+            });
+          }
+
+          const currentGroup = groups.get(groupKey);
+          if (!currentGroup.foto && foto) currentGroup.foto = foto;
+
+          if (vCombined) {
+            const parts = vCombined.split(/[,;\n]/).map(p => p.trim()).filter(Boolean);
+            parts.forEach(p => {
+              let varName = p;
+              let varQty = 0;
+              const colonMatch = p.match(/^(.*?)\s*[:=-]\s*(\d+)\s*$/);
+              const parenMatch = p.match(/^(.*?)\s*\((\d+)\)\s*$/);
+              if (colonMatch) {
+                varName = colonMatch[1].trim();
+                varQty = parseInt(colonMatch[2], 10) || 0;
+              } else if (parenMatch) {
+                varName = parenMatch[1].trim();
+                varQty = parseInt(parenMatch[2], 10) || 0;
+              }
+              let itemV1 = varName;
+              let itemV2 = "";
+              const subParen = varName.match(/^(.*?)\s*\((.*?)\)$/);
+              if (subParen) {
+                itemV1 = subParen[1].trim();
+                itemV2 = subParen[2].trim();
+              }
+              currentGroup.variants.push({
+                varian1: itemV1,
+                varian2: itemV2,
+                stok: varQty
+              });
+            });
+          } else if (v1 || v2) {
+            currentGroup.variants.push({
+              varian1: v1 || "Standar",
+              varian2: v2 || "",
+              stok: isNaN(vStok) ? 0 : vStok
+            });
+          } else if (rowStokVal > 0 && currentGroup.variants.length === 0) {
+            currentGroup.variants.push({
+              varian1: "",
+              varian2: "",
+              stok: rowStokVal
+            });
+          }
+
+          lastProduct = {
+            nama: currentGroup.nama,
+            pid: currentGroup.pid,
+            type: currentGroup.type,
+            link: currentGroup.link,
+            komisi: currentGroup.komisi,
+            periode: currentGroup.periode,
+            publish: currentGroup.publish,
+            foto: currentGroup.foto || ""
+          };
+        }
+
+        const result = Array.from(groups.values());
+        result.forEach(item => {
+          if (item.variants.length > 0) {
+            item.stok = item.variants.reduce((sum, v) => sum + (parseInt(v.stok, 10) || 0), 0);
+          } else {
+            item.variants = [{ varian1: "", varian2: "", stok: item.stok || 0 }];
+          }
+        });
+
+        return result;
+      }
+
+      function renderSampelPreview(list) {
+        if (!sampelPreviewTableBody) return;
+        if (sampelPreviewEmpty) sampelPreviewEmpty.style.display = "none";
+        if (sampelPreviewTableWrap) sampelPreviewTableWrap.style.display = "block";
+        if (sampelPreviewCountBadge) {
+          sampelPreviewCountBadge.style.display = "inline-block";
+          sampelPreviewCountBadge.textContent = list.length + " Sampel Terdeteksi";
+        }
+
+        const esc = (value) => String(value === undefined || value === null ? "" : value)
+          .replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+        sampelPreviewTableBody.innerHTML = list.map((item, idx) => {
+          const variants = Array.isArray(item.variants) ? item.variants : [];
+          const variantCount = variants.length;
+          const variantChips = variants.map(v => {
+            const v1 = esc(v.varian1 || "-");
+            const v2 = v.varian2 ? `<span class="sampel-variant-sub">(${esc(v.varian2)})</span>` : "";
+            const vStok = esc(v.stok === undefined || v.stok === null ? "" : v.stok);
+            return `<span class="sampel-variant-chip"><span class="sampel-variant-name">${v1}</span>${v2}<span class="sampel-variant-qty">${vStok}</span></span>`;
+          }).join("");
+
+          const mainRow = `
+            <tr>
+              <td style="color: #64748b;">${idx + 1}</td>
+              <td class="sampel-cell-nama" title="${esc(item.nama)}">${esc(item.nama)}</td>
+              <td><span style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-weight: 600;">${esc(item.pid)}</span></td>
+              <td><span style="background: #e0f2fe; color: #0284c7; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600;">${esc(item.type)}</span></td>
+              <td style="font-weight: 700; color: #0f172a;">${esc(item.stok)}</td>
+              <td><span style="background: #fef3c7; color: #d97706; padding: 2px 6px; border-radius: 4px; font-weight: 600;">${esc(item.komisi)}</span></td>
+              <td title="${esc(item.periode)}">${esc(item.periode)}</td>
+              <td><span style="color: ${item.publish === 'Aktif' ? '#16a34a' : '#64748b'}; font-weight: 600;">${esc(item.publish)}</span></td>
+              <td><span class="sampel-variant-count">${variantCount ? variantCount + " varian" : "-"}</span></td>
+            </tr>
+          `;
+
+          const variantRow = variantCount > 0 ? `
+            <tr class="sampel-variant-row">
+              <td colspan="9">
+                <div class="sampel-variant-list">
+                  <span class="sampel-variant-label">Varian</span>
+                  ${variantChips}
+                </div>
+              </td>
+            </tr>
+          ` : "";
+
+          return mainRow + variantRow;
+        }).join("");
+      }
+
+      function getSampelIdentityKey(data) {
+        const pid = String((data && data.pid) || "").trim().toLowerCase();
+        if (pid && pid !== "-") return "pid:" + pid;
+        const nama = String((data && data.nama) || "").trim().toLowerCase();
+        return nama ? "nama:" + nama : "";
+      }
+
+      function getVariantIdentityKey(v) {
+        return String((v && v.varian1) || "").trim().toLowerCase() + "|" + String((v && v.varian2) || "").trim().toLowerCase();
+      }
+
+      function updateSampelCardFromItem(card, item) {
+        if (!card || !item) return;
+        const setInput = (selector, value) => {
+          const el = card.querySelector(selector);
+          const val = value === undefined || value === null ? "" : String(value).trim();
+          if (el && val && val !== "-") el.value = val;
+        };
+
+        setInput(".sampel-nama-input", item.nama);
+        setInput(".sampel-pid-input", item.pid);
+        setInput(".sampel-type-input", item.type);
+        setInput(".sampel-link-input", item.link);
+        setInput(".sampel-komisi-input", item.komisi);
+
+        const periodeEl = card.querySelector(".sampel-periode-input");
+        if (periodeEl && item.periode && item.periode !== "-") {
+          const hasOption = Array.from(periodeEl.options).some(opt => opt.value === item.periode);
+          if (hasOption) periodeEl.value = item.periode;
+        }
+
+        const publishEl = card.querySelector(".sampel-publish-input");
+        if (publishEl && item.publish && item.publish !== "-") {
+          const hasOption = Array.from(publishEl.options).some(opt => opt.value === item.publish);
+          if (hasOption) publishEl.value = item.publish;
+        }
+
+        if (item.foto && typeof card._setFoto === "function") {
+          card._setFoto(item.foto);
+        }
+
+        if (Array.isArray(item.variants) && item.variants.length > 0 &&
+            typeof card._getVariants === "function" && typeof card._setVariants === "function") {
+          const merged = card._getVariants().map(v => ({
+            varian1: v.varian1,
+            varian2: v.varian2,
+            stok: v.stok
+          }));
+          const byKey = new Map(merged.map(v => [getVariantIdentityKey(v), v]));
+          item.variants.forEach(iv => {
+            const key = getVariantIdentityKey(iv);
+            if (byKey.has(key)) {
+              byKey.get(key).stok = iv.stok !== undefined && iv.stok !== null ? String(iv.stok) : "0";
+            } else {
+              const added = {
+                varian1: iv.varian1 || "",
+                varian2: iv.varian2 || "",
+                stok: iv.stok !== undefined && iv.stok !== null ? String(iv.stok) : "0"
+              };
+              byKey.set(key, added);
+              merged.push(added);
+            }
+          });
+          card._setVariants(merged);
+        }
+      }
+
+      btnSubmitImportSampel && btnSubmitImportSampel.addEventListener("click", async () => {
+        if (!parsedImportSampelList || parsedImportSampelList.length === 0) return;
+
+        // If currently in sampelList there is only 1 blank initial card, remove it
+        const currentCards = sampelList.querySelectorAll(".sampel-card-item");
+        if (currentCards.length === 1) {
+          const firstCard = currentCards[0];
+          const curNama = firstCard.querySelector(".sampel-nama-input")?.value.trim() || "";
+          const curPid = firstCard.querySelector(".sampel-pid-input")?.value.trim() || "";
+          if (!curNama && !curPid) {
+            firstCard.remove();
+          }
+        }
+
+        // Map produk yang sudah ada agar import dapat mendeteksi duplikat
+        const existingByKey = new Map();
+        sampelList.querySelectorAll(".sampel-card-item").forEach(card => {
+          const key = getSampelIdentityKey({
+            nama: card.querySelector(".sampel-nama-input")?.value || "",
+            pid: card.querySelector(".sampel-pid-input")?.value || ""
+          });
+          if (key && !existingByKey.has(key)) existingByKey.set(key, card);
+        });
+
+        // Pisahkan data baru vs data duplikat
+        const newItems = [];
+        const duplicateItems = [];
+
+        parsedImportSampelList.forEach(item => {
+          const key = getSampelIdentityKey(item);
+          const existingCard = key ? existingByKey.get(key) : null;
+          if (existingCard) {
+            duplicateItems.push({ item, existingCard });
+          } else {
+            newItems.push(item);
+          }
+        });
+
+        // Fungsi finalisasi import
+        const finalizeImport = (updateDuplicates) => {
+          let addedCount = 0;
+          let updatedCount = 0;
+          let skippedCount = 0;
+
+          // Tambah data baru
+          newItems.forEach(item => {
+            const key = getSampelIdentityKey(item);
+            const newCard = createSampelRow(item);
+            if (key && newCard) existingByKey.set(key, newCard);
+            addedCount++;
+          });
+
+          // Proses duplikat
+          duplicateItems.forEach(({ item, existingCard }) => {
+            if (updateDuplicates) {
+              updateSampelCardFromItem(existingCard, item);
+              updatedCount++;
+            } else {
+              skippedCount++;
+            }
+          });
+
+          // Tutup modal import
+          closeSampelImportModalFunc();
+
+          // Notifikasi hasil
+          const messages = [];
+          if (addedCount > 0) messages.push(`${addedCount} produk baru ditambahkan`);
+          if (updatedCount > 0) messages.push(`${updatedCount} produk diperbarui`);
+          if (skippedCount > 0) messages.push(`${skippedCount} produk duplikat dilewati`);
+
+          if (typeof Swal !== "undefined") {
+            Swal.fire({
+              icon: "success",
+              title: "Import Selesai!",
+              html: messages.map(m => `<span style="display:block;font-size:13.5px;color:#1e293b;">✓ ${m}</span>`).join(""),
+              timer: 3000,
+              showConfirmButton: false,
+              customClass: { popup: "swal2-bisa-popup" }
+            });
+          } else if (typeof showToast === "function") {
+            showToast(`Import selesai: ${addedCount} baru${updatedCount > 0 ? `, ${updatedCount} diperbarui` : ""}`, "success");
+          }
+        };
+
+        // Jika tidak ada duplikat, langsung import
+        if (duplicateItems.length === 0) {
+          finalizeImport(false);
+          return;
+        }
+
+        // Ada duplikat → tampilkan konfirmasi khusus data sampel
+        const dupListHtml = duplicateItems.slice(0, 8).map(({ item }) => {
+          const nama = item.nama || "-";
+          const pid = item.pid && item.pid !== "-" ? item.pid : "";
+          const type = item.type && item.type !== "-" ? item.type : "";
+          const variantCount = Array.isArray(item.variants) ? item.variants.length : 0;
+          const stok = item.stok !== undefined && item.stok !== null && item.stok !== "" ? item.stok : 0;
+
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 6px;border-bottom:1px solid #f1f5f9;font-size:12.5px;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+              <span style="width:30px;height:30px;border-radius:6px;background:#e0f2fe;color:#0284c7;display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">
+                <i class="bx bx-package"></i>
+              </span>
+              <div style="min-width:0;text-align:left;">
+                <div style="font-weight:600;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${nama}">${nama}</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap;">
+                  ${pid ? `<span style="background:#f1f5f9;color:#475569;font-family:monospace;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;">PID: ${pid}</span>` : ""}
+                  ${type ? `<span style="background:#e0f2fe;color:#0284c7;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;">${type}</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <div style="flex-shrink:0;text-align:right;">
+              <span style="background:#f8fafc;border:1px solid #e2e8f0;color:#334155;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;white-space:nowrap;">
+                ${variantCount > 0 ? `${variantCount} Varian (${stok} Stok)` : `${stok} Stok`}
+              </span>
+            </div>
+          </div>`;
+        }).join("");
+        const moreCount = duplicateItems.length > 8 ? duplicateItems.length - 8 : 0;
+
+        if (typeof Swal !== "undefined") {
+          const result = await Swal.fire({
+            icon: "warning",
+            title: `${duplicateItems.length} Produk Sampel Sudah Ada`,
+            html: `
+              <div style="text-align:left;font-family:'Outfit',sans-serif;">
+                <p style="font-size:13px;color:#475569;margin:0 0 10px;">Produk sampel berikut sudah ada di daftar (berdasarkan PID atau Nama Produk):</p>
+                <div style="max-height:220px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;background:#f8fafc;">
+                  ${dupListHtml}
+                  ${moreCount > 0 ? `<div style="font-size:12px;color:#94a3b8;padding:6px 4px 2px;">...dan ${moreCount} produk sampel lainnya</div>` : ""}
+                </div>
+                <p style="font-size:12.5px;color:#64748b;margin:12px 0 0;"><b>${newItems.length}</b> produk baru akan tetap ditambahkan.</p>
+              </div>`,
+            showCloseButton: true,
+            showCancelButton: true,
+            confirmButtonColor: "#29A3D8",
+            cancelButtonColor: "#6b7280",
+            confirmButtonText: '<i class="bx bx-refresh"></i> Ya, Perbarui Data Lama',
+            cancelButtonText: "Lewati, Tambah Baru Saja",
+            reverseButtons: false,
+            customClass: { popup: "swal2-bisa-popup" }
+          });
+
+          if (result.isConfirmed) {
+            finalizeImport(true);
+          } else if (result.dismiss === Swal.DismissReason.cancel) {
+            // Klik "Lewati, Tambah Baru Saja"
+            finalizeImport(false);
+          }
+          // Jika klik tombol X (close), backdrop, atau ESC, tidak ada aksi (modal import tetap terbuka)
+        } else {
+          finalizeImport(true);
+        }
+      });
+
+
+      // Kategori Produk Dynamic Data from Master Pendukung (LocalStorage)
+      function populateBrandCategories(selectedVal = "") {
+        const selectEl = document.getElementById("brandKategoriSelect");
+        const hiddenInput = document.getElementById("kategoriProdukVal");
+        if (!selectEl) return;
+
+        selectEl.innerHTML = '<option value="" disabled selected hidden>Pilih Kategori Produk</option>';
+
+        let categories = [];
+        try {
+          const saved = localStorage.getItem("spv_kategori_produk_v1");
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              categories = parsed.map(k => (typeof k === "string" ? k : (k.kategori || k.namaKategori))).filter(Boolean);
+            }
+          }
+        } catch (e) {}
+
+        if (categories.length === 0) {
+          categories = ["Fashion Muslim", "Beauty & Care", "Food & Beverage", "Mom & Baby"];
+        }
+
+        // Deduplicate categories
+        categories = Array.from(new Set(categories));
+
+        if (selectedVal && !categories.includes(selectedVal)) {
+          categories.unshift(selectedVal);
+        }
+
+        categories.forEach(cat => {
+          const opt = document.createElement("option");
+          opt.value = cat;
+          opt.textContent = cat;
+          if (selectedVal && cat.toLowerCase() === selectedVal.toLowerCase()) {
+            opt.selected = true;
+          }
+          selectEl.appendChild(opt);
+        });
+
+        if (selectedVal) {
+          selectEl.value = selectedVal;
+          if (hiddenInput) hiddenInput.value = selectedVal;
+        } else {
+          selectEl.selectedIndex = 0;
+          if (hiddenInput) hiddenInput.value = "";
+        }
+
+        selectEl.onchange = function () {
+          if (hiddenInput) hiddenInput.value = selectEl.value;
+        };
+      }
+
+      function resetCategoryDropdown() {
+        populateBrandCategories("");
+      }
+      window.resetCategoryDropdown = resetCategoryDropdown;
+
+      // Brand Data & LocalStorage Persistence (v11 - Multi-Category Brand & Sampel Lengkap)
+      const BRAND_STORAGE_KEY = "mitra_brand_list_v1";
+            const DEFAULT_BRAND = [
+  {
+    "id": 1,
+    "logo": "../media/logo.png",
+    "shopCode": "SC-HIJAB-001",
+    "nama": "Bisa Hijab Official",
+    "kategori": "Fashion Muslim",
+    "telepon": "081234567890",
+    "kontrakAwal": "2026-01-01",
+    "kontrakAkhir": "2026-12-31",
+    "sampel": [
+      {
+        "nama": "Pashmina Ceruty Baby Doll",
+        "pid": "PID 001",
+        "type": "Campaign",
+        "link": "https://tiktok.com/@bisahijab/pashmina",
+        "stok": "150",
+        "komisi": "15%",
+        "periode": "2026-01-01",
+        "publish": "Aktif",
+        "variants": [
+          {
+            "varian1": "Hitam",
+            "varian2": "Standar",
+            "stok": 35
+          },
+          {
+            "varian1": "Hitam",
+            "varian2": "Jumbo",
+            "stok": 25
+          },
+          {
+            "varian1": "Navy",
+            "varian2": "Standar",
+            "stok": 30
+          },
+          {
+            "varian1": "Navy",
+            "varian2": "Jumbo",
+            "stok": 20
+          },
+          {
+            "varian1": "Mocca",
+            "varian2": "Standar",
+            "stok": 40
+          }
+        ],
+        "varian1List": [
+          "Hitam",
+          "Navy",
+          "Mocca"
+        ],
+        "varian2List": [
+          "Standar",
+          "Jumbo"
+        ],
+        "varian1": "Hitam, Navy, Mocca",
+        "varian2": "Standar, Jumbo",
+        "foto": "../media/hijab-pashmina.svg"
+      },
+      {
+        "nama": "Segi Empat Paris Premium",
+        "pid": "PID 002",
+        "type": "Umum",
+        "link": "https://tiktok.com/@bisahijab/paris",
+        "stok": "200",
+        "komisi": "10%",
+        "periode": "2026-01-15",
+        "publish": "Aktif",
+        "variants": [
+          {
+            "varian1": "Navy",
+            "varian2": "115x115 cm",
+            "stok": 70
+          },
+          {
+            "varian1": "Denim",
+            "varian2": "115x115 cm",
+            "stok": 65
+          },
+          {
+            "varian1": "Army",
+            "varian2": "115x115 cm",
+            "stok": 65
+          }
+        ],
+        "varian1List": [
+          "Navy",
+          "Denim",
+          "Army"
+        ],
+        "varian2List": [
+          "115x115 cm"
+        ],
+        "varian1": "Navy, Denim, Army",
+        "varian2": "115x115 cm",
+        "foto": "../media/hijab-segiempat.svg"
+      },
+      {
+        "nama": "Bergo Maryam Diamond Crepe",
+        "pid": "PID 003",
+        "type": "Campaign",
+        "link": "https://tiktok.com/@bisahijab/bergo",
+        "stok": "120",
+        "komisi": "12%",
+        "periode": "2026-02-01",
+        "publish": "Aktif",
+        "variants": [
+          {
+            "varian1": "Mocca",
+            "varian2": "Size M",
+            "stok": 30
+          },
+          {
+            "varian1": "Mocca",
+            "varian2": "Size L",
+            "stok": 30
+          },
+          {
+            "varian1": "Coksu",
+            "varian2": "Size M",
+            "stok": 30
+          },
+          {
+            "varian1": "Hitam",
+            "varian2": "Size L",
+            "stok": 30
+          }
+        ],
+        "varian1List": [
+          "Mocca",
+          "Coksu",
+          "Hitam"
+        ],
+        "varian2List": [
+          "Size M",
+          "Size L"
+        ],
+        "varian1": "Mocca, Coksu, Hitam",
+        "varian2": "Size M, Size L",
+        "foto": "../media/hijab-bergo.svg"
+      }
+    ],
+    "adsId": "UID-718294019284",
+    "adsName": "BisaMedia_TikTok_Ads_Hijab",
+    "email": "bisahijab@gmail.com",
+    "password": "password123",
+    "alamat": "Jl. Cisalak No. 47A, Sukamanah, Kec. Cipedes, Tasikmalaya, Jawa Barat 46131",
+    "deskripsi": "Brand fashion muslimah dan produsen hijab premium berkualitas tinggi dengan berbagai varian pashmina, segi empat, bergo, dan hijab instan.",
+    "pic": "Setiawan"
+  },
+  {
+    "id": 2,
+    "logo": "../media/logo.png",
+    "shopCode": "SC-GLOW-002",
+    "nama": "Bisa Glow Skincare",
+    "kategori": "Beauty & Care",
+    "telepon": "081298765432",
+    "kontrakAwal": "2026-02-01",
+    "kontrakAkhir": "2026-12-31",
+    "sampel": [
+      {
+        "nama": "Serum Pencerah Vitamin C 30ml",
+        "pid": "PID 010",
+        "type": "Campaign",
+        "link": "https://tiktok.com/@bisaglow/serum",
+        "stok": "85",
+        "komisi": "20%",
+        "periode": "2026-02-01",
+        "publish": "Aktif",
+        "variants": [
+          {
+            "varian1": "30ml",
+            "varian2": "Regular",
+            "stok": 50
+          },
+          {
+            "varian1": "50ml",
+            "varian2": "Extra Glowing",
+            "stok": 35
+          }
+        ],
+        "varian1List": [
+          "30ml",
+          "50ml"
+        ],
+        "varian2List": [
+          "Regular",
+          "Extra Glowing"
+        ],
+        "varian1": "30ml, 50ml",
+        "varian2": "Regular, Extra Glowing",
+        "foto": "../media/logo.png"
+      },
+      {
+        "nama": "Moisturizer Gel Ceramide 50g",
+        "pid": "PID 011",
+        "type": "Campaign",
+        "link": "https://tiktok.com/@bisaglow/moisturizer",
+        "stok": "90",
+        "komisi": "18%",
+        "periode": "2026-02-10",
+        "publish": "Aktif",
+        "variants": [
+          {
+            "varian1": "50g",
+            "varian2": "Gentle Barrier",
+            "stok": 50
+          },
+          {
+            "varian1": "100g",
+            "varian2": "Gentle Barrier",
+            "stok": 40
+          }
+        ],
+        "varian1List": [
+          "50g",
+          "100g"
+        ],
+        "varian2List": [
+          "Gentle Barrier"
+        ],
+        "varian1": "50g, 100g",
+        "varian2": "Gentle Barrier",
+        "foto": "../media/logo.png"
+      }
+    ],
+    "adsId": "UID-882019482710",
+    "adsName": "BisaGlow_Beauty_TikTok",
+    "email": "bisaglow@gmail.com",
+    "password": "password123",
+    "alamat": "Ruko Asia Plaza Blok B-12, Tasikmalaya, Jawa Barat",
+    "deskripsi": "Brand perawatan kulit dan kosmetik terpercaya yang fokus pada produk pencerah dan perlindungan skin barrier alami.",
+    "pic": "Amanda"
+  }
+];
+      let brandDb = DEFAULT_BRAND;
+
+      try {
+        ['bisa_brand_list', 'bisa_brand_list_v2', 'bisa_brand_list_v3', 'bisa_brand_list_v4', 'bisa_brand_list_v5', 'bisa_brand_list_v6', 'bisa_brand_list_v7', 'bisa_brand_list_v8', 'bisa_brand_list_v9', 'bisa_brand_list_v10', 'bisa_brand_list_v11'].forEach(k => {
+          try { localStorage.removeItem(k); } catch(e){}
+        });
+
+        if (!localStorage.getItem("bisa_brand_reset_v17")) {
+          try {
+            localStorage.removeItem(BRAND_STORAGE_KEY);
+            localStorage.setItem("bisa_brand_reset_v17", "true");
+          } catch(e){}
+        }
+
+        const saved = localStorage.getItem(BRAND_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            brandDb = parsed;
+          } else if (Array.isArray(parsed) && parsed.length === 0) {
+            brandDb = DEFAULT_BRAND;
+          }
+        } else {
+          localStorage.setItem(BRAND_STORAGE_KEY, JSON.stringify(DEFAULT_BRAND));
+        }
+      } catch (err) {
+        brandDb = DEFAULT_BRAND;
+      }
+
+      function getPicForBrandCategory(categoryName) {
+        const category = String(categoryName || "").trim().toLowerCase();
+        if (!category) return "";
+
+        try {
+          const saved = JSON.parse(localStorage.getItem("spv_kategori_produk_v1") || "[]");
+          if (Array.isArray(saved)) {
+            const match = saved.find(item => {
+              const name = String(typeof item === "string" ? item : (item.kategori || item.namaKategori || "")).trim().toLowerCase();
+              return name && (name === category || category.includes(name) || name.includes(category));
+            });
+            if (match && typeof match === "object" && match.pic) {
+              return String(match.pic).trim();
+            }
+          }
+        } catch (e) { }
+
+        const fallbackPics = {
+          "fashion muslim": "Setiawan",
+          "beauty & care": "Amanda",
+          "food & beverage": "Dimas",
+          "mom & baby": "Clarissa"
+        };
+        return fallbackPics[category] || "";
+      }
+
+      function saveBrandDb() {
+        try {
+          const jsonStr = JSON.stringify(brandDb);
+          localStorage.setItem(BRAND_STORAGE_KEY, jsonStr);
+          localStorage.setItem("bisa_brand_list_v9", jsonStr);
+          localStorage.setItem("bisa_brand_list", jsonStr);
+          localStorage.setItem("bisa_brand_sync_v1", JSON.stringify({
+            at: Date.now(),
+            source: "data_brand"
+          }));
+          window.dispatchEvent(new CustomEvent("bisa-brand-updated"));
+        } catch (err) {
+          console.error("Error saving brandDb:", err);
+        }
+      }
+
+      let brandDataFilterState = { kategori: "Semua" };
+
+      function updateBrandDataFilterOptions() {
+        const select = document.getElementById("filterKategoriBrand");
+        if (!select) return;
+
+        const current = brandDataFilterState.kategori || "Semua";
+        const categories = Array.from(new Set(brandDb.map(b => b.kategori).filter(Boolean))).sort();
+
+        select.innerHTML = '<option value="Semua">Semua Kategori</option>' +
+          categories.map(value => `<option value="${value}">${value}</option>`).join('');
+
+        brandDataFilterState.kategori = categories.includes(current) ? current : "Semua";
+        select.value = brandDataFilterState.kategori;
+      }
+
+      // Render Brand Cards
+      function renderBrandGrid(query = "") {
+        const brandGrid = document.getElementById("brandGrid");
+        if (!brandGrid) return;
+        brandGrid.innerHTML = "";
+
+        const activeMetric = document.querySelector(".milestone-metric-grid-new .metric-card:first-of-type .metric-value");
+        if (activeMetric) activeMetric.textContent = brandDb.length;
+
+        const searchInput = document.getElementById("searchBrandData");
+        const kategoriSelect = document.getElementById("filterKategoriBrand");
+        updateBrandDataFilterOptions();
+
+        const q = String(query || (searchInput ? searchInput.value : "")).toLowerCase().trim();
+        const selectedKategori = kategoriSelect ? kategoriSelect.value : brandDataFilterState.kategori;
+        brandDataFilterState.kategori = selectedKategori || "Semua";
+
+        const filtered = brandDb.filter(b => {
+          const matchKategori = selectedKategori === "Semua" || (b.kategori || "") === selectedKategori;
+          if (!matchKategori) return false;
+          if (!q) return true;
+          const haystack = [b.nama, b.kategori, b.shopCode, b.pic, b.adsName, b.email, b.alamat]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          return haystack.includes(q);
+        });
+        if (brandDb.length === 0) {
+          brandGrid.innerHTML = `
+            <div style="grid-column: 1 / -1; width: 100%;">
+              <div class="app-empty-state is-visible" style="display: flex;">
+                <svg class="app-empty-state__icon" viewBox="0 0 24 24">
+                  <rect x="5" y="2" width="14" height="20" rx="3.5" fill="#94a3b8"/>
+                  <rect x="7.5" y="5" width="9" height="3.2" rx="1" fill="#ffffff"/>
+                  <circle cx="8.8" cy="11.5" r="1.1" fill="#ffffff"/>
+                  <circle cx="12" cy="11.5" r="1.1" fill="#ffffff"/>
+                  <circle cx="15.2" cy="11.5" r="1.1" fill="#ffffff"/>
+                  <circle cx="8.8" cy="14.8" r="1.1" fill="#ffffff"/>
+                  <circle cx="12" cy="14.8" r="1.1" fill="#ffffff"/>
+                  <circle cx="15.2" cy="14.8" r="1.1" fill="#ffffff"/>
+                  <circle cx="8.8" cy="18" r="1.1" fill="#ffffff"/>
+                  <circle cx="12" cy="18" r="1.1" fill="#ffffff"/>
+                  <circle cx="15.2" cy="18" r="1.1" fill="#ffffff"/>
+                </svg>
+                <div class="app-empty-state__title">Belum ada data Brand</div>
+                <div class="app-empty-state__subtitle">Data brand belum tersedia saat ini.</div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        if (filtered.length === 0) {
+          brandGrid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: #94a3b8; font-style: italic;">
+              Tidak ditemukan data brand yang sesuai dengan pencarian atau filter.
+            </div>
+          `;
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "brand-card";
+
+          let logoHtml = item.logo ? `<img src="${item.logo}" alt="${item.nama}" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block;" />` : `
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+            `;
+
+          card.innerHTML = `
+            <div class="brand-card__logo-box">
+              ${logoHtml}
+            </div>
+            <div class="brand-card__info" style="flex: 1; min-width: 0;">
+              <h3 class="brand-card__name" style="word-break: break-word;">${item.nama || "-"}</h3>
+              <span class="brand-card__category" style="word-break: break-word;">${item.kategori || "Kategori"}</span>
+              
+              <div class="dropdown bm-action-dropdown" style="margin-top: 8px; position: relative;">
+                <button class="btn btn-sm btn-icon btn-text-secondary rounded-pill dropdown-toggle hide-arrow"
+                  data-bm-dots="true" type="button" aria-expanded="false" aria-label="Aksi" title="Aksi"
+                  style="background: #f1f5f9; border: 1px solid #e2e8f0; width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #475569;">
+                  <i class="bx bx-dots-vertical-rounded" style="font-size: 18px;"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end bm-table-action-menu">
+                  <li>
+                    <button class="dropdown-item btn-act-view" type="button" data-id="${item.id}" title="Lihat">
+                      <span class="bm-menu-iconify"><i class="bx bx-show"></i></span>
+                      <span>Lihat</span>
+                    </button>
+                  </li>
+                  <li>
+                    <li>
+                    <button class="dropdown-item btn-act-edit" type="button" data-id="${item.id}" title="Edit">
+                      <span class="bm-menu-iconify"><i class="bx bx-edit-alt"></i></span>
+                      <span>Edit</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button class="dropdown-item text-danger btn-act-delete" type="button" data-id="${item.id}" title="Hapus">
+                      <span class="bm-menu-iconify" style="background: #e02424 !important;"><i class="bx bx-trash"></i></span>
+                      <span>Hapus</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          `;
+          brandGrid.appendChild(card);
+        });
+      }
+
+      async function getBase64Image(src) {
+        if (!src) return null;
+        if (typeof src === "string" && src.startsWith("data:image/")) {
+          const parts = src.split(",");
+          if (parts.length < 2) return null;
+          const match = src.match(/data:image\/([a-zA-Z0-9+]+);base64/);
+          let ext = match ? match[1].toLowerCase() : "png";
+          if (ext === "jpg") ext = "jpeg";
+          if (ext !== "jpeg" && ext !== "png" && ext !== "gif") ext = "png";
+          return { base64: parts[1].trim(), ext: ext };
+        }
+        try {
+          return await new Promise((resolve) => {
+            const timer = setTimeout(() => resolve(null), 800);
+            const img = new Image();
+            img.crossOrigin = "Anonymous";
+            img.onload = () => {
+              clearTimeout(timer);
+              try {
+                const canvas = document.createElement("canvas");
+                canvas.width = img.naturalWidth || 80;
+                canvas.height = img.naturalHeight || 80;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                const dataUrl = canvas.toDataURL("image/png");
+                resolve({ base64: dataUrl.split(",")[1], ext: "png" });
+              } catch (e) {
+                resolve(null);
+              }
+            };
+            img.onerror = () => {
+              clearTimeout(timer);
+              resolve(null);
+            };
+            img.src = src;
+          });
+        } catch (err) {
+          return null;
+        }
+      }
+
+            async function exportCurrentBrandSampelToExcel() {
+        const b = currentViewingBrand;
+        if (!b) {
+          if (typeof Swal !== "undefined") {
+            Swal.fire({ icon: "error", title: "Brand Belum Dipilih", text: "Silakan buka detail brand terlebih dahulu." });
+          } else {
+            alert("Silakan buka detail brand terlebih dahulu.");
+          }
+          return;
+        }
+
+        const samples = Array.isArray(b.sampel) ? b.sampel : [];
+        if (typeof Swal !== "undefined") {
+          Swal.fire({
+            title: "Mempersiapkan Excel Sampel...",
+            text: "Mengunduh dan menyematkan foto sampel untuk " + (b.nama || "Brand"),
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+          });
+        }
+
+        try {
+          let ExcelLib = window.ExcelJS;
+          if (!ExcelLib || !ExcelLib.Workbook) {
+            if (typeof ensureExcelJs === "function") {
+              ExcelLib = await ensureExcelJs();
+            }
+          }
+          if (!ExcelLib || !ExcelLib.Workbook) {
+            ExcelLib = await new Promise((resolve) => {
+              const s = document.createElement("script");
+              s.src = "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
+              s.onload = () => resolve(window.ExcelJS);
+              s.onerror = () => resolve(null);
+              document.head.appendChild(s);
+            });
+          }
+          if (!ExcelLib || !ExcelLib.Workbook) {
+            throw new Error("Pustaka ExcelJS belum siap. Silakan periksa koneksi internet atau refresh halaman.");
+          }
+
+          const wb = new ExcelLib.Workbook();
+          wb.creator = "BisaHadir";
+          wb.created = new Date();
+
+          const ws = wb.addWorksheet("Daftar Sampel");
+          ws.views = [{ showGridLines: true }];
+
+          // 1. Title Banner
+          ws.mergeCells("A1:M1");
+          const titleCell = ws.getCell("A1");
+          titleCell.value = "DAFTAR SAMPEL PRODUK - " + (b.nama || "BRAND").toUpperCase();
+          titleCell.font = { name: "Arial", size: 13, bold: true, color: { argb: "FFFFFFFF" } };
+          titleCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF107C41" } };
+          titleCell.alignment = { vertical: "middle", horizontal: "center" };
+          ws.getRow(1).height = 34;
+
+          // 2. Metadata Subtitle
+          ws.mergeCells("A2:M2");
+          const subCell = ws.getCell("A2");
+          const today = new Date().toISOString().split("T")[0];
+          subCell.value = "Brand: " + (b.nama || "-") + " | Kategori: " + (b.kategori || "-") + " | Tanggal Export: " + today + " | Total Sampel: " + samples.length;
+          subCell.font = { name: "Arial", size: 10, italic: true, color: { argb: "FF334155" } };
+          subCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF1F5F9" } };
+          subCell.alignment = { vertical: "middle", horizontal: "center" };
+          ws.getRow(2).height = 22;
+
+          // 3. Separator
+          ws.getRow(3).height = 8;
+
+          // 4. Table Headers (Row 4)
+          const headers = [
+            { header: "No", key: "no", width: 6 },
+            { header: "Foto Sampel", key: "foto", width: 14 },
+            { header: "Nama Produk", key: "namaProduk", width: 28 },
+            { header: "PID", key: "pid", width: 14 },
+            { header: "Type", key: "type", width: 14 },
+            { header: "Varian 1", key: "varian1", width: 22 },
+            { header: "Varian 2", key: "varian2", width: 22 },
+            { header: "Stok", key: "stok", width: 12 },
+            { header: "Total Stok", key: "totalStok", width: 14 },
+            { header: "Komisi", key: "komisi", width: 12 },
+            { header: "Periode", key: "periode", width: 15 },
+            { header: "Status Publikasi", key: "publish", width: 14 },
+            { header: "Link Produk", key: "link", width: 32 }
+          ];
+
+          const headerRow = ws.getRow(4);
+          headerRow.height = 30;
+          headers.forEach((h, idx) => {
+            const colNum = idx + 1;
+            const cell = headerRow.getCell(colNum);
+            cell.value = h.header;
+            ws.getColumn(colNum).width = h.width;
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF107C41" } };
+            cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+            cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+            cell.border = {
+              top: { style: "thin", color: { argb: "FF0E6B37" } },
+              bottom: { style: "medium", color: { argb: "FF0E6B37" } },
+              left: { style: "thin", color: { argb: "FF0E6B37" } },
+              right: { style: "thin", color: { argb: "FF0E6B37" } }
+            };
+          });
+
+          // 5. Populate Data Rows (Per Varian tidak dimerge, No & Total Stok dimerge per produk)
+          if (samples.length === 0) {
+            const emptyRow = ws.addRow([1, "-", "Belum ada data sampel untuk brand ini", "-", "-", "-", "-", 0, 0, "-", "-", "-", "-"]);
+            emptyRow.height = 30;
+            emptyRow.eachCell((cell) => {
+              cell.font = { name: "Arial", size: 10, italic: true, color: { argb: "FF94A3B8" } };
+              cell.alignment = { vertical: "middle", horizontal: "center" };
+            });
+          } else {
+            let currentExcelRow = 5; // Rows 1-4 are banner, sub, gap, header
+
+            for (let sIdx = 0; sIdx < samples.length; sIdx++) {
+              const s = samples[sIdx];
+              const productNumber = sIdx + 1;
+
+              // Pre-load photo once per sample
+              let sampleImageId = null;
+              if (s.foto) {
+                try {
+                  const imgData = await getBase64Image(s.foto);
+                  if (imgData && imgData.base64) {
+                    sampleImageId = wb.addImage({
+                      base64: imgData.base64,
+                      extension: imgData.ext
+                    });
+                  }
+                } catch (e) {
+                  console.warn("Could not embed photo for sample:", s.nama, e);
+                }
+              }
+
+              // Determine variant rows
+              let variantRows = [];
+              if (Array.isArray(s.variants) && s.variants.length > 0) {
+                variantRows = s.variants;
+              } else {
+                const v1Val = (s.varian1 && String(s.varian1).trim()) ? String(s.varian1).trim() : "-";
+                const v2Val = (s.varian2 && String(s.varian2).trim()) ? String(s.varian2).trim() : "-";
+                const stokVal = parseInt(s.stok, 10) || 0;
+                variantRows = [{ varian1: v1Val, varian2: v2Val, stok: stokVal }];
+              }
+
+              // Calculate Total Stok for this product (always sum of variant stocks)
+              const totalStokVal = variantRows.reduce((acc, curr) => acc + (parseInt(curr.stok, 10) || 0), 0);
+
+              const startRow = currentExcelRow;
+
+              // Output row for each variant
+              for (let vIdx = 0; vIdx < variantRows.length; vIdx++) {
+                const v = variantRows[vIdx];
+                const v1Text = (v.varian1 && String(v.varian1).trim()) ? String(v.varian1).trim() : "-";
+                const v2Text = (v.varian2 && String(v.varian2).trim()) ? String(v.varian2).trim() : "-";
+                const vStok = parseInt(v.stok, 10) || 0;
+                const thisRowNumber = currentExcelRow;
+
+                const row = ws.addRow([
+                  productNumber,
+                  "",
+                  s.nama || "-",
+                  s.pid || "-",
+                  s.type || "Campaign",
+                  v1Text,
+                  v2Text,
+                  vStok,
+                  totalStokVal,
+                  s.komisi || "-",
+                  s.periode || "-",
+                  s.publish || "Aktif",
+                  s.link || "-"
+                ]);
+
+                row.height = 54;
+                const isEven = (sIdx % 2 === 1);
+                const rowBg = isEven ? "FFF8FAFC" : "FFFFFFFF";
+
+                row.eachCell((cell, colNumber) => {
+                  cell.fill = {
+                    type: "pattern",
+                    pattern: "solid",
+                    fgColor: { argb: rowBg }
+                  };
+                  cell.font = { name: "Arial", size: 10 };
+                  cell.border = {
+                    top: { style: "thin", color: { argb: "FFE2E8F0" } },
+                    bottom: { style: "thin", color: { argb: "FFE2E8F0" } },
+                    left: { style: "thin", color: { argb: "FFE2E8F0" } },
+                    right: { style: "thin", color: { argb: "FFE2E8F0" } }
+                  };
+                  if ([1, 4, 5, 8, 9, 10, 11, 12].includes(colNumber)) {
+                    cell.alignment = { vertical: "middle", horizontal: "center" };
+                  } else if (colNumber === 6) {
+                    cell.alignment = { vertical: "middle", horizontal: v1Text === "-" ? "center" : "left" };
+                  } else if (colNumber === 7) {
+                    cell.alignment = { vertical: "middle", horizontal: v2Text === "-" ? "center" : "left" };
+                  } else {
+                    cell.alignment = { vertical: "middle", horizontal: "left" };
+                  }
+                  if (colNumber === 3) {
+                    cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FF0F172A" } };
+                  }
+                });
+
+                currentExcelRow++;
+              }
+
+              const endRow = currentExcelRow - 1;
+
+              // Embed photo once per product on the first variant row (fits merged photo cell)
+              if (sampleImageId !== null) {
+                try {
+                  ws.addImage(sampleImageId, {
+                    tl: { col: 1.15, row: startRow - 1 + 0.1 },
+                    ext: { width: 44, height: 44 }
+                  });
+                } catch (e) {}
+              }
+
+              // Merge No (1), Foto Sampel (2), Nama Produk (3), PID (4), Type (5), Total Stok (9), Komisi (10), Periode (11), Publikasi (12), Link (13)
+              if (startRow < endRow) {
+                const colsToMerge = [1, 2, 3, 4, 5, 9, 10, 11, 12, 13];
+                colsToMerge.forEach(col => {
+                  ws.mergeCells(startRow, col, endRow, col);
+                  ws.getCell(startRow, col).alignment = {
+                    vertical: "middle",
+                    horizontal: col === 13 ? "left" : "center"
+                  };
+                });
+
+                // Re-apply borders on merged cells so all sides render cleanly in Excel
+                for (let r = startRow; r <= endRow; r++) {
+                  colsToMerge.forEach(col => {
+                    const c = ws.getCell(r, col);
+                    c.border = {
+                      top: { style: "thin", color: { argb: "FFE2E8F0" } },
+                      bottom: { style: "thin", color: { argb: "FFE2E8F0" } },
+                      left: { style: "thin", color: { argb: "FFE2E8F0" } },
+                      right: { style: "thin", color: { argb: "FFE2E8F0" } }
+                    };
+                  });
+                }
+              }
+            }
+          }
+
+          const buffer = await wb.xlsx.writeBuffer();
+          const cleanName = (b.nama || "Brand").replace(/[^a-zA-Z0-9_-]/g, "_");
+          const filename = "Data_Sampel_" + cleanName + "_" + today + ".xlsx";
+          const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+
+          // Direct reliable download
+          let downloaded = false;
+          try {
+            const url = (window.URL || window.webkitURL).createObjectURL(blob);
+            const a = document.createElement("a");
+            a.style.display = "none";
+            a.href = url;
+            a.download = filename;
+            a.setAttribute("download", filename);
+            document.body.appendChild(a);
+            a.click();
+            downloaded = true;
+            setTimeout(() => {
+              if (a.parentNode) a.parentNode.removeChild(a);
+              try { (window.URL || window.webkitURL).revokeObjectURL(url); } catch(e){}
+            }, 3000);
+          } catch(e) {
+            console.warn("createObjectURL download failed, trying downloadBlobSafely", e);
+          }
+
+          if (!downloaded && typeof window.downloadBlobSafely === "function") {
+            window.downloadBlobSafely(blob, filename);
+            downloaded = true;
+          }
+
+          if (typeof Swal !== "undefined" && Swal.isVisible()) Swal.close();
+
+          if (typeof Swal !== "undefined") {
+            Swal.fire({
+              icon: "success",
+              title: "Export Sampel Berhasil",
+              text: "Data sampel " + (b.nama || "Brand") + " (" + samples.length + " sampel) berhasil diexport ke file " + filename,
+              timer: 2500,
+              showConfirmButton: false
+            });
+          } else if (typeof showToast === "function") {
+            showToast("Export sampel " + (b.nama || "Brand") + " berhasil");
+          }
+        } catch (err) {
+          if (typeof Swal !== "undefined" && Swal.isVisible()) Swal.close();
+          console.error("Export Sampel Excel error:", err);
+          if (typeof Swal !== "undefined") {
+            Swal.fire({
+              icon: "error",
+              title: "Gagal Export Sampel",
+              text: err.message || "Terjadi kesalahan saat membuat file Excel."
+            });
+          } else {
+            alert("Gagal Export Sampel: " + (err.message || "Error"));
+          }
+        }
+      }
+
+      // Attach click listener to btnExportSampelExcel
+      const btnExportSampelExcel = document.getElementById("btnExportSampelExcel");
+      if (btnExportSampelExcel) {
+        btnExportSampelExcel.addEventListener("click", (e) => {
+          e.preventDefault();
+          exportCurrentBrandSampelToExcel();
+        });
+      }
+
+      
+
+      // Event delegation
+      const brandGridEl = document.getElementById("brandGrid");
+      if (brandGridEl) {
+        brandGridEl.addEventListener("click", (e) => {
+          const exportBtn = e.target.closest(".btn-card-export-excel, .btn-act-export");
+          if (exportBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const brandId = exportBtn.getAttribute("data-id");
+            if (brandId && window.exportSingleBrandToExcel) {
+              window.exportSingleBrandToExcel(brandId, e);
+            }
+            return;
+          }
+          const dotsBtn = e.target.closest('[data-bm-dots="true"]');
+          if (dotsBtn) {
+            e.preventDefault(); e.stopPropagation();
+            const menu = dotsBtn.closest('.bm-action-dropdown')?.querySelector('.bm-table-action-menu');
+            if (menu) {
+              const isOpen = menu.classList.contains('show');
+              document.querySelectorAll('.bm-table-action-menu.show').forEach(m => m.classList.remove('show'));
+              if (!isOpen) menu.classList.add('show');
+            }
+            return;
+          }
+
+          const btnView = e.target.closest(".btn-act-view");
+          const btnEdit = e.target.closest(".btn-act-edit");
+          const btnDel = e.target.closest(".btn-act-delete");
+
+          if (btnView) {
+            e.preventDefault(); e.stopPropagation();
+            document.querySelectorAll('.bm-table-action-menu.show').forEach(m => m.classList.remove('show'));
+            const item = brandDb.find(b => String(b.id) === String(btnView.getAttribute("data-id")));
+            if (item) openViewBrand(item);
+          } else if (btnEdit) {
+            e.preventDefault(); e.stopPropagation();
+            document.querySelectorAll('.bm-table-action-menu.show').forEach(m => m.classList.remove('show'));
+            const item = brandDb.find(b => String(b.id) === String(btnEdit.getAttribute("data-id")));
+            if (item) openEditBrand(item);
+          } else if (btnDel) {
+            e.preventDefault(); e.stopPropagation();
+            document.querySelectorAll('.bm-table-action-menu.show').forEach(m => m.classList.remove('show'));
+            const item = brandDb.find(b => String(b.id) === String(btnDel.getAttribute("data-id")));
+            if (item) {
+              pendingDeleteBrandId = item.id;
+              const delText = document.getElementById("deleteBrandNamaText");
+              if (delText) delText.textContent = item.nama || "Brand";
+              if (modalDelete) modalDelete.classList.add("is-active");
+            }
+          }
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest('.bm-action-dropdown')) {
+          document.querySelectorAll('.bm-table-action-menu.show').forEach(m => m.classList.remove('show'));
+        }
+      });
+
+      let currentViewingBrand = null;
+      function openViewBrand(item) {
+        currentViewingBrand = item;
+        const logoImg = document.getElementById("viewBrandLogoImg");
+        const logoPh = document.getElementById("viewBrandLogoPlaceholder");
+        if (item.logo) {
+          if (logoImg) { logoImg.src = item.logo; logoImg.style.display = "block"; }
+          if (logoPh) logoPh.style.display = "none";
+        } else {
+          if (logoImg) { logoImg.src = ""; logoImg.style.display = "none"; }
+          if (logoPh) logoPh.style.display = "block";
+        }
+        document.getElementById("viewBrandShopCode").value = item.shopCode || "-";
+        document.getElementById("viewBrandNama").value = item.nama || "-";
+        document.getElementById("viewBrandKategori").value = item.kategori || "-";
+        document.getElementById("viewBrandTelepon").value = item.telepon || "-";
+        document.getElementById("viewBrandKontrakAwal").value = item.kontrakAwal || "-";
+        document.getElementById("viewBrandKontrakAkhir").value = item.kontrakAkhir || "-";
+        document.getElementById("viewBrandAdsId").value = item.adsId || "-";
+        document.getElementById("viewBrandAdsName").value = item.adsName || "-";
+        document.getElementById("viewBrandEmail").value = item.email || "-";
+        document.getElementById("viewBrandAlamat").value = item.alamat || "-";
+        
+        // State pagination sampel modal
+        let currentSampelList = Array.isArray(item.sampel) ? item.sampel : [];
+        let currentSampelPage = 1;
+        const SAMPEL_PAGE_SIZE = 3;
+
+        function renderModalSampelPage(page = 1, isInitial = false) {
+          currentSampelPage = page;
+          const container = document.getElementById("viewBrandSampelContainer");
+          const totalBadge = document.getElementById("viewSampelTotalBadge");
+          const countText = document.getElementById("viewSampelCountText");
+          const paginEl = document.getElementById("viewSampelPagination");
+          const pageInfo = document.getElementById("viewSampelPageInfo");
+          const pageBtns = document.getElementById("viewSampelPageButtons");
+
+          if (!container) return;
+
+          const total = currentSampelList.length;
+          if (totalBadge) totalBadge.textContent = `${total} Sampel`;
+
+          if (total === 0) {
+            container.innerHTML = `
+              <div style="text-align: center; padding: 24px 12px; color: #94a3b8; font-size: 12.5px; background: #fff; border-radius: 8px; border: 1px dashed #cbd5e1;">
+                <i class="bx bx-package" style="font-size: 28px; color: #cbd5e1; display: block; margin-bottom: 4px;"></i>
+                Belum ada data sampel untuk brand ini
+              </div>`;
+            if (paginEl) paginEl.style.display = "none";
+            if (countText) countText.textContent = "";
+            return;
+          }
+
+          const totalPages = Math.ceil(total / SAMPEL_PAGE_SIZE);
+          if (currentSampelPage > totalPages) currentSampelPage = totalPages;
+          if (currentSampelPage < 1) currentSampelPage = 1;
+
+          const startIdx = (currentSampelPage - 1) * SAMPEL_PAGE_SIZE;
+          const endIdx = Math.min(startIdx + SAMPEL_PAGE_SIZE, total);
+          const pageItems = currentSampelList.slice(startIdx, endIdx);
+
+          function updateContent() {
+            if (countText) countText.textContent = `Halaman ${currentSampelPage} dari ${totalPages}`;
+
+            container.innerHTML = pageItems.map((s, idx) => {
+              const fotoSrc = s.foto || "../media/logo.png";
+              const v1Display = Array.isArray(s.varian1List) && s.varian1List.length > 0 ? s.varian1List.join(", ") : (s.varian1 || "");
+              const v2Display = Array.isArray(s.varian2List) && s.varian2List.length > 0 ? s.varian2List.join(", ") : (s.varian2 || "");
+
+              let variantDisplayHtml = "";
+              if (Array.isArray(s.variants) && s.variants.length > 0) {
+                variantDisplayHtml = `
+                  <div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px;">
+                    ${s.variants.map(v => `
+                      <span style="font-size: 11px; padding: 2px 7px; background: #f0f9ff; border: 1px solid #bae6fd; color: #0284c7; border-radius: 4px; font-weight: 500;">
+                        ${v.varian1 || '-'}${v.varian2 ? ` (${v.varian2})` : ''}: <strong style="color: #0f172a;">${v.stok !== undefined ? v.stok : 0}</strong>
+                      </span>
+                    `).join("")}
+                  </div>
+                `;
+              } else if (v1Display || v2Display) {
+                variantDisplayHtml = `
+                  ${v1Display ? `<div style="margin-top: 4px; font-size: 11.5px; color: #64748b;"><strong>Varian 1:</strong> <span style="color: #334155;">${v1Display}</span></div>` : ''}
+                  ${v2Display ? `<div style="margin-top: 2px; font-size: 11.5px; color: #64748b;"><strong>Varian 2:</strong> <span style="color: #334155;">${v2Display}</span></div>` : ''}
+                `;
+              }
+
+              const totalStokDisplay = (Array.isArray(s.variants) && s.variants.length > 0)
+                ? s.variants.reduce((sum, v) => sum + (parseInt(v.stok, 10) || 0), 0)
+                : (s.stok || 0);
+
+              return `
+                <div class="view-sampel-card" style="animation-delay: ${idx * 0.04}s; height: auto; min-height: 64px; padding: 10px 12px;">
+                  <div class="view-sampel-card-left" style="align-items: flex-start; width: 100%;">
+                    <img src="${fotoSrc}" alt="${s.nama || 'Sampel'}" class="view-sampel-img" onerror="this.onerror=null; this.src='../media/logo.png';" style="width: 48px; height: 48px; border-radius: 6px; object-fit: cover; margin-top: 2px;" />
+                    <div class="view-sampel-info" style="flex: 1; min-width: 0;">
+                      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                        <span class="view-sampel-name" title="${s.nama || '-'}">${s.nama || '-'}</span>
+                        ${s.publish ? `<span style="font-size: 11px; padding: 1px 8px; border-radius: 999px; font-weight: 600; background: ${s.publish === 'Aktif' ? '#dcfce7; color: #16a34a;' : '#f1f5f9; color: #64748b;'}">${s.publish}</span>` : ''}
+                      </div>
+                      <div class="view-sampel-pid" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px;">
+                        <span>PID: <span class="view-sampel-pid-tag">${s.pid || '-'}</span></span>
+                        ${s.type ? `<span>Type: <span class="view-sampel-pid-tag" style="background:#e0f2fe;color:#0284c7;">${s.type}</span></span>` : ''}
+                        <span>Stok: <span class="view-sampel-pid-tag">${totalStokDisplay}</span></span>
+                        ${s.komisi ? `<span>Komisi: <span class="view-sampel-pid-tag" style="background:#fef3c7;color:#d97706;">${String(s.komisi).trim().endsWith('%') ? String(s.komisi).trim() : `${String(s.komisi).trim()}%`}</span></span>` : ''}
+                        ${s.periode ? `<span>Periode: <span class="view-sampel-pid-tag">${s.periode}</span></span>` : ''}
+                      </div>
+                      ${variantDisplayHtml}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("");
+
+            container.classList.remove("is-changing");
+
+            // Render Pagination
+            if (totalPages > 1 && paginEl) {
+              paginEl.style.display = "flex";
+              if (pageInfo) pageInfo.textContent = `Menampilkan ${startIdx + 1}-${endIdx} dari ${total} sampel`;
+
+              if (pageBtns) {
+                let btnsHtml = `
+                  <button type="button" class="view-sampel-page-btn" ${currentSampelPage === 1 ? 'disabled' : ''} data-page="${currentSampelPage - 1}" title="Sebelumnya">
+                    <i class="bx bx-chevron-left" style="font-size: 16px;"></i>
+                  </button>
+                `;
+
+                for (let p = 1; p <= totalPages; p++) {
+                  btnsHtml += `
+                    <button type="button" class="view-sampel-page-btn ${p === currentSampelPage ? 'active' : ''}" data-page="${p}">
+                      ${p}
+                    </button>
+                  `;
+                }
+
+                btnsHtml += `
+                  <button type="button" class="view-sampel-page-btn" ${currentSampelPage === totalPages ? 'disabled' : ''} data-page="${currentSampelPage + 1}" title="Berikutnya">
+                    <i class="bx bx-chevron-right" style="font-size: 16px;"></i>
+                  </button>
+                `;
+                pageBtns.innerHTML = btnsHtml;
+
+                pageBtns.querySelectorAll(".view-sampel-page-btn").forEach(b => {
+                  b.onclick = (e) => {
+                    e.preventDefault();
+                    if (b.disabled) return;
+                    const targetPage = parseInt(b.getAttribute("data-page"), 10);
+                    if (!isNaN(targetPage) && targetPage !== currentSampelPage) {
+                      renderModalSampelPage(targetPage, false);
+                    }
+                  };
+                });
+              }
+            } else if (paginEl) {
+              paginEl.style.display = "none";
+            }
+          }
+
+          if (isInitial) {
+            updateContent();
+          } else {
+            container.classList.add("is-changing");
+            setTimeout(updateContent, 120);
+          }
+        }
+
+        renderModalSampelPage(1, true);
+
+        if (modalView) modalView.classList.add("is-active");
+      }
+
+      function openEditBrand(item) {
+        resetBrandForm();
+        const modalTitle = document.getElementById("brandModalTitle");
+        const submitBtn = document.getElementById("brandSubmitBtn");
+        const editIdInput = document.getElementById("brandEditId");
+        const logoDataInput = document.getElementById("brandLogoData");
+
+        if (modalTitle) modalTitle.innerHTML = 'Edit <strong style="font-weight: 700;">Brand</strong>';
+        if (submitBtn) submitBtn.textContent = 'Simpan Perubahan';
+        if (editIdInput) editIdInput.value = item.id;
+
+        document.getElementById("brandShopCode").value = item.shopCode || "";
+        document.getElementById("brandNama").value = item.nama || "";
+        populateBrandCategories(item.kategori || "");
+        document.getElementById("brandTelepon").value = item.telepon || "";
+        document.getElementById("brandKontrakAwal").value = item.kontrakAwal || "";
+        document.getElementById("brandKontrakAkhir").value = item.kontrakAkhir || "";
+        document.getElementById("brandAdsId").value = item.adsId || "";
+        document.getElementById("brandAdsName").value = item.adsName || "";
+        document.getElementById("brandEmail").value = item.email || "";
+        document.getElementById("brandPassword").value = item.password || "password123";
+        document.getElementById("brandAlamat").value = item.alamat || "";
+
+        if (item.logo) {
+          showBrandLogoWithBadge(item.logo);
+          if (logoDataInput) logoDataInput.value = item.logo;
+        } else {
+          clearBrandLogoPreview();
+        }
+
+        sampelList.innerHTML = "";
+        if (Array.isArray(item.sampel) && item.sampel.length > 0) {
+          item.sampel.forEach(s => createSampelRow(s));
+        } else {
+          createSampelRow();
+        }
+        modal.classList.add("is-active");
+      }
+
+      if (confirmDeleteBtn) {
+        confirmDeleteBtn.addEventListener("click", () => {
+          if (pendingDeleteBrandId) {
+            brandDb = brandDb.filter(b => String(b.id) !== String(pendingDeleteBrandId));
+            saveBrandDb();
+            renderBrandGrid();
+            pendingDeleteBrandId = null;
+            if (modalDelete) modalDelete.classList.remove("is-active");
+            showBrandSwal("success", "Brand berhasil dihapus");
+          }
+        });
+      }
+
+      [modal, modalView, modalDelete].forEach(m => {
+        if (m) m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("is-active"); });
+      });
+
+      document.getElementById("closeBrandViewModal")?.addEventListener("click", () => modalView.classList.remove("is-active"));
+
+      const brandDataSearchInput = document.getElementById("searchBrandData");
+      if (brandDataSearchInput) {
+        brandDataSearchInput.addEventListener("input", () => renderBrandGrid());
+      }
+
+      const btnFilterBrandData = document.getElementById("btnFilterBrandData");
+      const filterBrandDataDropdown = document.getElementById("filterBrandDataDropdown");
+      const filterKategoriBrand = document.getElementById("filterKategoriBrand");
+      const applyFilterBrandData = document.getElementById("applyFilterBrandData");
+      const resetFilterBrandData = document.getElementById("resetFilterBrandData");
+
+      if (btnFilterBrandData && filterBrandDataDropdown) {
+        btnFilterBrandData.addEventListener("click", (event) => {
+          event.stopPropagation();
+          filterBrandDataDropdown.classList.toggle("is-open");
+        });
+        document.addEventListener("click", (event) => {
+          if (!filterBrandDataDropdown.contains(event.target) && !btnFilterBrandData.contains(event.target)) {
+            filterBrandDataDropdown.classList.remove("is-open");
+          }
+        });
+      }
+
+      if (applyFilterBrandData) {
+        applyFilterBrandData.addEventListener("click", () => {
+          brandDataFilterState.kategori = filterKategoriBrand ? filterKategoriBrand.value : "Semua";
+          if (filterBrandDataDropdown) filterBrandDataDropdown.classList.remove("is-open");
+          renderBrandGrid();
+        });
+      }
+
+      if (resetFilterBrandData) {
+        resetFilterBrandData.addEventListener("click", () => {
+          brandDataFilterState.kategori = "Semua";
+          if (filterKategoriBrand) filterKategoriBrand.value = "Semua";
+          if (filterBrandDataDropdown) filterBrandDataDropdown.classList.remove("is-open");
+          renderBrandGrid();
+        });
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        if (toast) {
+          toast.textContent = msg;
+          toast.classList.add("toast--show");
+          setTimeout(() => toast.classList.remove("toast--show"), 3000);
+        }
+      }
+
+      function showBrandSwal(icon, message) {
+        if (typeof Swal !== "undefined") {
+          return Swal.fire({
+            toast: true,
+            position: "top-end",
+            icon: icon,
+            title: message,
+            showConfirmButton: false,
+            timer: 2600,
+            timerProgressBar: true,
+            customClass: { popup: "swal2-bisa-popup" }
+          });
+        }
+        showToast(message);
+      }
+
+      function resetBrandForm() {
+        populateBrandCategories("");
+        form.reset();
+        const editIdInput = document.getElementById("brandEditId");
+        const logoDataInput = document.getElementById("brandLogoData");
+        const modalTitle = document.getElementById("brandModalTitle");
+        const submitBtn = document.getElementById("brandSubmitBtn");
+
+        if (editIdInput) editIdInput.value = "";
+        if (logoDataInput) logoDataInput.value = "";
+        if (modalTitle) modalTitle.innerHTML = 'Tambah <strong style="font-weight: 700;">Brand</strong>';
+        if (submitBtn) submitBtn.textContent = 'Simpan';
+
+        clearBrandLogoPreview();
+        logoInput.value = "";
+        sampelList.innerHTML = "";
+        passwordInput.type = "password";
+        createSampelRow();
+        const searchInputEl = document.getElementById("searchBrandSampelInput");
+        if (searchInputEl) searchInputEl.value = "";
+        reindexSampelCards();
+        if (typeof resetCategoryDropdown === "function") resetCategoryDropdown();
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("brandEditId")?.value.trim();
+        const isEditing = editId && editId !== "";
+        const brandCategory = document.getElementById("kategoriProdukVal")?.value.trim() || document.getElementById("brandKategoriSelect")?.value.trim() || "";
+        const brandData = {
+          shopCode: document.getElementById("brandShopCode").value.trim(),
+          nama: document.getElementById("brandNama").value.trim(),
+          kategori: brandCategory,
+          pic: getPicForBrandCategory(brandCategory),
+          telepon: document.getElementById("brandTelepon").value.trim(),
+          kontrakAwal: document.getElementById("brandKontrakAwal").value,
+          kontrakAkhir: document.getElementById("brandKontrakAkhir").value,
+          adsId: document.getElementById("brandAdsId").value.trim(),
+          adsName: document.getElementById("brandAdsName").value.trim(),
+          email: document.getElementById("brandEmail").value.trim(),
+          password: document.getElementById("brandPassword").value,
+          alamat: document.getElementById("brandAlamat").value.trim(),
+          logo: document.getElementById("brandLogoData").value || (logoPreview.querySelector("img")?.src || null),
+          sampel: Array.from(sampelList.querySelectorAll(".sampel-card-item")).map(card => {
+            const variants = typeof card._getVariants === "function" ? card._getVariants() : [];
+            const v1List = typeof card._getV1List === "function" ? card._getV1List() : [];
+            const v2List = typeof card._getV2List === "function" ? card._getV2List() : [];
+            const nama = card.querySelector(".sampel-nama-input")?.value.trim() || "";
+            const pid = card.querySelector(".sampel-pid-input")?.value.trim() || "";
+            const foto = card.querySelector(".sampel-foto-data")?.value || "";
+            const type = card.querySelector(".sampel-type-input")?.value.trim() || "";
+            const link = card.querySelector(".sampel-link-input")?.value.trim() || "";
+            let stok = card.querySelector(".sampel-stok-input")?.value.trim() || "";
+            let komisi = card.querySelector(".sampel-komisi-input")?.value.trim() || "";
+            if (komisi && !komisi.endsWith("%")) {
+              komisi = komisi + "%";
+            }
+            const periode = card.querySelector(".sampel-periode-input")?.value.trim() || "";
+            const publish = card.querySelector(".sampel-publish-input")?.value.trim() || "Aktif";
+
+            const totalVariantStock = variants.reduce((sum, v) => sum + (parseInt(v.stok, 10) || 0), 0);
+            if (variants.length > 0) {
+              stok = String(totalVariantStock);
+            }
+
+            return {
+              nama,
+              pid,
+              foto,
+              type,
+              link,
+              stok,
+              komisi,
+              periode,
+              publish,
+              variants,
+              varian1List: v1List,
+              varian2List: v2List,
+              varian1: v1List.join(", "),
+              varian2: v2List.join(", ")
+            };
+          }).filter(s => s.nama || s.pid || s.foto || s.type || s.link || s.stok || s.komisi || s.periode || (s.variants && s.variants.length > 0) || (s.varian1List && s.varian1List.length > 0))
+        };
+
+        if (isEditing) {
+          const idx = brandDb.findIndex(b => String(b.id) === String(editId));
+          if (idx !== -1) {
+            brandDb[idx] = { ...brandDb[idx], ...brandData };
+            saveBrandDb();
+            renderBrandGrid();
+            modal.classList.remove("is-active");
+            resetBrandForm();
+            showBrandSwal("success", "Brand berhasil diperbarui");
+          }
+        } else {
+          brandDb.unshift({ ...brandData, id: 'b_' + Date.now() });
+          saveBrandDb();
+          renderBrandGrid();
+          modal.classList.remove("is-active");
+          resetBrandForm();
+          showBrandSwal("success", "Brand berhasil ditambahkan");
+        }
+      });
+
+      renderBrandGrid();
+    })();
+  </script>
+  <script src="../assets/js/layout.js?v=20261123_v4"></script>
+</body>
+</html>
+
+
+
+

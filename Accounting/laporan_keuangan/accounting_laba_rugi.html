@@ -1261,12 +1261,12 @@
         <div class="lr-panel-header" style="flex-wrap: wrap; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <h2 class="lr-panel-title"><em>Laba</em> Rugi</h2>
-            <button type="button" id="btnLaporanLabaRugi" class="lr-btn-laporan">Laporan Laba Rugi</button>
             <span id="labaRugiBankBadge"
               style="display: none; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">Semua
               Akun Kas &amp; Bank</span>
           </div>
-          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto;">
+            <button type="button" id="btnLaporanLabaRugi" class="lr-btn-laporan">Laporan Laba Rugi</button>
             <button type="button" class="lr-btn-open-trend" id="btnOpenTrendModal" title="Buka Pop Up Grafik Tren"
               style="display: none;">
               <svg viewBox="0 0 24 24"
@@ -1713,7 +1713,7 @@
 
         list.forEach(function (item) {
           if (!item) return;
-          const nom = Number(item.pajakTerutang) || 0;
+          const nom = Number(item.nominalPajak !== undefined ? item.nominalPajak : item.pajakTerutang) || 0;
           totalYtd += nom;
 
           const perStr = String(item.periode || item.tanggal || '').trim().toLowerCase();
@@ -2238,6 +2238,18 @@
           bulan: labaBersihBln,
           ytd: labaBersihYtd
         };
+
+        try {
+          localStorage.setItem('accounting_laba_rugi_summary_v1', JSON.stringify({
+            periodKey: currentPeriod,
+            pendapatan: statement.pendapatan.bulan,
+            totalBeban: totBebanBln,
+            pajakPenghasilan: statement.pajakPenghasilan.bulan,
+            totalBebanPlusPajak: totBebanBln + statement.pajakPenghasilan.bulan,
+            labaSebelumPajak: labaKotorBln,
+            labaBersih: labaBersihBln
+          }));
+        } catch (e) {}
 
         // 1. Update Top 4 Summary Cards
         const cardPendapatan = document.getElementById('cardPendapatan');

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="id" translate="no" class="notranslate">
+
+<head>
+  <meta name="google" content="notranslate" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Mitra | Mitra - Bisa Media</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link href="https://cdn.jsdelivr.net/npm/sneat-bootstrap-html-admin-template-free@1.0.0/assets/vendor/fonts/boxicons.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="../media/logo.png" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    .dashboard-content { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+
+    .mcn-header-bar {
+      display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+      margin-bottom: 20px;
+    }
+    .mcn-header-bar h1 {
+      font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px; margin: 0 0 4px 0;
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    }
+    .mcn-header-sub { font-size: 12.5px; color: #64748b; font-weight: 500; }
+    .mcn-header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .mcn-select {
+      height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 600; font-family: inherit; cursor: pointer;
+    }
+    .mcn-btn-excel {
+      height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 700; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: all 0.15s;
+    }
+    .mcn-btn-excel:hover { background: #f8fafc; border-color: #94a3b8; }
+
+    /* 5 KPI Cards (Unified Metric Card Style) */
+    .mcn-kpi-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px;
+    }
+    @media (max-width: 1280px) { .mcn-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 768px) { .mcn-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .mcn-kpi-grid { grid-template-columns: 1fr; } }
+
+    .mcn-kpi-grid .metric-card { padding: 16px 18px !important; gap: 14px !important; }
+    .mcn-kpi-grid .metric-value { font-size: 16.5px !important; }
+    .mcn-kpi-grid .metric-card.is-green .metric-value { color: #059669 !important; }
+
+    .campaign-panel__line {
+      display: block !important;
+      height: 3px !important;
+      margin: -4px 0 14px 0 !important;
+      border-radius: 999px !important;
+      background: #0076C5 !important;
+      width: 100% !important;
+    }
+
+    /* Charts & Tables Grid */
+    .mcn-grid-2 {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px;
+    }
+    .mcn-grid-summary {
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; margin-bottom: 18px;
+    }
+    @media (max-width: 1080px) {
+      .mcn-grid-2, .mcn-grid-summary { grid-template-columns: 1fr; }
+    }
+
+    .mcn-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 18px 20px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+    }
+    .mcn-card-title {
+      font-size: 13px; font-weight: 800; color: #0f172a; margin: 0 0 14px 0; text-transform: none;
+    }
+    .mcn-card-title.is-upper { text-transform: uppercase; font-size: 12px; letter-spacing: 0.3px; color: #1e293b; }
+
+    .chart-box { position: relative; height: 225px; width: 100%; }
+    .donut-wrap { position: relative; height: 225px; display: flex; align-items: center; justify-content: center; gap: 20px; }
+    .donut-canvas-box { position: relative; width: 195px; height: 195px; flex-shrink: 0; }
+    .donut-center-text {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      pointer-events: none; text-align: center;
+    }
+    .donut-center-text span { font-size: 11px; color: #64748b; font-weight: 600; }
+    .donut-center-text strong { font-size: 13.5px; color: #0f172a; font-weight: 800; margin-top: 2px; }
+
+    .donut-legend { display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #334155; }
+    .donut-legend-item { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .donut-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .mcn-table-wrap { overflow-x: auto; }
+    .mcn-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .mcn-table thead th {
+      background: #f8fafc; color: #475569; font-weight: 700; text-align: left;
+      padding: 9px 10px; border-bottom: 1px solid #e2e8f0; white-space: nowrap;
+    }
+    .mcn-table thead th.num,
+    .mcn-table tbody td.num,
+    .mcn-table tfoot td.num { text-align: right; }
+    .mcn-table tbody td {
+      padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: #1e293b; white-space: nowrap;
+    }
+    .mcn-table tbody tr:hover { background: #f8fafc; }
+    .mcn-table tbody tr.is-highlight { background: #eff6ff; font-weight: 700; }
+    .mcn-table tfoot td {
+      padding: 9px 10px; background: #f8fafc; border-top: 1.5px solid #cbd5e1;
+      font-weight: 800; color: #0f172a; white-space: nowrap;
+    }
+  </style>
+</head>
+
+<body class="dashboard-body">
+  <aside id="app-sidebar"></aside>
+
+  <div class="dashboard-shell">
+    <header class="topbar"></header>
+
+    <main class="dashboard-content">
+      <!-- Header & Controls -->
+      <div class="mcn-header-bar">
+        <div>
+          <h1>Dashboard Performa MCN &mdash; Komisi MCN &amp; Komisi Mitra</h1>
+          <div class="mcn-header-sub">PT ALWAN &bull; Periode Data: Juni &ndash; Oktober 2026</div>
+        </div>
+        <div class="mcn-header-controls">
+          <select id="filterPeriodeMcn" class="mcn-select">
+            <option value="Semua">Semua Bulan (Juni - Okt)</option>
+            <option value="Juni 2026">Juni 2026</option>
+            <option value="Juli 2026">Juli 2026</option>
+            <option value="Agustus 2026">Agustus 2026</option>
+            <option value="September 2026">September 2026</option>
+            <option value="Oktober 2026">Oktober 2026</option>
+          </select>
+          <button type="button" id="btnUnduhLaporan" class="mcn-btn-excel">
+            <i class="bx bx-download"></i> Unduh Laporan (Excel)
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 KPI Cards -->
+      <div class="milestone-metric-grid-new mcn-kpi-grid">
+        <article class="metric-card">
+          <div class="metric-icon-box" title="Total Komisi MCN">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10"></path><path d="M9 10h6"></path></svg>
+          </div>
+          <div>
+            <span class="metric-label">Total Komisi MCN</span>
+            <strong class="metric-value" id="kpiTotalKomisiMcn">Rp 11.447.364</strong>
+          </div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon-box" title="Komisi Mitra MCN">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </div>
+          <div>
+            <span class="metric-label">Komisi Mitra MCN</span>
+            <strong class="metric-value" id="kpiKomisiMitra">Rp 572.368</strong>
+          </div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon-box" title="Komisi WSA">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+          </div>
+          <div>
+            <span class="metric-label">Komisi WSA</span>
+            <strong class="metric-value" id="kpiKomisiWsa">Rp 500.000</strong>
+          </div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon-box" title="Total GMV Komisi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+          </div>
+          <div>
+            <span class="metric-label">Total GMV Komisi</span>
+            <strong class="metric-value" id="kpiTotalGmv">Rp 2.744.871.744</strong>
+          </div>
+        </article>
+        <article class="metric-card is-green">
+          <div class="metric-icon-box" title="Net Komisi MCN">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          </div>
+          <div>
+            <span class="metric-label">Net Komisi MCN</span>
+            <strong class="metric-value" id="kpiNetKomisi">Rp 10.874.996</strong>
+          </div>
+        </article>
+      </div>
+
+      <!-- Row 1 Charts -->
+      <div class="mcn-grid-2">
+        <section class="mcn-card">
+          <div class="campaign-panel__line"></div>
+          <h3 class="mcn-card-title">Tren Bulanan Komisi MCN &amp; Komisi Mitra</h3>
+          <div class="chart-box">
+            <canvas id="chartTrenBulanan"></canvas>
+          </div>
+        </section>
+
+        <section class="mcn-card">
+          <div class="campaign-panel__line"></div>
+          <h3 class="mcn-card-title">Kontribusi Komisi MCN per Jenis Konten</h3>
+          <div class="donut-wrap">
+            <div class="donut-canvas-box">
+              <canvas id="chartKontribusiKonten"></canvas>
+              <div class="donut-center-text">
+                <span>Total</span>
+                <strong id="donutCenterTotal">Rp 11.447.364</strong>
+              </div>
+            </div>
+            <div class="donut-legend">
+              <div class="donut-legend-item"><span class="donut-dot" style="background:#ef5350;"></span> Siaran LIVE</div>
+              <div class="donut-legend-item"><span class="donut-dot" style="background:#facc15;"></span> Video</div>
+              <div class="donut-legend-item"><span class="donut-dot" style="background:#22c55e;"></span> Showcase</div>
+              <div class="donut-legend-item"><span class="donut-dot" style="background:#fb923c;"></span> Program Trafik Eksternal</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Row 2 Charts -->
+      <div class="mcn-grid-2">
+        <section class="mcn-card">
+          <div class="campaign-panel__line"></div>
+          <h3 class="mcn-card-title">Top 10 Kreator Berdasarkan Komisi MCN</h3>
+          <div class="chart-box">
+            <canvas id="chartTopKreator"></canvas>
+          </div>
+        </section>
+
+        <section class="mcn-card">
+          <div class="campaign-panel__line"></div>
+          <h3 class="mcn-card-title">Status Pembayaran Komisi MCN</h3>
+          <div class="chart-box">
+            <canvas id="chartStatusPembayaran"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- Row 3 Tables: Ringkasan Performa & Rincian Per Jenis Konten -->
+      <div class="mcn-grid-summary">
+        <section class="mcn-card">
+          <div class="campaign-panel__line"></div>
+          <h3 class="mcn-card-title is-upper">RINGKASAN PERFORMA PERIODE JUNI &ndash; OKTOBER 2026</h3>
+          <div class="mcn-table-wrap">
+            <table class="mcn-table">
+              <thead>
+                <tr>
+                  <th>Bulan</th>
+                  <th class="num">Total Pesanan</th>
+                  <th class="num">Total GMV Komisi</th>
+                  <th class="num">Penghasilan Kreator</th>
+                  <th class="num">Total Komisi MCN</th>
+                  <th class="num">Komisi Mitra</th>
+                  <th class="num">Net Komisi MCN</th>
+                  <th class="num">% Kontribusi Komisi MCN</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRingkasanBulan"></tbody>
+              <tfoot id="tfootRingkasanBulan"></tfoot>
+            </table>
+          </div>
+        </section>
+
+        <section class="mcn-card">
+          <div class="campaign-panel__line"></div>
+          <h3 class="mcn-card-title is-upper">RINCIAN PER JENIS KONTEN</h3>
+          <div class="mcn-table-wrap">
+            <table class="mcn-table">
+              <thead>
+                <tr>
+                  <th>Jenis Konten</th>
+                  <th class="num">Komisi MCN</th>
+                  <th class="num">Komisi Mitra</th>
+                  <th class="num">Total Pesanan</th>
+                  <th class="num">% Kontribusi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRincianKonten"></tbody>
+              <tfoot id="tfootRincianKonten"></tfoot>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Row 4 Tables: Top 10 Kreator & Top 10 Toko -->
+      <div class="mcn-grid-2">
+        <section class="mcn-card">
+          <div class="campaign-panel__line"></div>
+          <h3 class="mcn-card-title is-upper">TOP 10 KREATOR &mdash; KOMISI MCN &amp; KOMISI MITRA</h3>
+          <div class="mcn-table-wrap">
+            <table class="mcn-table">
+              <thead>
+                <tr>
+                  <th>Nama Kreator</th>
+                  <th class="num">Komisi MCN</th>
+                  <th class="num">Komisi Mitra</th>
+                  <th class="num">Total GMV Komisi</th>
+                  <th class="num">% Kontribusi</th>
+                  <th class="num">Net MCN</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTopKreator"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="mcn-card">
+          <div class="campaign-panel__line"></div>
+          <h3 class="mcn-card-title is-upper">TOP 10 TOKO &mdash; KOMISI MCN &amp; KOMISI MITRA</h3>
+          <div class="mcn-table-wrap">
+            <table class="mcn-table">
+              <thead>
+                <tr>
+                  <th>Nama Toko</th>
+                  <th class="num">Komisi MCN</th>
+                  <th class="num">Komisi Mitra</th>
+                  <th class="num">Total GMV Komisi</th>
+                  <th class="num">% Kontribusi</th>
+                  <th class="num">Net MCN</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTopToko"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/js/layout.js?v=20261125_v7"></script>
+  <script>
+    (function () {
+      const monthlyData = [
+        { bulan: 'Juni 2026', pesanan: 2382, gmv: 454327194, penghasilan: 13105874, mcn: 1310848, mitra: 65542, net: 1245306, pct: '11,5%' },
+        { bulan: 'Juli 2026', pesanan: 2423, gmv: 427519901, penghasilan: 15359318, mcn: 2422202, mitra: 121110, net: 2301092, pct: '21,2%' },
+        { bulan: 'Agustus 2026', pesanan: 3440, gmv: 533310738, penghasilan: 19167918, mcn: 1916790, mitra: 95840, net: 1820951, pct: '16,7%' },
+        { bulan: 'September 2026', pesanan: 2614, gmv: 601614833, penghasilan: 25940921, mcn: 2594092, mitra: 129705, net: 2464387, pct: '22,7%' },
+        { bulan: 'Oktober 2026', pesanan: 3040, gmv: 728099078, penghasilan: 22034316, mcn: 3203432, mitra: 160172, net: 3043260, pct: '28,0%' }
+      ];
+
+      const contentData = [
+        { jenis: 'Siaran LIVE', mcn: 11038436, mitra: 551922, pesanan: 13189, pct: '96,4%' },
+        { jenis: 'Video', mcn: 366751, mitra: 18338, pesanan: 638, pct: '3,2%' },
+        { jenis: 'Showcase', mcn: 35137, mitra: 1757, pesanan: 58, pct: '0,3%' },
+        { jenis: 'Program Trafik Eksternal', mcn: 7040, mitra: 352, pesanan: 14, pct: '0,1%' }
+      ];
+
+      const topKreatorData = [
+        { nama: 'jejemonica02', mcn: 6214079, mitra: 310704, gmv: 1459228515, pct: '54,3%', net: 5903375 },
+        { nama: 'fi.acaaa', mcn: 4683948, mitra: 234197, gmv: 1193149160, pct: '40,9%', net: 4449751 },
+        { nama: 'avm.store0', mcn: 549336, mitra: 27467, gmv: 92494069, pct: '4,8%', net: 521869 }
+      ];
+
+      const topTokoData = [
+        { nama: 'MARISSA COLLECTIONS', mcn: 4683339, mitra: 234167, gmv: 1192046439, pct: '40,9%', net: 4449172 },
+        { nama: 'Nina baby MALL', mcn: 4100188, mitra: 205010, gmv: 817292105, pct: '35,8%', net: 3895188 },
+        { nama: "ALFATH BABY'S SMART", mcn: 641147, mitra: 32057, gmv: 345145109, pct: '5,6%', net: 609090 },
+        { nama: 'COROLLA Shoes Shop', mcn: 388505, mitra: 19425, gmv: 59629029, pct: '3,4%', net: 369080 },
+        { nama: 'Aniesbaby', mcn: 261637, mitra: 13082, gmv: 46266350, pct: '2,3%', net: 248555 },
+        { nama: 'Sugarbaby co.id', mcn: 170303, mitra: 8515, gmv: 58449248, pct: '1,5%', net: 161788 },
+        { nama: 'Topborn Official Store ID', mcn: 137951, mitra: 6898, gmv: 25278644, pct: '1,2%', net: 131053 },
+        { nama: 'KURU BABY INDONESIA', mcn: 98126, mitra: 4906, gmv: 13635519, pct: '0,9%', net: 93220 },
+        { nama: 'NewayX', mcn: 90213, mitra: 4511, gmv: 20673910, pct: '0,8%', net: 85702 },
+        { nama: 'SEPATUCANI', mcn: 87011, mitra: 4351, gmv: 18925292, pct: '0,8%', net: 82661 }
+      ];
+
+      function fmtRp(n) {
+        return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+      }
+      function fmtRpCompact(n) {
+        return 'Rp' + (Number(n) || 0).toLocaleString('id-ID');
+      }
+      function fmtNum(n) {
+        return (Number(n) || 0).toLocaleString('id-ID');
+      }
+
+      function renderStaticTables(selectedMonth) {
+        const tbodyBulan = document.getElementById('tbodyRingkasanBulan');
+        const tfootBulan = document.getElementById('tfootRingkasanBulan');
+        tbodyBulan.innerHTML = monthlyData.map(r => `
+          <tr class="${selectedMonth === r.bulan ? 'is-highlight' : ''}">
+            <td style="font-weight:600;">${r.bulan}</td>
+            <td class="num">${fmtNum(r.pesanan)}</td>
+            <td class="num">${fmtRpCompact(r.gmv)}</td>
+            <td class="num">${fmtRpCompact(r.penghasilan)}</td>
+            <td class="num">${fmtRpCompact(r.mcn)}</td>
+            <td class="num">${fmtRpCompact(r.mitra)}</td>
+            <td class="num">${fmtRpCompact(r.net)}</td>
+            <td class="num">${r.pct}</td>
+          </tr>
+        `).join('') + `
+          <tr>
+            <td style="color:#475569;">Komisi Mitra WSH Uroel</td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+            <td class="num">Rp500.000</td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+          </tr>`;
+
+        tfootBulan.innerHTML = `
+          <tr>
+            <td>Total</td>
+            <td class="num">13.899</td>
+            <td class="num">Rp2.744.871.744</td>
+            <td class="num">Rp105.608.347</td>
+            <td class="num">Rp11.447.364</td>
+            <td class="num">Rp1.072.368</td>
+            <td class="num">Rp10.874.996</td>
+            <td class="num">100,0%</td>
+          </tr>`;
+
+        document.getElementById('tbodyRincianKonten').innerHTML = contentData.map(c => `
+          <tr>
+            <td style="font-weight:600;">${c.jenis}</td>
+            <td class="num">${fmtRpCompact(c.mcn)}</td>
+            <td class="num">${fmtRpCompact(c.mitra)}</td>
+            <td class="num">${fmtNum(c.pesanan)}</td>
+            <td class="num">${c.pct}</td>
+          </tr>
+        `).join('');
+        document.getElementById('tfootRincianKonten').innerHTML = `
+          <tr>
+            <td>Total</td>
+            <td class="num">Rp11.447.364</td>
+            <td class="num">Rp572.368</td>
+            <td class="num">13.899</td>
+            <td class="num">100,0%</td>
+          </tr>`;
+
+        document.getElementById('tbodyTopKreator').innerHTML = topKreatorData.map(k => `
+          <tr>
+            <td style="font-weight:600;">${k.nama}</td>
+            <td class="num">${fmtRpCompact(k.mcn)}</td>
+            <td class="num">${fmtRpCompact(k.mitra)}</td>
+            <td class="num">${fmtRpCompact(k.gmv)}</td>
+            <td class="num">${k.pct}</td>
+            <td class="num">${fmtRpCompact(k.net)}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('tbodyTopToko').innerHTML = topTokoData.map(t => `
+          <tr>
+            <td style="font-weight:600;">${t.nama}</td>
+            <td class="num">${fmtRpCompact(t.mcn)}</td>
+            <td class="num">${fmtRpCompact(t.mitra)}</td>
+            <td class="num">${fmtRpCompact(t.gmv)}</td>
+            <td class="num">${t.pct}</td>
+            <td class="num">${fmtRpCompact(t.net)}</td>
+          </tr>
+        `).join('');
+      }
+
+      function updateKpis(selectedMonth) {
+        if (selectedMonth === 'Semua') {
+          document.getElementById('kpiTotalKomisiMcn').textContent = 'Rp 11.447.364';
+          document.getElementById('kpiKomisiMitra').textContent = 'Rp 572.368';
+          document.getElementById('kpiKomisiWsa').textContent = 'Rp 500.000';
+          document.getElementById('kpiTotalGmv').textContent = 'Rp 2.744.871.744';
+          document.getElementById('kpiNetKomisi').textContent = 'Rp 10.874.996';
+          document.getElementById('donutCenterTotal').textContent = 'Rp 11.447.364';
+          return;
+        }
+        const row = monthlyData.find(r => r.bulan === selectedMonth);
+        if (!row) return;
+        document.getElementById('kpiTotalKomisiMcn').textContent = fmtRp(row.mcn);
+        document.getElementById('kpiKomisiMitra').textContent = fmtRp(row.mitra);
+        document.getElementById('kpiKomisiWsa').textContent = 'Rp 500.000';
+        document.getElementById('kpiTotalGmv').textContent = fmtRp(row.gmv);
+        document.getElementById('kpiNetKomisi').textContent = fmtRp(row.net);
+        document.getElementById('donutCenterTotal').textContent = fmtRp(row.mcn);
+      }
+
+      function initCharts() {
+        if (typeof window.Chart === 'undefined') return;
+        const axisTickRp = (v) => 'Rp ' + Number(v).toLocaleString('id-ID');
+
+        new Chart(document.getElementById('chartTrenBulanan'), {
+          type: 'bar',
+          data: {
+            labels: monthlyData.map(d => d.bulan),
+            datasets: [
+              { label: 'Total Komisi MCN', data: monthlyData.map(d => d.mcn), backgroundColor: '#33417a', borderRadius: 4 },
+              { label: 'Komisi Mitra', data: monthlyData.map(d => d.mitra), backgroundColor: '#34d399', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              y: { beginAtZero: true, ticks: { callback: axisTickRp, font: { size: 10.5 } }, grid: { color: '#f1f5f9' } },
+              x: { ticks: { font: { size: 10.5 } }, grid: { display: false } }
+            }
+          }
+        });
+
+        new Chart(document.getElementById('chartKontribusiKonten'), {
+          type: 'doughnut',
+          data: {
+            labels: contentData.map(c => c.jenis),
+            datasets: [{
+              data: contentData.map(c => c.mcn),
+              backgroundColor: ['#ef5350', '#facc15', '#22c55e', '#fb923c'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        new Chart(document.getElementById('chartTopKreator'), {
+          type: 'bar',
+          data: {
+            labels: topKreatorData.map(k => k.nama),
+            datasets: [{ label: 'Komisi MCN', data: topKreatorData.map(k => k.mcn), backgroundColor: '#33417a', borderRadius: 4 }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { callback: axisTickRp, font: { size: 10.5 } }, grid: { color: '#f1f5f9' } },
+              y: { ticks: { font: { size: 11 } }, grid: { display: false } }
+            }
+          }
+        });
+
+        new Chart(document.getElementById('chartStatusPembayaran'), {
+          type: 'bar',
+          data: {
+            labels: ['Lunas', 'Tidak ada yang perlu dibayar'],
+            datasets: [{ label: 'Komisi MCN', data: [11447364, 0], backgroundColor: ['#34d399', '#e2e8f0'], borderRadius: 4, barPercentage: 0.48 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, suggestedMax: 12500000, ticks: { callback: axisTickRp, font: { size: 10.5 } }, grid: { color: '#f1f5f9' } },
+              x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const filterSelect = document.getElementById('filterPeriodeMcn');
+      filterSelect.addEventListener('change', () => {
+        const val = filterSelect.value;
+        updateKpis(val);
+        renderStaticTables(val);
+      });
+
+      document.getElementById('btnUnduhLaporan').addEventListener('click', () => {
+        if (typeof exportBisaExcel === 'function') {
+          exportBisaExcel({
+            title: 'LAPORAN PERFORMA MCN - KOMISI MCN & KOMISI MITRA',
+            filename: `laporan_performa_mcn_${new Date().toISOString().split('T')[0]}.xlsx`,
+            sheetName: 'Ringkasan Performa',
+            headers: ['Bulan', 'Total Pesanan', 'Total GMV Komisi', 'Penghasilan Kreator', 'Total Komisi MCN', 'Komisi Mitra', 'Net Komisi MCN', '% Kontribusi'],
+            rows: monthlyData.map(r => [r.bulan, r.pesanan, fmtRp(r.gmv), fmtRp(r.penghasilan), fmtRp(r.mcn), fmtRp(r.mitra), fmtRp(r.net), r.pct])
+          });
+        }
+      });
+
+      updateKpis('Semua');
+      renderStaticTables('Semua');
+      initCharts();
+    })();
+  </script>
+</body>
+
+</html>

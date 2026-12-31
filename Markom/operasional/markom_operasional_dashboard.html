@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id" translate="no" class="notranslate">
+
+<head>
+  <meta name="google" content="notranslate" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Operasional | Bisa Media</title>
+  <link rel="stylesheet" href="../../assets/css/style.css?v=20261118_v2" />
+  <link rel="icon" type="image/png" href="../../media/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600;1,700;1,800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body.dashboard-body { font-family: 'Outfit', sans-serif; background-color: #f8fafc; color: #0f172a; margin: 0; padding: 0; }
+    .dashboard-content { padding: 24px 28px 48px 28px; max-width: 1600px; margin: 0 auto; box-sizing: border-box; }
+
+    /* Top Filter Toolbar */
+    .dash-filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; padding: 14px 18px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03); flex-wrap: wrap; }
+    .dash-filter-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .dash-filter-title { font-size: 15px; font-weight: 700; color: #0f172a; margin: 0; }
+    .dash-filter-sub { font-size: 12px; color: #64748b; }
+    .dash-filter-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .dash-btn-reset { height: 34px; padding: 0 14px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; color: #475569; font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+    .dash-btn-reset:hover { background: #e0f2fe; border-color: #93c5fd; color: #0284c7; }
+    .dash-select-period {
+      height: 34px; padding: 0 32px 0 12px; font-size: 12px; font-family: 'Outfit', sans-serif; font-weight: 600;
+      border: 1px solid #cbd5e1; border-radius: 10px; background-color: #ffffff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center; background-size: 14px 14px;
+      -webkit-appearance: none; appearance: none; color: #1e293b; cursor: pointer; outline: none;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dash-select-period:hover, .dash-select-period:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12); }
+
+    /* Top 4 Summary Cards */
+    .dash-summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+    .dash-summary-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-top: 3.5px solid #0076C5; border-radius: 12px;
+      padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dash-summary-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0, 118, 197, 0.12); }
+    .dash-summary-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .dash-summary-label { font-size: 13.5px; color: #64748b; font-weight: 500; }
+    .dash-summary-value { font-size: 23px; font-weight: 700; color: #0f172a; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .dash-summary-sub { font-size: 11.5px; color: #94a3b8; }
+    .dash-summary-icon { width: 42px; height: 42px; border-radius: 8px; background: #0076C5; color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0, 118, 197, 0.25); }
+    .dash-summary-icon svg { width: 20px; height: 20px; stroke: #ffffff; stroke-width: 2.2; fill: none; }
+
+    .dash-summary-card.card-green { border-top-color: #16a34a; }
+    .dash-summary-card.card-green:hover { box-shadow: 0 6px 14px rgba(22, 163, 74, 0.12); }
+    .dash-summary-icon.icon-green { background: #16a34a; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.28); }
+    .dash-summary-card.card-red { border-top-color: #ef4444; }
+    .dash-summary-card.card-red:hover { box-shadow: 0 6px 14px rgba(239, 68, 68, 0.12); }
+    .dash-summary-icon.icon-red { background: #ef4444; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.28); }
+    .dash-summary-card.card-blue { border-top-color: #0076C5; }
+    .dash-summary-icon.icon-blue { background: #0076C5; box-shadow: 0 2px 6px rgba(0, 118, 197, 0.28); }
+    .dash-summary-card.card-amber { border-top-color: #f59e0b; }
+    .dash-summary-card.card-amber:hover { box-shadow: 0 6px 14px rgba(245, 158, 11, 0.12); }
+    .dash-summary-icon.icon-amber { background: #f59e0b; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.28); }
+
+    /* Common Cards */
+    .dash-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); box-sizing: border-box; }
+    .dash-card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .dash-card-title { font-size: 16.5px; font-weight: 700; font-style: italic; color: #0f172a; margin: 0; letter-spacing: -0.2px; }
+    .dash-card-badge { font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #eff6ff; color: #0076C5; border: 1px solid #dbeafe; }
+    .dash-card-divider { border-bottom: 1px dotted #cbd5e1; margin-bottom: 16px; width: 100%; }
+
+    .dash-upper-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 20px; margin-bottom: 20px; align-items: stretch; }
+    .dash-two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; align-items: stretch; }
+    .dash-card-equal { display: flex; flex-direction: column; height: 100%; }
+    .dash-chart-wrap { position: relative; width: 100%; height: 245px; flex: 1; }
+
+    /* Control Panel & Rate List */
+    .dash-ctrl-list { display: flex; flex-direction: column; gap: 8px; }
+    .dash-ctrl-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 9px; background: #f8fafc; border: 1px solid #f1f5f9; font-size: 13px; color: #334155; }
+    .dash-ctrl-row strong { font-size: 14px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
+    .dash-ctrl-pill { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #e0f2fe; color: #0369a1; }
+
+    /* Tables */
+    .dash-table-wrap { width: 100%; overflow-x: auto; }
+    .dash-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    .dash-table thead th { background: #f8fafc; color: #334155; font-weight: 600; font-size: 12px; text-transform: none; padding: 10px 12px; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+    .dash-table thead th.is-num, .dash-table tbody td.is-num { text-align: right; font-variant-numeric: tabular-nums; }
+    .dash-table tbody td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; color: #1e293b; }
+    .dash-table tbody tr:last-child td { border-bottom: none; }
+    .dash-table tbody tr:hover td { background: #f8fafc; }
+
+    /* Secondary Snapshot & Invoice Executive Cards */
+    .dash-snap-pills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .dash-inv-pills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .dash-inv-pill { padding: 14px 15px; border-radius: 12px; background: #ffffff; border: 1px solid #e2e8f0; border-top: 3px solid #0076C5; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .dash-inv-pill:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06); }
+    .dash-inv-pill-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dash-inv-pill span { font-size: 12px; color: #475569; font-weight: 600; }
+    .dash-inv-pill strong { font-size: 20px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .dash-inv-pill small { font-size: 11px; color: #64748b; line-height: 1.35; }
+    .dash-sop-tag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #0369a1; white-space: nowrap; }
+    .dash-funnel-split { display: grid; grid-template-columns: 255px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+    .dash-funnel-split .dash-table-wrap { min-width: 0; overflow-x: visible; }
+    .dash-funnel-split .dash-table th,
+    .dash-funnel-split .dash-table td { padding: 9px 8px; font-size: 12px; }
+    .dash-funnel-chart-box { min-width: 0; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; display: flex; align-items: center; }
+    .dash-crm-link { color: #0f172a; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .dash-crm-link:hover { color: #0076C5; text-decoration: underline; }
+
+    @media (max-width: 1220px) { .dash-inv-pills { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 1150px) { .dash-summary-row, .dash-snap-pills { grid-template-columns: repeat(2, 1fr); } .dash-upper-grid, .dash-two-grid, .dash-funnel-split { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .dash-summary-row, .dash-snap-pills, .dash-inv-pills { grid-template-columns: 1fr; } .dashboard-content { padding: 16px; } }
+  </style>
+</head>
+
+<body class="dashboard-body">
+  <aside id="app-sidebar"></aside>
+  <div class="dashboard-shell">
+    <header class="topbar"></header>
+    <main class="dashboard-content">
+      <!-- 4 Top Summary Cards -->
+      <section class="dash-summary-row">
+        <div class="dash-summary-card card-green">
+          <div class="dash-summary-info">
+            <span class="dash-summary-label">Leads Masuk</span>
+            <span class="dash-summary-value" id="sLeads">0</span>
+            <span class="dash-summary-sub" id="sLeadsSub">Qualified Rate: 0,0%</span>
+          </div>
+          <div class="dash-summary-icon icon-green">
+            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+          </div>
+        </div>
+
+        <div class="dash-summary-card card-red">
+          <div class="dash-summary-info">
+            <span class="dash-summary-label">Tagihan Belum Lunas</span>
+            <span class="dash-summary-value" id="sUnpaid">Rp 0</span>
+            <span class="dash-summary-sub">Termasuk pembayaran parsial</span>
+          </div>
+          <div class="dash-summary-icon icon-red">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          </div>
+        </div>
+
+        <div class="dash-summary-card card-blue">
+          <div class="dash-summary-info">
+            <span class="dash-summary-label">Nilai Invoice Terbit</span>
+            <span class="dash-summary-value" id="sInvVal">Rp 0</span>
+            <span class="dash-summary-sub" id="sInvSub">0 invoice diterbitkan</span>
+          </div>
+          <div class="dash-summary-icon icon-blue">
+            <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M16 12h2"></path></svg>
+          </div>
+        </div>
+
+        <div class="dash-summary-card card-amber">
+          <div class="dash-summary-info">
+            <span class="dash-summary-label">Closing Berhasil</span>
+            <span class="dash-summary-value" id="sClose">0</span>
+            <span class="dash-summary-sub" id="sCloseSub">Closing Rate: 0,0%</span>
+          </div>
+          <div class="dash-summary-icon icon-amber">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secondary 4 Performance Snapshot Metrics -->
+      <section class="dash-snap-pills">
+        <div class="dash-inv-pill"><div class="dash-inv-pill-head"><span>Leads Qualified</span><span class="dash-sop-tag">Target &ge; 70%</span></div><strong id="sQual">0</strong><small>Total prospek lolos kualifikasi</small></div>
+        <div class="dash-inv-pill" style="border-top-color:#16a34a;"><div class="dash-inv-pill-head"><span>Qualified Rate</span><span class="dash-sop-tag" style="background:#dcfce7;color:#15803d;">SOP &ge; 70%</span></div><strong id="sQualPct">0,0%</strong><small>Rasio qualified terhadap leads masuk</small></div>
+        <div class="dash-inv-pill" style="border-top-color:#f59e0b;"><div class="dash-inv-pill-head"><span>Closing Rate</span><span class="dash-sop-tag" style="background:#fef3c7;color:#b45309;">SOP &ge; 20%</span></div><strong id="sClosePct">0,0%</strong><small>Rasio closing terhadap leads masuk</small></div>
+        <div class="dash-inv-pill" style="border-top-color:#0284c7;"><div class="dash-inv-pill-head"><span>Chat Terbalas</span><span class="dash-sop-tag">SOP 100%</span></div><strong id="sChatPct">0,0%</strong><small>Kecepatan respons chat masuk</small></div>
+      </section>
+
+      <!-- Upper Grid: Funnel Table + Chart & Control Panel -->
+      <section class="dash-upper-grid">
+        <div class="dash-card dash-card-equal">
+          <div class="dash-card-header">
+            <h3 class="dash-card-title">Funnel Leads / Cohort Bulan Terpilih</h3>
+          </div>
+          <div class="dash-card-divider"></div>
+          <div class="dash-funnel-split">
+            <div class="dash-table-wrap">
+              <table class="dash-table no-pagination">
+                <thead><tr><th>Tahap</th><th class="is-num">Jumlah</th><th class="is-num">Conversion</th></tr></thead>
+                <tbody id="tbodyFunnel"></tbody>
+              </table>
+            </div>
+            <div class="dash-funnel-chart-box">
+              <div class="dash-chart-wrap"><canvas id="chartFunnel"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-card dash-card-equal">
+          <div class="dash-card-header">
+            <h3 class="dash-card-title">Control Panel &amp; SOP</h3>
+          </div>
+          <div class="dash-card-divider"></div>
+          <div class="dash-ctrl-list" id="ctrlList"></div>
+        </div>
+      </section>
+
+      <!-- Middle Grid: Breakdown Leads & Sumber Leads -->
+      <section class="dash-two-grid">
+        <div class="dash-card dash-card-equal">
+          <div class="dash-card-header">
+            <h3 class="dash-card-title">Breakdown Leads (Kreator &bull; Seller &bull; PR)</h3>
+          </div>
+          <div class="dash-card-divider"></div>
+          <div class="dash-table-wrap">
+            <table class="dash-table no-pagination">
+              <thead><tr><th>Kategori</th><th class="is-num">Leads</th><th class="is-num">Qualified</th><th class="is-num">Closing</th></tr></thead>
+              <tbody id="tbodyBreakdown"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="dash-card dash-card-equal">
+          <div class="dash-card-header">
+            <h3 class="dash-card-title">Sumber Leads / Channel Acquisition</h3>
+          </div>
+          <div class="dash-card-divider"></div>
+          <div class="dash-table-wrap">
+            <table class="dash-table no-pagination">
+              <thead><tr><th>Sumber</th><th class="is-num">Kreator</th><th class="is-num">Seller</th><th class="is-num">PR</th><th class="is-num">Total</th></tr></thead>
+              <tbody id="tbodySource"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lower Card: Monitoring Invoice & Pembayaran -->
+      <section class="dash-card">
+        <div class="dash-card-header">
+          <h3 class="dash-card-title">Monitoring Invoice &amp; Pembayaran</h3>
+        </div>
+        <div class="dash-card-divider"></div>
+        <div class="dash-inv-pills" id="invPills"></div>
+        <div class="dash-card-divider"></div>
+        <div class="dash-table-wrap">
+          <table class="dash-table no-pagination">
+            <thead><tr><th>Indikator</th><th class="is-num">Hasil</th><th>Keterangan</th></tr></thead>
+            <tbody id="tbodyMonInv"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/layout.js?v=20261217_v1"></script>
+  <script src="../markom_common.js?v=20261216"></script>
+  <script>
+    (function () {
+      'use strict';
+      const UI = window.MarkomUI;
+
+      const kreatorAll = UI.loadRows('markom_crm_kreator_v1', []);
+      const sellerAll = UI.loadRows('markom_crm_seller_v1', []);
+      const prAll = UI.loadRows('markom_crm_pr_v1', []);
+      const dealAll = UI.loadRows('markom_deal_closing_v1', []);
+      const invAll = UI.loadRows('markom_invoice_penjualan_v1', []);
+
+      let funnelChart = null;
+
+      function matchPeriod(dateStr, m, y) {
+        if (!y && !m) return true;
+        if (!dateStr) return false;
+        const s = String(dateStr);
+        if (y && !s.startsWith(y + '-')) return false;
+        if (m && s.slice(5, 7) !== m) return false;
+        return true;
+      }
+
+      function fmtPct(num, den) {
+        if (!den) return '0,0%';
+        return ((num / den) * 100).toFixed(1).replace('.', ',') + '%';
+      }
+
+      function render() {
+        const m = document.getElementById('dashMonth')?.value || '';
+        const y = document.getElementById('dashYear')?.value || '';
+
+        const kreator = kreatorAll.filter(r => matchPeriod(r.tanggal, m, y));
+        const seller = sellerAll.filter(r => matchPeriod(r.tanggal, m, y));
+        const pr = prAll.filter(r => matchPeriod(r.tanggal, m, y));
+        const deal = dealAll.filter(r => matchPeriod(r.tglMeeting || r.tanggal, m, y));
+        const inv = invAll.filter(r => matchPeriod(r.tglInvoice, m, y));
+
+        const leadsAll = [...kreator, ...seller, ...pr];
+        const totalLeads = leadsAll.length;
+        const totalQual = leadsAll.filter(r => r.status === 'Qualified').length;
+        const totalFu = leadsAll.filter(r => r.followUpOpt === 'Sudah' || r.followUp).length;
+        const totalMeet = deal.filter(r => r.statusMeeting === 'Terlaksana').length + leadsAll.filter(r => r.meeting === 'Ya').length;
+        const totalProp = deal.filter(r => r.statusProposal === 'Terkirim').length + leadsAll.filter(r => r.proposal === 'Sudah').length;
+        const totalClose = leadsAll.filter(r => r.status === 'Closing' || r.status === 'Closing / Mitra').length + deal.filter(r => r.statusClosing === 'Berhasil').length;
+
+        const activeInv = inv.filter(r => r.statusPembayaran !== 'Dibatalkan' && r.statusInvoice !== 'Dibatalkan');
+        const cancelInv = inv.filter(r => r.statusPembayaran === 'Dibatalkan' || r.statusInvoice === 'Dibatalkan');
+        const lunasInv = activeInv.filter(r => r.statusPembayaran === 'Lunas');
+        const unpaidInv = activeInv.filter(r => r.statusPembayaran !== 'Lunas');
+
+        const nomTerbit = activeInv.reduce((s, r) => s + (Number(r.nilaiInvoice) || 0), 0);
+        const bayarMasuk = activeInv.reduce((s, r) => s + (Number(r.dibayarTerverifikasi) || 0), 0);
+        const dpMasuk = activeInv.filter(r => r.statusPembayaran === 'Sebagian').reduce((s, r) => s + (Number(r.dibayarTerverifikasi) || 0), 0);
+        const sisaBelumLunas = unpaidInv.reduce((s, r) => s + Math.max(0, (Number(r.nilaiInvoice) || 0) - (Number(r.dibayarTerverifikasi) || 0)), 0);
+        const nilaiLunas = lunasInv.reduce((s, r) => s + (Number(r.nilaiInvoice) || 0), 0);
+        const nilaiCancel = cancelInv.reduce((s, r) => s + (Number(r.nilaiInvoice) || 0), 0);
+        const overdueCount = unpaidInv.filter(r => (Number(r.hariOverdue) || 0) > 0).length;
+
+        // Top 4 Cards + Secondary 4 Snapshot Metrics
+        document.getElementById('sLeads').textContent = String(totalLeads);
+        document.getElementById('sLeadsSub').textContent = 'Target bulanan ≥ 80';
+        document.getElementById('sUnpaid').textContent = UI.fmtRpPlain(sisaBelumLunas);
+        document.getElementById('sInvVal').textContent = UI.fmtRpPlain(nomTerbit);
+        document.getElementById('sInvSub').textContent = activeInv.length + ' invoice diterbitkan';
+        document.getElementById('sClose').textContent = String(totalClose);
+        document.getElementById('sCloseSub').textContent = 'Target konversi ≥ 20%';
+        document.getElementById('sQual').textContent = String(totalQual);
+        document.getElementById('sQualPct').textContent = fmtPct(totalQual, totalLeads);
+        document.getElementById('sClosePct').textContent = fmtPct(totalClose, totalLeads);
+        document.getElementById('sChatPct').textContent = totalLeads > 0 ? '100,0%' : '0,0%';
+
+        // Funnel Table + Chart.js
+        const funnelLabels = ['Leads Masuk', 'Qualified', 'Follow Up', 'Meeting', 'Proposal', 'Closing'];
+        const funnelData = [totalLeads, totalQual, totalFu, totalMeet, totalProp, totalClose];
+        document.getElementById('tbodyFunnel').innerHTML = funnelLabels.map((lbl, idx) =>
+          '<tr><td>' + UI.esc(lbl) + '</td><td class="is-num"><strong>' + funnelData[idx] + '</strong></td><td class="is-num">' + fmtPct(funnelData[idx], totalLeads) + '</td></tr>'
+        ).join('');
+        const ctx = document.getElementById('chartFunnel')?.getContext('2d');
+        if (ctx && window.Chart) {
+          if (funnelChart) funnelChart.destroy();
+          funnelChart = new window.Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: funnelLabels,
+              datasets: [{
+                label: 'Jumlah',
+                data: funnelData,
+                backgroundColor: ['#0076C5', '#0284c7', '#0ea5e9', '#38bdf8', '#f59e0b', '#16a34a'],
+                borderRadius: 6,
+                barThickness: 20
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Outfit', size: 11 } }, grid: { color: '#f1f5f9' } },
+                y: { ticks: { font: { family: 'Outfit', size: 12, weight: '600' }, color: '#334155' }, grid: { display: false } }
+              }
+            }
+          });
+        }
+
+        // Control Panel
+        const ctrl = [
+          ['Leads Qualified', totalQual + ' (' + fmtPct(totalQual, totalLeads) + ')'],
+          ['Meeting Terjadi', totalMeet],
+          ['Proposal Terkirim', totalProp],
+          ['Invoice Overdue', overdueCount],
+          ['Invoice Lunas', lunasInv.length],
+          ['Chat Belum Terbalas', 0]
+        ];
+        document.getElementById('ctrlList').innerHTML = ctrl.map(c =>
+          '<div class="dash-ctrl-row"><span>' + UI.esc(c[0]) + '</span><strong>' + UI.esc(c[1]) + '</strong></div>'
+        ).join('');
+
+        // Breakdown with quick navigation links
+        const brk = [
+          ['Kreator', 'markom_crm_kreator.html', kreator.length, kreator.filter(r => r.status === 'Qualified').length, kreator.filter(r => r.status === 'Closing').length],
+          ['Seller', 'markom_crm_seller.html', seller.length, seller.filter(r => r.status === 'Qualified').length, seller.filter(r => r.status === 'Closing').length],
+          ['Public Relations', 'markom_crm_public_relations.html', pr.length, pr.filter(r => r.status === 'Qualified').length, pr.filter(r => r.status === 'Closing / Mitra').length]
+        ];
+        document.getElementById('tbodyBreakdown').innerHTML = brk.map(b =>
+          '<tr><td><a class="dash-crm-link" href="' + b[1] + '">' + UI.esc(b[0]) + ' &rarr;</a></td><td class="is-num">' + b[2] + '</td><td class="is-num">' + b[3] + '</td><td class="is-num"><strong>' + b[4] + '</strong></td></tr>'
+        ).join('');
+
+        // Sumber Leads
+        const sources = ['WhatsApp', 'TikTok', 'Instagram', 'Internal'];
+        document.getElementById('tbodySource').innerHTML = sources.map(src => {
+          const matchSrc = r => String(r.sumberLead || '').toLowerCase().includes(src.toLowerCase());
+          const ck = kreator.filter(matchSrc).length;
+          const cs = seller.filter(matchSrc).length;
+          const cp = pr.filter(matchSrc).length;
+          return '<tr><td><strong>' + src + '</strong></td><td class="is-num">' + ck + '</td><td class="is-num">' + cs + '</td><td class="is-num">' + cp + '</td><td class="is-num"><strong>' + (ck + cs + cp) + '</strong></td></tr>';
+        }).join('');
+
+        // All 10 Executive Indicator Cards + Table
+        const invMetrics = [
+          ['Invoice Terbit (Jumlah)', String(activeInv.length), 'Jumlah invoice yang diterbitkan dalam periode', '#0076C5'],
+          ['Nominal Invoice Terbit', UI.fmtRpPlain(nomTerbit), 'Nilai seluruh invoice yang diterbitkan', '#16a34a'],
+          ['DP Masuk Terverifikasi', UI.fmtRpPlain(dpMasuk), 'Nominal DP diterima sesuai tanggal pembayaran', '#f59e0b'],
+          ['Invoice Belum Lunas (Jumlah)', String(unpaidInv.length), 'Jumlah invoice periode terbit yang masih memiliki sisa', '#7c3aed'],
+          ['Sisa Belum Lunas (Rp)', UI.fmtRpPlain(sisaBelumLunas), 'Sisa tagihan invoice terbit di periode terpilih', '#ef4444'],
+          ['Invoice Sudah Lunas (Jumlah)', String(lunasInv.length), 'Jumlah invoice yang saat ini telah lunas', '#0076C5'],
+          ['Nilai Invoice Lunas (Rp)', UI.fmtRpPlain(nilaiLunas), 'Nilai invoice berstatus lunas', '#16a34a'],
+          ['Pembayaran Masuk Total', UI.fmtRpPlain(bayarMasuk), 'DP + termin + pelunasan sesuai tanggal bayar', '#f59e0b'],
+          ['Invoice Cancel (Jumlah)', String(cancelInv.length), 'Jumlah invoice dibatalkan', '#7c3aed'],
+          ['Nilai Invoice Cancel', UI.fmtRpPlain(nilaiCancel), 'Nominal invoice dibatalkan', '#ef4444']
+        ];
+        document.getElementById('invPills').innerHTML = invMetrics.map(im =>
+          '<div class="dash-inv-pill" style="border-top-color:' + im[3] + ';"><span>' + UI.esc(im[0]) + '</span><strong>' + UI.esc(im[1]) + '</strong><small>' + UI.esc(im[2]) + '</small></div>'
+        ).join('');
+        document.getElementById('tbodyMonInv').innerHTML = invMetrics.map(im =>
+          '<tr><td>' + UI.esc(im[0]) + '</td><td class="is-num"><strong>' + UI.esc(im[1]) + '</strong></td><td>' + UI.esc(im[2]) + '</td></tr>'
+        ).join('');
+      }
+
+      document.getElementById('dashMonth')?.addEventListener('change', render);
+      document.getElementById('dashYear')?.addEventListener('change', render);
+      document.getElementById('btnResetDash')?.addEventListener('click', () => {
+        document.getElementById('dashMonth').value = '';
+        document.getElementById('dashYear').value = '2026';
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+
+</html>

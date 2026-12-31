@@ -203,6 +203,26 @@
       padding: 0;
     }
 
+    .payroll-btn-icon.has-filter {
+      background: #e0f2fe !important;
+      border-color: #0284c7 !important;
+      color: #0284c7 !important;
+    }
+
+    .payroll-btn-icon.has-filter::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+
     .payroll-btn-icon:hover {
       background: #f1f5f9;
       border-color: #94a3b8;
@@ -2954,6 +2974,9 @@
       </div>
 
       <div class="rrk-month-grid" id="payrollMonthGrid" role="grid" aria-label="Pilih bulan"></div>
+      <div style="display: flex; justify-content: flex-end; margin-top: 16px; padding-top: 14px; border-top: 1px dashed #cbd5e1;">
+        <button type="button" id="btnResetPayrollMonth" class="payroll-btn-reset" style="min-width: 96px; height: 36px; border-radius: 9px; font-style: normal;">Riset</button>
+      </div>
     </div>
   </div>
 
@@ -3157,17 +3180,7 @@
       ];
 
       // Daftar Project / Brand riil dari modul Pendapatan (sesuai seedData accounting_pendapatan.html)
-      const DEFAULT_PENDAPATAN_PROJECTS = [
-        'Klontong',
-        'Klontong ayam',
-        'Seluruh Kreator MCN',
-        'Campaign Brand A',
-        'Shopee Mega Sale',
-        'Shopee Affiliate Mall',
-        'Cosmo Endorse',
-        'Product Launching Serum Glow',
-        'Tap & Tsp'
-      ];
+      const DEFAULT_PENDAPATAN_PROJECTS = [];
 
       function ensurePendapatanDataSeeded() {
         try {
@@ -5616,6 +5629,7 @@
             filterDivisi.placeholder = 'Pilih Divisi';
           }
           closeFilterSearchBoxes();
+          if (btnFilter) btnFilter.classList.remove('has-filter');
           filterDropdown.classList.remove('is-active');
           renderTable();
         });
@@ -5625,6 +5639,7 @@
         btnApplyFilter.addEventListener('click', function (e) {
           e.stopPropagation();
           closeFilterSearchBoxes();
+          if (btnFilter) btnFilter.classList.toggle('has-filter', !!(filterDivisi && filterDivisi.value.trim()));
           filterDropdown.classList.remove('is-active');
           renderTable();
         });
@@ -5644,6 +5659,7 @@
       const btnNextPayrollYear = document.getElementById('btnNextPayrollYear');
       const payrollYearLabel = document.getElementById('payrollYearLabel');
       const payrollMonthGrid = document.getElementById('payrollMonthGrid');
+      const btnResetPayrollMonth = document.getElementById('btnResetPayrollMonth');
       const payrollMonthModalSubtitle = document.getElementById('payrollMonthModalSubtitle');
 
       function itemMatchesPayrollPeriod(item, year, month) {
@@ -5797,6 +5813,20 @@
 
             closePayrollMonthModalFn();
           }
+        });
+      }
+
+      if (btnResetPayrollMonth) {
+        btnResetPayrollMonth.addEventListener('click', function () {
+          if (monthModalContext === 'filter') {
+            payrollFilterYear = null;
+            payrollFilterMonth = null;
+            updateCalendarButtonState();
+            renderTable();
+          } else if (monthModalContext === 'input') {
+            if (crudPeriode) crudPeriode.value = '';
+          }
+          closePayrollMonthModalFn();
         });
       }
 

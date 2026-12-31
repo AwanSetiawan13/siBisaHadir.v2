@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="id" translate="no" class="notranslate">
+
+<head>
+  <meta name="google" content="notranslate" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap Order Seller | Bisa Media</title>
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261118_v2" />
+  <link rel="icon" type="image/png" href="../media/logo.png" />
+  <style>
+    .seller-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      box-sizing: border-box;
+    }
+
+    .seller-panel-line {
+      display: block;
+      height: 3px;
+      margin: -10px 0 18px 0;
+      border-radius: 999px;
+      background: #0076C5;
+      width: 100%;
+    }
+
+    .rekap-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed #cbd5e1;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .rekap-toolbar__left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rekap-dropdown-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .rekap-btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #0284c7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .rekap-btn-icon:hover {
+      background: #f0f9ff;
+      border-color: #93c5fd;
+    }
+
+    .rekap-btn-icon.has-filter {
+      background: #e0f2fe;
+      border-color: #0284c7;
+    }
+
+    .rekap-btn-icon svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .rekap-btn-export {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #15803d;
+    }
+
+    .rekap-btn-export:hover {
+      background: #dcfce7;
+      border-color: #4ade80;
+    }
+
+    .rekap-search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 230px;
+      max-width: 100%;
+    }
+
+    .rekap-search-wrap svg {
+      position: absolute;
+      left: 11px;
+      width: 14px;
+      height: 14px;
+      stroke: #64748b;
+      fill: none;
+      stroke-width: 2;
+      pointer-events: none;
+    }
+
+    .rekap-search-wrap input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px 0 32px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .rekap-search-wrap input:focus {
+      border-color: #0076C5;
+    }
+
+    .rekap-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+      z-index: 125;
+      box-sizing: border-box;
+    }
+
+    .rekap-popover.is-active {
+      display: block;
+    }
+
+    .rekap-filter-popover {
+      width: 250px;
+      padding: 14px;
+    }
+
+    .rekap-filter-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .rekap-filter-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      color: #0f172a;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+    }
+
+    .rekap-popover-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .rekap-btn-sm {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 5px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .rekap-btn-reset {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .rekap-btn-apply {
+      border: none;
+      background: #1d68f2;
+      color: #ffffff;
+    }
+
+    /* Dual-month Calendar Popover */
+    .rekap-cal-popover {
+      width: 490px;
+      max-width: 95vw;
+      padding: 12px 14px 10px 14px;
+    }
+
+    .rekap-cal-body {
+      display: flex;
+      gap: 12px;
+    }
+
+    .rekap-cal-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 112px;
+      flex-shrink: 0;
+    }
+
+    .rekap-cal-preset-btn {
+      background: #f4f5f8;
+      border: none;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #1e293b;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .rekap-cal-preset-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .rekap-cal-months {
+      flex: 1;
+      display: flex;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .rekap-cal-month-box {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rekap-cal-month-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .rekap-cal-month-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .rekap-cal-nav {
+      cursor: pointer;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 800;
+      user-select: none;
+    }
+
+    .rekap-cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .rekap-cal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px 1px;
+      text-align: center;
+    }
+
+    .rekap-cal-day {
+      height: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #334155;
+      border-radius: 5px;
+      cursor: pointer;
+      user-select: none;
+      box-sizing: border-box;
+    }
+
+    .rekap-cal-day:hover:not(.is-muted) {
+      background: #f1f5f9;
+    }
+
+    .rekap-cal-day.is-muted {
+      color: #cbd5e1;
+      cursor: default;
+    }
+
+    .rekap-cal-day.is-selected-start {
+      background: #0076C5 !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      border-radius: 16px 0 0 16px;
+    }
+
+    .rekap-cal-day.is-selected-end {
+      background: #0076C5 !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      border-radius: 0 16px 16px 0;
+    }
+
+    .rekap-cal-day.is-selected-start.is-selected-end {
+      border-radius: 16px;
+    }
+
+    .rekap-cal-day.is-in-range {
+      background: #e0f2fe;
+      color: #0284c7;
+      border-radius: 2px;
+    }
+
+    .rekap-cal-day.is-today {
+      border: 1px solid #64748b !important;
+    }
+
+    .rekap-cal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .rekap-cal-footer span {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    /* Table */
+    .rekap-table-wrap {
+      overflow-x: auto;
+    }
+
+    .rekap-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+    }
+
+    .rekap-table thead th {
+      background: #f4f4f5;
+      color: #1e293b;
+      font-weight: 600;
+      text-align: left;
+      padding: 11px 14px;
+      border-top: 1px solid #e4e4e7;
+      border-bottom: 1px solid #e4e4e7;
+      white-space: nowrap;
+    }
+
+    .rekap-table thead th:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #f4f4f5;
+      border-left: 1px solid #e4e4e7;
+      border-top-left-radius: 8px;
+      border-bottom-left-radius: 8px;
+      text-align: center;
+      width: 48px;
+    }
+
+    .rekap-table thead th:last-child {
+      position: sticky;
+      right: 0;
+      z-index: 3;
+      background: #f4f4f5;
+      border-left: 1px solid #e4e4e7;
+      border-right: 1px solid #e4e4e7;
+      border-top-right-radius: 8px;
+      border-bottom-right-radius: 8px;
+      text-align: center;
+      width: 68px;
+    }
+
+    .rekap-table tbody td {
+      padding: 12px 14px;
+      color: #334155;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+    }
+
+    .rekap-table tbody td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #ffffff;
+      text-align: center;
+      color: #64748b;
+    }
+
+    .rekap-table tbody td:last-child {
+      position: sticky;
+      right: 0;
+      z-index: 2;
+      background: #ffffff;
+      border-left: 1px solid #f1f5f9;
+      text-align: center;
+    }
+
+    .rekap-table tbody tr:hover td {
+      background: #f8fafc;
+    }
+
+    .rekap-btn-aksi {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .rekap-btn-aksi:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Floating Action Menu (Lihat & Hapus) */
+    .rekap-action-menu {
+      position: fixed;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 148px;
+      padding: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .rekap-action-menu.is-active {
+      display: flex;
+    }
+
+    .rekap-action-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 6px 8px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #1e293b;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+
+    .rekap-action-item:hover {
+      background: #f8fafc;
+    }
+
+    .rekap-action-item.is-danger {
+      color: #dc2626;
+    }
+
+    .rekap-action-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #ffffff;
+    }
+
+    .rekap-action-icon.is-blue {
+      background: #0076C5;
+    }
+
+    .rekap-action-icon.is-red {
+      background: #dc2626;
+    }
+
+    .rekap-action-icon svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Detail Modal */
+    .rekap-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .rekap-modal-overlay.is-active {
+      display: flex;
+    }
+
+    .rekap-modal-dialog {
+      position: relative;
+      width: 100%;
+      max-width: 920px;
+      max-height: 88vh;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      overflow: hidden;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .rekap-modal-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: #0076C5;
+    }
+
+    .rekap-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .rekap-modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .rekap-modal-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rekap-modal-body {
+      overflow-y: auto;
+      padding-right: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .rekap-detail-section {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #ffffff;
+    }
+
+    .rekap-detail-sec-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      border-left: 3px solid #0076C5;
+      padding-left: 8px;
+      margin-bottom: 12px;
+    }
+
+    .rekap-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    .rekap-detail-item {
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    .rekap-detail-item.is-highlight {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+    }
+
+    .rekap-detail-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+
+    .rekap-detail-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .rekap-detail-item.is-highlight .rekap-detail-val {
+      color: #0369a1;
+      font-weight: 700;
+    }
+
+    .rekap-detail-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    @media (max-width: 820px) {
+      .rekap-detail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .rekap-detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rekap-modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .rekap-btn-keluar {
+      height: 36px;
+      padding: 0 26px;
+      border: 1.5px solid #38bdf8;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .rekap-btn-keluar:hover {
+      background: #f0f9ff;
+      border-color: #0284c7;
+      color: #0284c7;
+    }
+  </style>
+</head>
+
+<body class="dashboard-body">
+  <aside id="app-sidebar"></aside>
+
+  <div class="dashboard-shell">
+    <header class="topbar"></header>
+
+    <main class="dashboard-content">
+      <section class="seller-panel">
+        <span class="seller-panel-line"></span>
+
+        <div class="rekap-toolbar">
+          <div class="rekap-toolbar__left">
+            <!-- Filter Button -->
+            <div class="rekap-dropdown-wrap">
+              <button type="button" id="btnFilterRekap" class="rekap-btn-icon" title="Filter Rekap Order" aria-label="Filter">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 5h16l-6 7v5l-4 2v-7z"></path>
+                </svg>
+              </button>
+              <div id="filterRekapPopover" class="rekap-popover rekap-filter-popover">
+                <label class="rekap-filter-label" for="filterProdukRekap">Produk / SKU</label>
+                <input type="text" id="filterProdukRekap" class="rekap-filter-input" placeholder="Masukkan nama produk atau SKU..." autocomplete="off" />
+                <div class="rekap-popover-actions">
+                  <button type="button" id="btnResetFilterRekap" class="rekap-btn-sm rekap-btn-reset">Riset</button>
+                  <button type="button" id="btnApplyFilterRekap" class="rekap-btn-sm rekap-btn-apply">Terapkan</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calendar Button -->
+            <div class="rekap-dropdown-wrap">
+              <button type="button" id="btnCalendarRekap" class="rekap-btn-icon" title="Filter Berdasarkan Tanggal" aria-label="Kalender">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </button>
+              <div id="calendarRekapPopover" class="rekap-popover rekap-cal-popover">
+                <div class="rekap-cal-body">
+                  <div class="rekap-cal-sidebar">
+                    <button type="button" class="rekap-cal-preset-btn" data-preset="today">Hari ini</button>
+                    <button type="button" class="rekap-cal-preset-btn" data-preset="yesterday">Kemarin</button>
+                    <button type="button" class="rekap-cal-preset-btn" data-preset="last7">7 hari terakhir</button>
+                    <button type="button" class="rekap-cal-preset-btn" data-preset="last30">30 hari terakhir</button>
+                    <button type="button" class="rekap-cal-preset-btn" data-preset="last3m">3 bulan terakhir</button>
+                    <button type="button" class="rekap-cal-preset-btn" data-preset="last6m">6 bulan terakhir</button>
+                    <button type="button" class="rekap-cal-preset-btn" data-preset="last12m">12 bulan terakhir</button>
+                  </div>
+                  <div class="rekap-cal-months">
+                    <div class="rekap-cal-month-box">
+                      <div class="rekap-cal-month-header">
+                        <span class="rekap-cal-nav" id="rekapCalPrevYear">&laquo;</span>
+                        <span class="rekap-cal-month-title" id="rekapCalTitleLeft">2026 - 11</span>
+                        <span class="rekap-cal-nav" id="rekapCalPrevMonth">&lsaquo;</span>
+                      </div>
+                      <div class="rekap-cal-weekdays">
+                        <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+                      </div>
+                      <div class="rekap-cal-days-grid" id="rekapCalGridLeft"></div>
+                    </div>
+                    <div class="rekap-cal-month-box">
+                      <div class="rekap-cal-month-header">
+                        <span class="rekap-cal-nav" id="rekapCalNextMonth">&rsaquo;</span>
+                        <span class="rekap-cal-month-title" id="rekapCalTitleRight">2026 - 12</span>
+                        <span class="rekap-cal-nav" id="rekapCalNextYear">&raquo;</span>
+                      </div>
+                      <div class="rekap-cal-weekdays">
+                        <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+                      </div>
+                      <div class="rekap-cal-days-grid" id="rekapCalGridRight"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="rekap-cal-footer">
+                  <div>Dipilih: <span id="rekapCalSelectedText">- - -</span></div>
+                  <div class="rekap-popover-actions">
+                    <button type="button" id="btnResetCalRekap" class="rekap-btn-sm rekap-btn-reset">Riset</button>
+                    <button type="button" id="btnCancelCalRekap" class="rekap-btn-sm rekap-btn-reset">Batal</button>
+                    <button type="button" id="btnApplyCalRekap" class="rekap-btn-sm rekap-btn-apply">Terapkan</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Export Button -->
+            <button type="button" id="btnExportRekap" class="rekap-btn-icon rekap-btn-export" title="Export Data (.csv)" aria-label="Export">
+              <svg viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </button>
+
+            <!-- Search Input -->
+            <div class="rekap-search-wrap">
+              <svg viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="searchRekapOrder" placeholder="Cari..." autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <div class="rekap-table-wrap">
+          <table class="rekap-table" id="rekapOrderTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>ID Pesanan</th>
+                <th>ID SKU</th>
+                <th>ID Produk</th>
+                <th>Produk</th>
+                <th>Harga</th>
+                <th>Jumlah</th>
+                <th>Pengembalian barang atau dana penuh</th>
+                <th>Nama pengguna kreator</th>
+                <th>ID tag kreator</th>
+                <th>Shop name</th>
+                <th>Shop code</th>
+                <th>Mata uang</th>
+                <th>Jenis pesanan</th>
+                <th>Status penyelesaian pembayaran pesanan</th>
+                <th>Jenis Konten</th>
+                <th>Karosel</th>
+                <th>ID Konten</th>
+                <th>Jenis atribusi</th>
+                <th>Jenis komisi</th>
+                <th>Persentase komisi standar</th>
+                <th>Persentase komisi Iklan Toko</th>
+                <th>Persentase komisi bonus TikTok Shop</th>
+                <th>Persentase komisi bonus mitra</th>
+                <th>GMV Komisi</th>
+                <th>Estimasi acuan komisi</th>
+                <th>Perkiraan komisi standar</th>
+                <th>Perkiraan komisi Iklan Toko</th>
+                <th>Perkiraan biaya komisi TikTok Shop</th>
+                <th>Perkiraan bonus komisi mitra</th>
+                <th>Acuan komisi</th>
+                <th>Komisi standar</th>
+                <th>Komisi Iklan Toko</th>
+                <th>Bonus TikTok Shop</th>
+                <th>Bonus mitra afiliasi</th>
+                <th>Pajak kreator</th>
+                <th>Penghasilan kreator sebelum bagi hasil</th>
+                <th>Porsi bagi hasil komisi agensi</th>
+                <th>Total penghasilan kreator</th>
+                <th>Total penghasilan agensi sebelum pajak</th>
+                <th>ISR</th>
+                <th>IVA</th>
+                <th>Total penghasilan agensi</th>
+                <th>Invitation ID</th>
+                <th>Waktu Dibuat</th>
+                <th>Waktu pengiriman pesanan</th>
+                <th>ID pembayaran</th>
+                <th>Status Pembayaran</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRekapOrder"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Action Menu (Lihat & Hapus) -->
+  <div id="rekapActionMenu" class="rekap-action-menu" role="menu">
+    <button type="button" class="rekap-action-item" data-rekap-action="lihat">
+      <span class="rekap-action-icon is-blue">
+        <svg viewBox="0 0 24 24">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </span>
+      <span>Lihat</span>
+    </button>
+    <button type="button" class="rekap-action-item is-danger" data-rekap-action="hapus">
+      <span class="rekap-action-icon is-red">
+        <svg viewBox="0 0 24 24">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
+      </span>
+      <span>Hapus</span>
+    </button>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="rekapDetailModal" class="rekap-modal-overlay" role="dialog" aria-modal="true">
+    <div class="rekap-modal-dialog">
+      <div class="rekap-modal-accent"></div>
+      <div class="rekap-modal-header">
+        <h2 class="rekap-modal-title"><em>Detail</em> Rekap Order</h2>
+        <button type="button" class="rekap-modal-close" id="btnCloseRekapDetail" title="Tutup">&times;</button>
+      </div>
+      <div class="rekap-modal-body" id="rekapDetailBody"></div>
+      <div class="rekap-modal-footer">
+        <button type="button" class="rekap-btn-keluar" id="btnKeluarRekapDetail">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/layout.js?v=20261125_v7"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'seller_rekap_order_v1';
+      const DEMO_ORDERS = [
+        {
+          tanggal: '2026-12-15',
+          idPesanan: '5789123400192837',
+          idSku: 'SKU-ARF-FAIBA-01',
+          idProduk: '1729485712039481',
+          produk: 'FAIBA SCARF NEW SERIES - Dusty Pink',
+          harga: 79000,
+          jumlah: 2,
+          pengembalian: 'Tidak',
+          namaKreator: 'bunim_ownerarrafi',
+          idTagKreator: 'TAG-884120',
+          shopName: 'ARRAFIOFFICIAL',
+          shopCode: 'SHP-ARF-001',
+          mataUang: 'IDR',
+          jenisPesanan: 'Reguler',
+          statusPenyelesaian: 'Selesai',
+          jenisKonten: 'Live Streaming',
+          karosel: 'Tidak',
+          idKonten: 'LIVE-992018374',
+          jenisAtribusi: 'Klik Langsung',
+          jenisKomisi: 'Komisi Afiliasi Terbuka',
+          pctKomisiStandar: '5%',
+          pctKomisiIklan: '2%',
+          pctKomisiBonusTikTok: '1%',
+          pctKomisiBonusMitra: '0%',
+          gmvKomisi: 158000,
+          estimasiAcuanKomisi: 158000,
+          perkiraanKomisiStandar: 7900,
+          perkiraanKomisiIklan: 3160,
+          perkiraanBiayaTikTok: 1580,
+          perkiraanBonusMitra: 0,
+          acuanKomisi: 158000,
+          komisiStandar: 7900,
+          komisiIklan: 3160,
+          bonusTikTok: 1580,
+          bonusMitra: 0,
+          pajakKreator: 553,
+          penghasilanKreatorSebelumBagiHasil: 12087,
+          porsiBagiHasilAgensi: '20%',
+          totalPenghasilanKreator: 9670,
+          totalPenghasilanAgensiSebelumPajak: 2417,
+          isr: 0,
+          iva: 0,
+          totalPenghasilanAgensi: 2417,
+          invitationId: 'INV-TT-20261215-01',
+          waktuDibuat: '2026-12-15 10:15:00',
+          waktuPengiriman: '2026-12-15 13:40:00',
+          idPembayaran: 'PAY-20261215-001',
+          statusPembayaran: 'Lunas'
+        }
+      ];
+
+      let orderRows = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) orderRows = parsed;
+        }
+      } catch (e) {}
+      if (orderRows.length === 0) {
+        orderRows = DEMO_ORDERS.slice();
+      }
+
+      let filterProduk = '';
+      let filterStart = '';
+      let filterEnd = '';
+
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fmtRp(v) {
+        const n = Number(v) || 0;
+        return n === 0 ? 'Rp. 0' : 'Rp. ' + Math.round(n).toLocaleString('id-ID');
+      }
+
+      const REKAP_COLS = [
+        { key: 'idPesanan', label: 'ID Pesanan' },
+        { key: 'idSku', label: 'ID SKU' },
+        { key: 'idProduk', label: 'ID Produk' },
+        { key: 'produk', label: 'Produk' },
+        { key: 'harga', label: 'Harga', type: 'rp' },
+        { key: 'jumlah', label: 'Jumlah' },
+        { key: 'pengembalian', label: 'Pengembalian barang atau dana penuh' },
+        { key: 'namaKreator', label: 'Nama pengguna kreator' },
+        { key: 'idTagKreator', label: 'ID tag kreator' },
+        { key: 'shopName', label: 'Shop name' },
+        { key: 'shopCode', label: 'Shop code' },
+        { key: 'mataUang', label: 'Mata uang' },
+        { key: 'jenisPesanan', label: 'Jenis pesanan' },
+        { key: 'statusPenyelesaian', label: 'Status penyelesaian pembayaran pesanan' },
+        { key: 'jenisKonten', label: 'Jenis Konten' },
+        { key: 'karosel', label: 'Karosel' },
+        { key: 'idKonten', label: 'ID Konten' },
+        { key: 'jenisAtribusi', label: 'Jenis atribusi' },
+        { key: 'jenisKomisi', label: 'Jenis komisi' },
+        { key: 'pctKomisiStandar', label: 'Persentase komisi standar' },
+        { key: 'pctKomisiIklan', label: 'Persentase komisi Iklan Toko' },
+        { key: 'pctKomisiBonusTikTok', label: 'Persentase komisi bonus TikTok Shop' },
+        { key: 'pctKomisiBonusMitra', label: 'Persentase komisi bonus mitra' },
+        { key: 'gmvKomisi', label: 'GMV Komisi', type: 'rp' },
+        { key: 'estimasiAcuanKomisi', label: 'Estimasi acuan komisi', type: 'rp' },
+        { key: 'perkiraanKomisiStandar', label: 'Perkiraan komisi standar', type: 'rp' },
+        { key: 'perkiraanKomisiIklan', label: 'Perkiraan komisi Iklan Toko', type: 'rp' },
+        { key: 'perkiraanBiayaTikTok', label: 'Perkiraan biaya komisi TikTok Shop', type: 'rp' },
+        { key: 'perkiraanBonusMitra', label: 'Perkiraan bonus komisi mitra', type: 'rp' },
+        { key: 'acuanKomisi', label: 'Acuan komisi', type: 'rp' },
+        { key: 'komisiStandar', label: 'Komisi standar', type: 'rp' },
+        { key: 'komisiIklan', label: 'Komisi Iklan Toko', type: 'rp' },
+        { key: 'bonusTikTok', label: 'Bonus TikTok Shop', type: 'rp' },
+        { key: 'bonusMitra', label: 'Bonus mitra afiliasi', type: 'rp' },
+        { key: 'pajakKreator', label: 'Pajak kreator', type: 'rp' },
+        { key: 'penghasilanKreatorSebelumBagiHasil', label: 'Penghasilan kreator sebelum bagi hasil', type: 'rp' },
+        { key: 'porsiBagiHasilAgensi', label: 'Porsi bagi hasil komisi agensi' },
+        { key: 'totalPenghasilanKreator', label: 'Total penghasilan kreator', type: 'rp' },
+        { key: 'totalPenghasilanAgensiSebelumPajak', label: 'Total penghasilan agensi sebelum pajak', type: 'rp' },
+        { key: 'isr', label: 'ISR', type: 'rp' },
+        { key: 'iva', label: 'IVA', type: 'rp' },
+        { key: 'totalPenghasilanAgensi', label: 'Total penghasilan agensi', type: 'rp' },
+        { key: 'invitationId', label: 'Invitation ID' },
+        { key: 'waktuDibuat', label: 'Waktu Dibuat' },
+        { key: 'waktuPengiriman', label: 'Waktu pengiriman pesanan' },
+        { key: 'idPembayaran', label: 'ID pembayaran' },
+        { key: 'statusPembayaran', label: 'Status Pembayaran' }
+      ];
+
+      function getFilteredRows() {
+        const q = (document.getElementById('searchRekapOrder')?.value || '').trim().toLowerCase();
+        const fp = filterProduk.trim().toLowerCase();
+        return orderRows.filter(it => {
+          if (fp && !String(it.produk || '').toLowerCase().includes(fp) && !String(it.idSku || '').toLowerCase().includes(fp)) return false;
+          if (filterStart && it.tanggal && it.tanggal < filterStart) return false;
+          if (filterEnd && it.tanggal && it.tanggal > filterEnd) return false;
+          if (!q) return true;
+          return REKAP_COLS.some(c => String(it[c.key] || '').toLowerCase().includes(q));
+        });
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById('tbodyRekapOrder');
+        if (!tbody) return;
+        const rows = getFilteredRows();
+        if (rows.length === 0) {
+          tbody.innerHTML = '';
+          return;
+        }
+        tbody.innerHTML = rows.map((it, idx) => {
+          const cells = REKAP_COLS.map(c => {
+            const val = it[c.key];
+            return '<td>' + (c.type === 'rp' ? fmtRp(val) : escapeHtml(val !== undefined && val !== null && val !== '' ? val : '-')) + '</td>';
+          }).join('');
+          return '<tr><td>' + (idx + 1) + '</td>' + cells + '<td><button type="button" class="rekap-btn-aksi" data-rekap-id="' + escapeHtml(it.idPesanan || idx) + '" title="Aksi">&#8942;</button></td></tr>';
+        }).join('');
+      }
+
+      document.getElementById('searchRekapOrder')?.addEventListener('input', renderTable);
+
+      const btnFilter = document.getElementById('btnFilterRekap');
+      const popFilter = document.getElementById('filterRekapPopover');
+      const btnCal = document.getElementById('btnCalendarRekap');
+      const popCal = document.getElementById('calendarRekapPopover');
+
+      btnFilter?.addEventListener('click', e => {
+        e.stopPropagation();
+        popCal?.classList.remove('is-active');
+        popFilter?.classList.toggle('is-active');
+      });
+      document.getElementById('btnApplyFilterRekap')?.addEventListener('click', () => {
+        filterProduk = document.getElementById('filterProdukRekap')?.value || '';
+        btnFilter?.classList.toggle('has-filter', Boolean(filterProduk));
+        popFilter?.classList.remove('is-active');
+        renderTable();
+      });
+      document.getElementById('btnResetFilterRekap')?.addEventListener('click', () => {
+        const inp = document.getElementById('filterProdukRekap');
+        if (inp) inp.value = '';
+        filterProduk = '';
+        btnFilter?.classList.remove('has-filter');
+        popFilter?.classList.remove('is-active');
+        renderTable();
+      });
+
+      function formatYMD(y, m, d) {
+        return String(y) + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      }
+      const now = new Date();
+      const tY = now.getFullYear(), tM = now.getMonth() + 1, tD = now.getDate();
+      const todayYMD = formatYMD(tY, tM, tD);
+      const firstDayYMD = formatYMD(tY, tM, 1);
+      const lastDayYMD = formatYMD(tY, tM, new Date(tY, tM, 0).getDate());
+      let calViewYear = tM === 1 ? tY - 1 : tY;
+      let calViewMonth = tM === 1 ? 12 : tM - 1;
+      let calStart = firstDayYMD;
+      let calEnd = lastDayYMD;
+
+      function renderCalMonth(gridId, titleId, year, month) {
+        const grid = document.getElementById(gridId);
+        const title = document.getElementById(titleId);
+        if (!grid || !title) return;
+        title.textContent = year + ' - ' + String(month).padStart(2, '0');
+        grid.innerHTML = '';
+        const firstIdx = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+        const days = new Date(year, month, 0).getDate();
+        const prevDays = new Date(year, month - 1, 0).getDate();
+        for (let i = firstIdx - 1; i >= 0; i--) {
+          const el = document.createElement('div');
+          el.className = 'rekap-cal-day is-muted';
+          el.textContent = prevDays - i;
+          grid.appendChild(el);
+        }
+        for (let d = 1; d <= days; d++) {
+          const ds = formatYMD(year, month, d);
+          const el = document.createElement('div');
+          el.className = 'rekap-cal-day';
+          el.textContent = d;
+          if (ds === calStart) el.classList.add('is-selected-start');
+          if (ds === calEnd) el.classList.add('is-selected-end');
+          if (calStart && calEnd && ds > calStart && ds < calEnd) el.classList.add('is-in-range');
+          if (ds === todayYMD) el.classList.add('is-today');
+          el.addEventListener('click', e => {
+            e.stopPropagation();
+            if (!calStart || (calStart && calEnd)) { calStart = ds; calEnd = null; }
+            else if (ds < calStart) { calStart = ds; calEnd = null; }
+            else { calEnd = ds; }
+            renderDualCal();
+          });
+          grid.appendChild(el);
+        }
+      }
+
+      function renderDualCal() {
+        renderCalMonth('rekapCalGridLeft', 'rekapCalTitleLeft', calViewYear, calViewMonth);
+        let nm = calViewMonth + 1, ny = calViewYear;
+        if (nm > 12) { nm = 1; ny++; }
+        renderCalMonth('rekapCalGridRight', 'rekapCalTitleRight', ny, nm);
+        const info = document.getElementById('rekapCalSelectedText');
+        if (info) info.textContent = (calStart && calEnd) ? (calStart + ' - ' + calEnd) : (calStart ? (calStart + ' - --') : '- - -');
+      }
+
+      document.getElementById('rekapCalPrevYear')?.addEventListener('click', e => { e.stopPropagation(); calViewYear--; renderDualCal(); });
+      document.getElementById('rekapCalNextYear')?.addEventListener('click', e => { e.stopPropagation(); calViewYear++; renderDualCal(); });
+      document.getElementById('rekapCalPrevMonth')?.addEventListener('click', e => { e.stopPropagation(); calViewMonth--; if (calViewMonth < 1) { calViewMonth = 12; calViewYear--; } renderDualCal(); });
+      document.getElementById('rekapCalNextMonth')?.addEventListener('click', e => { e.stopPropagation(); calViewMonth++; if (calViewMonth > 12) { calViewMonth = 1; calViewYear++; } renderDualCal(); });
+
+      btnCal?.addEventListener('click', e => {
+        e.stopPropagation();
+        popFilter?.classList.remove('is-active');
+        popCal?.classList.toggle('is-active');
+        if (popCal?.classList.contains('is-active')) renderDualCal();
+      });
+      document.getElementById('btnApplyCalRekap')?.addEventListener('click', () => {
+        filterStart = calStart || '';
+        filterEnd = calEnd || calStart || '';
+        btnCal?.classList.toggle('has-filter', Boolean(filterStart || filterEnd));
+        popCal?.classList.remove('is-active');
+        renderTable();
+      });
+      document.getElementById('btnResetCalRekap')?.addEventListener('click', () => {
+        filterStart = '';
+        filterEnd = '';
+        calStart = firstDayYMD;
+        calEnd = lastDayYMD;
+        btnCal?.classList.remove('has-filter');
+        popCal?.classList.remove('is-active');
+        renderDualCal();
+        renderTable();
+      });
+      document.getElementById('btnCancelCalRekap')?.addEventListener('click', () => {
+        popCal?.classList.remove('is-active');
+      });
+
+      document.getElementById('btnExportRekap')?.addEventListener('click', () => {
+        const rows = getFilteredRows();
+        const headers = ['#'].concat(REKAP_COLS.map(c => '"' + c.label + '"'));
+        const csv = [headers.join(',')].concat(rows.map((r, i) => [i + 1].concat(REKAP_COLS.map(c => '"' + String(r[c.key] ?? '').replace(/"/g, '""') + '"')).join(','))).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Rekap_Order_' + todayYMD + '.csv';
+        a.click();
+      });
+
+      const actionMenu = document.getElementById('rekapActionMenu');
+      const detailModal = document.getElementById('rekapDetailModal');
+      const detailBody = document.getElementById('rekapDetailBody');
+      let activeRekapId = null;
+
+      function closeActionMenu() {
+        if (actionMenu) actionMenu.classList.remove('is-active');
+      }
+
+      document.getElementById('tbodyRekapOrder')?.addEventListener('click', function (e) {
+        const btn = e.target.closest('.rekap-btn-aksi');
+        if (!btn || !actionMenu) return;
+        e.stopPropagation();
+        activeRekapId = btn.getAttribute('data-rekap-id');
+        const rect = btn.getBoundingClientRect();
+        actionMenu.classList.add('is-active');
+        const menuW = actionMenu.offsetWidth || 150;
+        const left = Math.max(8, Math.min(rect.right - menuW, window.innerWidth - menuW - 8));
+        const top = Math.min(rect.bottom + 6, window.innerHeight - (actionMenu.offsetHeight || 96) - 8);
+        actionMenu.style.left = left + 'px';
+        actionMenu.style.top = top + 'px';
+      });
+
+      actionMenu?.addEventListener('click', function (e) {
+        const itemBtn = e.target.closest('[data-rekap-action]');
+        if (!itemBtn) return;
+        const act = itemBtn.getAttribute('data-rekap-action');
+        closeActionMenu();
+        const targetIdx = orderRows.findIndex((r, i) => String(r.idPesanan || i) === String(activeRekapId));
+        if (targetIdx === -1) return;
+
+        if (act === 'lihat') {
+          const row = orderRows[targetIdx];
+          if (detailBody) {
+            const colMap = {};
+            REKAP_COLS.forEach(c => { colMap[c.key] = c; });
+            const sections = [
+              {
+                title: 'Informasi Pesanan & Produk',
+                keys: ['idPesanan', 'idSku', 'idProduk', 'produk', 'harga', 'jumlah', 'pengembalian', 'jenisPesanan', 'statusPenyelesaian']
+              },
+              {
+                title: 'Kreator, Toko & Konten',
+                keys: ['namaKreator', 'idTagKreator', 'shopName', 'shopCode', 'mataUang', 'jenisKonten', 'karosel', 'idKonten', 'jenisAtribusi', 'invitationId']
+              },
+              {
+                title: 'Rincian Komisi & Penghasilan',
+                keys: ['jenisKomisi', 'pctKomisiStandar', 'pctKomisiIklan', 'pctKomisiBonusTikTok', 'pctKomisiBonusMitra', 'gmvKomisi', 'estimasiAcuanKomisi', 'perkiraanKomisiStandar', 'perkiraanKomisiIklan', 'perkiraanBiayaTikTok', 'perkiraanBonusMitra', 'acuanKomisi', 'komisiStandar', 'komisiIklan', 'bonusTikTok', 'bonusMitra', 'pajakKreator', 'penghasilanKreatorSebelumBagiHasil', 'porsiBagiHasilAgensi', 'totalPenghasilanKreator', 'totalPenghasilanAgensiSebelumPajak', 'isr', 'iva', 'totalPenghasilanAgensi']
+              },
+              {
+                title: 'Waktu & Pembayaran',
+                keys: ['waktuDibuat', 'waktuPengiriman', 'idPembayaran', 'statusPembayaran']
+              }
+            ];
+            const highlightKeys = new Set(['gmvKomisi', 'totalPenghasilanKreator', 'totalPenghasilanAgensi']);
+            detailBody.innerHTML = sections.map(sec => {
+              const itemsHtml = sec.keys.map(k => {
+                const c = colMap[k];
+                if (!c) return '';
+                const v = row[c.key];
+                let disp = c.type === 'rp' ? fmtRp(v) : escapeHtml(v !== undefined && v !== null && v !== '' ? v : '-');
+                if (c.key === 'statusPembayaran' || c.key === 'statusPenyelesaian') {
+                  disp = '<span class="rekap-detail-badge">' + disp + '</span>';
+                }
+                const cls = highlightKeys.has(c.key) ? 'rekap-detail-item is-highlight' : 'rekap-detail-item';
+                return '<div class="' + cls + '"><div class="rekap-detail-label">' + escapeHtml(c.label) + '</div><div class="rekap-detail-val">' + disp + '</div></div>';
+              }).join('');
+              return '<div class="rekap-detail-section"><div class="rekap-detail-sec-title">' + escapeHtml(sec.title) + '</div><div class="rekap-detail-grid">' + itemsHtml + '</div></div>';
+            }).join('');
+          }
+          detailModal?.classList.add('is-active');
+        } else if (act === 'hapus') {
+          orderRows.splice(targetIdx, 1);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(orderRows)); } catch (err) {}
+          renderTable();
+        }
+      });
+
+      function closeDetailModal() {
+        detailModal?.classList.remove('is-active');
+      }
+      document.getElementById('btnCloseRekapDetail')?.addEventListener('click', closeDetailModal);
+      document.getElementById('btnKeluarRekapDetail')?.addEventListener('click', closeDetailModal);
+      detailModal?.addEventListener('click', function (e) {
+        if (e.target === detailModal) closeDetailModal();
+      });
+
+      document.addEventListener('click', e => {
+        if (popFilter && btnFilter && !popFilter.contains(e.target) && !btnFilter.contains(e.target)) popFilter.classList.remove('is-active');
+        if (popCal && btnCal && !popCal.contains(e.target) && !btnCal.contains(e.target)) popCal.classList.remove('is-active');
+        if (actionMenu && !actionMenu.contains(e.target) && !e.target.closest('.rekap-btn-aksi')) closeActionMenu();
+      });
+
+      renderDualCal();
+      renderTable();
+    })();
+  </script>
+</body>
+
+</html>

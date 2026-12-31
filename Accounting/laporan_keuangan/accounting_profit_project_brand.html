@@ -207,6 +207,53 @@
       fill: none;
     }
 
+    .profit-btn-calendar-pill {
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #1e293b;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .profit-btn-calendar-pill:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .profit-btn-calendar-pill.has-filter {
+      border-color: #0284c7;
+      background: #f0f9ff;
+      color: #0f172a;
+    }
+
+    .profit-btn-calendar-pill svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: #334155;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .profit-btn-calendar-pill .profit-cal-pill-chevron {
+      width: 14px;
+      height: 14px;
+      stroke-width: 2;
+      margin-left: 2px;
+    }
+
     .profit-btn-excel {
       color: #107c41;
       border-color: #86efac;
@@ -428,6 +475,7 @@
       font-size: 13px;
       font-weight: 500;
       text-align: left;
+      white-space: nowrap;
       transition: all 0.12s ease;
     }
 
@@ -1687,12 +1735,16 @@
           <div class="toolbar-left-group">
             <!-- Calendar Popover Button -->
           <div class="profit-dropdown-wrapper">
-            <button id="btnCalendar" class="profit-btn-icon" type="button" aria-label="Pilih Tanggal" title="Filter Berdasarkan Tanggal">
+            <button id="btnCalendar" class="profit-btn-calendar-pill has-filter" type="button" aria-label="Pilih Tanggal" title="Filter Berdasarkan Tanggal">
               <svg viewBox="0 0 24 24">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                 <line x1="16" y1="2" x2="16" y2="6"></line>
                 <line x1="8" y1="2" x2="8" y2="6"></line>
                 <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span id="profitCalendarLabel">01 - 31 Des 2026</span>
+              <svg class="profit-cal-pill-chevron" viewBox="0 0 24 24">
+                <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </button>
 
@@ -1814,6 +1866,12 @@
         <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
       </span>
       <span>Edit</span>
+    </button>
+    <button type="button" data-action="rincian-nilai">
+      <span class="profit-action-icon">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+      </span>
+      <span>Rincian Nilai Project</span>
     </button>
   </div>
 
@@ -2298,13 +2356,7 @@
         return safe.toFixed(1) + '%';
       }
 
-      const DEFAULT_LIMITASI_BY_BRAND = {
-        'campaign brand a': 10000000,
-        'seluruh kreator mcn': 5000000,
-        'shopee mega sale': 3000000,
-        'shopee affiliate mall': 5000000,
-        'brand alpha': 2000000
-      };
+      const DEFAULT_LIMITASI_BY_BRAND = {};
 
       function getSavedLimitasiMap() {
         try {
@@ -2740,14 +2792,43 @@
 
       // Calendar Popover Elements
       const btnCalendar = document.getElementById('btnCalendar');
+      const profitCalendarLabel = document.getElementById('profitCalendarLabel');
       const calendarDropdown = document.getElementById('calendarDropdown');
       const btnCancelCalendar = document.getElementById('btnCancelCalendar');
       const btnApplyCalendar = document.getElementById('btnApplyCalendar');
       const calSelectedText = document.getElementById('calSelectedText');
 
-      let selectedStartDate = null;
-      let selectedEndDate = null;
-      let activePreset = 'all';
+      const _nowCal = new Date();
+      const _curYear = _nowCal.getFullYear();
+      const _curMonth = _nowCal.getMonth() + 1;
+      const _lastDayOfCurMonth = new Date(_curYear, _curMonth, 0).getDate();
+      let selectedStartDate = _curYear + '-' + String(_curMonth).padStart(2, '0') + '-01';
+      let selectedEndDate = _curYear + '-' + String(_curMonth).padStart(2, '0') + '-' + String(_lastDayOfCurMonth).padStart(2, '0');
+      let activePreset = 'custom';
+
+      function updateCalendarButtonLabel() {
+        const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        if (!profitCalendarLabel) return;
+        if (selectedStartDate && selectedEndDate) {
+          const sp = selectedStartDate.split('-');
+          const ep = selectedEndDate.split('-');
+          if (sp.length === 3 && ep.length === 3) {
+            if (sp[0] === ep[0] && sp[1] === ep[1]) {
+              const mIdx = parseInt(sp[1], 10) - 1;
+              profitCalendarLabel.textContent = sp[2] + ' - ' + ep[2] + ' ' + (shortMonths[mIdx] || sp[1]) + ' ' + sp[0];
+            } else {
+              const sm = shortMonths[parseInt(sp[1], 10) - 1] || sp[1];
+              const em = shortMonths[parseInt(ep[1], 10) - 1] || ep[1];
+              profitCalendarLabel.textContent = sp[2] + ' ' + sm + ' ' + sp[0] + ' - ' + ep[2] + ' ' + em + ' ' + ep[0];
+            }
+          }
+          if (btnCalendar) btnCalendar.classList.add('has-filter');
+        } else {
+          profitCalendarLabel.textContent = 'Semua Periode';
+          if (btnCalendar) btnCalendar.classList.remove('has-filter');
+        }
+      }
+      updateCalendarButtonLabel();
 
       /* ===== FILTERING LOGIC ===== */
       function getFilteredData() {
@@ -3553,6 +3634,7 @@
           if (!target) return;
           if (action === 'view') openDetailModal(target);
           if (action === 'edit') openEditModal(target);
+          if (action === 'rincian-nilai') openNilaiProjectModal(target);
         });
       }
 
@@ -3572,8 +3654,8 @@
       }
 
       /* ===== CALENDAR POPOVER LOGIC ===== */
-      let calViewYear = 2026;
-      let calViewMonth = 1;
+      let calViewYear = _curYear;
+      let calViewMonth = _curMonth;
 
       function renderCalendar() {
         renderCalendarMonth(calViewYear, calViewMonth, 'calTitleLeft', 'calGridLeft');
@@ -3686,7 +3768,7 @@
 
       function applyPreset(preset) {
         activePreset = preset;
-        const now = new Date(2026, 1, 15); // Anchor to Feb 2026 for demonstration
+        const now = new Date();
         const fmt = function (d) {
           return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         };
@@ -3752,6 +3834,7 @@
             else b.classList.remove('is-active');
           });
           calendarDropdown.classList.remove('is-active');
+          updateCalendarButtonLabel();
           renderCalendar();
           renderTable();
         });
@@ -3760,6 +3843,7 @@
       if (btnApplyCalendar) {
         btnApplyCalendar.addEventListener('click', function () {
           calendarDropdown.classList.remove('is-active');
+          updateCalendarButtonLabel();
           renderTable();
         });
       }

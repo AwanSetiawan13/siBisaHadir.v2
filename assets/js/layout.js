@@ -19,7 +19,7 @@
   let depth = 1;
   const normalizedPath = window.location.pathname.replace(/\\/g, '/');
   const segments = normalizedPath.split('/').filter(Boolean);
-  const folderIndex = segments.findIndex(s => ['bm', 'spvkol', 'staffkol', 'accounting'].includes(s.toLowerCase()));
+  const folderIndex = segments.findIndex(s => ['bm', 'spvkol', 'staffkol', 'accounting', 'seller', 'markom', 'brand', 'mitra'].includes(s.toLowerCase()));
   if (folderIndex !== -1) {
     depth = segments.length - folderIndex - 1;
   }
@@ -62,7 +62,7 @@
       });
       localStorage.removeItem('accounting_kas_bank_profit_rel_v1');
       localStorage.setItem('bisa_accounting_reset_0_data_v2', 'true');
-    } catch (e) {}
+    } catch (e) { }
   })();
 
   // Preload SweetAlert2 (Local vendor first, fallback ke CDN) agar selalu siap seketika saat dibutuhkan
@@ -101,6 +101,10 @@
   else if (lowerPath.includes('/spvkol/') || lowerFile.startsWith('spvkol_')) role = 'spv_kol';
   else if (lowerPath.includes('/staffkol/') || lowerFile.startsWith('staffkol_')) role = 'staff_kol';
   else if (lowerPath.includes('/accounting/') || lowerFile.startsWith('accounting_')) role = 'accounting';
+  else if (lowerPath.includes('/seller/') || lowerFile.startsWith('seller_')) role = 'seller';
+  else if (lowerPath.includes('/markom/') || lowerFile.startsWith('markom_')) role = 'markom';
+  else if (lowerPath.includes('/brand/') || lowerFile.startsWith('brand_')) role = 'brand';
+  else if (lowerPath.includes('/mitra/') || lowerFile.startsWith('mitra_')) role = 'mitra';
   else role = localStorage.getItem('user_role') || 'admin';
 
   // 3. Konfigurasi Menu & Hierarki (Heading Kategori, 100% Lengkap Sesuai Alur Perusahaan)
@@ -113,6 +117,10 @@
       { type: 'item', label: 'Spv KOL', icon: 'spv', link: 'SpvKol/spvkol_dashboard.html' },
       { type: 'item', label: 'Staff KOL', icon: 'staff', link: 'StaffKol/staffkol_dashboard.html' },
       { type: 'item', label: 'Accounting', icon: 'accounting', link: 'Accounting/accounting_dashboard.html' },
+      { type: 'item', label: 'Seller', icon: 'seller', link: 'Seller/seller_dashboard.html' },
+      { type: 'item', label: 'Markom', icon: 'markom', link: 'Markom/markom_dashboard.html' },
+      { type: 'item', label: 'Brand', icon: 'brand', link: 'Brand/brand_dashboard.html' },
+      { type: 'item', label: 'Mitra', icon: 'users', link: 'Mitra/mitra_dashboard.html' },
 
       { type: 'heading', label: 'Manajemen Karyawan' },
       {
@@ -195,8 +203,15 @@
         children: [
           { label: 'Dashboard Brands', link: 'SpvKol/brand/spvkol_dashboard_brand.html', icon: 'layout-dashboard' },
           { label: 'Produk & Brands', link: 'SpvKol/brand/spvkol_produk_brand.html', icon: 'boxes' },
-          { label: 'Data Brands', link: 'SpvKol/brand/spvkol_data_brand.html', icon: 'sparkles' },
-          { label: 'Laporan Brand', link: 'SpvKol/brand/spvkol_laporan_brand.html', icon: 'file-bar-chart' }
+          { label: 'Data Brands', link: 'SpvKol/brand/spvkol_data_brand.html', icon: 'sparkles' }
+        ]
+      },
+      {
+        type: 'group', label: 'Laporan', icon: 'file-bar-chart', id: 'm-spv-laporan',
+        children: [
+          { label: 'Laporan Campaign', link: 'SpvKol/laporan/spvkol_laporan_campaign.html', icon: 'flag' },
+          { label: 'Laporan Brand', link: 'SpvKol/laporan/spvkol_laporan_brand.html', icon: 'sparkles' },
+          { label: 'Laporan Kreator', link: 'SpvKol/laporan/spvkol_laporan_kreator.html', icon: 'users' }
         ]
       },
 
@@ -374,6 +389,82 @@
           { label: 'Data Karyawan', link: 'Accounting/data_master/accounting_data_karyawan.html', icon: 'users' }
         ]
       }
+    ],
+    seller: [
+      { type: 'heading', label: 'Menu Utama' },
+      { type: 'item', label: 'Dashboard', icon: 'home', link: 'Seller/seller_dashboard.html' },
+      { type: 'item', label: 'Laporan Detail', icon: 'report', link: 'Seller/seller_laporan_detail.html' },
+      { type: 'item', label: 'Rekap Order', icon: 'spreadsheet', link: 'Seller/seller_rekap_order.html' }
+    ],
+    markom: [
+      { type: 'heading', label: 'Menu Utama' },
+      { type: 'item', label: 'Dashboard', icon: 'home', link: 'Markom/markom_dashboard.html' },
+      { type: 'item', label: 'Kalender', icon: 'calendar', link: 'Markom/markom_kalender.html' },
+
+      { type: 'heading', label: 'Aktivitas Markom' },
+      {
+        type: 'group', label: 'Kehadiran', icon: 'clock', id: 'm-mk-kehadiran',
+        children: [
+          { label: 'Kehadiran', link: 'Markom/absensi/markom_kehadiran.html', icon: 'calendar-check' },
+          { label: 'Absensi Istirahat', link: 'Markom/absensi/markom_presensi_istirahat.html', icon: 'coffee' },
+          { label: 'Absensi Lembur', link: 'Markom/absensi/markom_presensi_lembur.html', icon: 'clock-alert' }
+        ]
+      },
+      {
+        type: 'group', label: 'Operasional', icon: 'briefcase', id: 'm-mk-operasional',
+        children: [
+          { label: 'Dashboard', link: 'Markom/operasional/markom_operasional_dashboard.html', icon: 'layout-dashboard' },
+          { label: 'Rekap Tahunan', link: 'Markom/operasional/markom_rekap_tahunan.html', icon: 'file-bar-chart' },
+          { label: 'CRM Kreator', link: 'Markom/operasional/markom_crm_kreator.html', icon: 'users' },
+          { label: 'CRM Seller', link: 'Markom/operasional/markom_crm_seller.html', icon: 'seller' },
+          { label: 'CRM Public Relations', link: 'Markom/operasional/markom_crm_public_relations.html', icon: 'sparkles' },
+          { label: 'Deal & Closing', link: 'Markom/operasional/markom_deal_closing.html', icon: 'briefcase' }
+        ]
+      },
+      {
+        type: 'group', label: 'Invoice', icon: 'spreadsheet', id: 'm-mk-invoice',
+        children: [
+          { label: 'Invoice Penjualan', link: 'Markom/invoice/markom_invoice_penjualan.html', icon: 'receipt' }
+        ]
+      },
+
+      { type: 'heading', label: 'Perancangan & Dokumen' },
+      {
+        type: 'group', label: 'Dokumen & Kolaborasi', icon: 'folder', id: 'm-mk-dokumen',
+        children: [
+          { label: 'My Folders', link: 'Markom/dokumen_kolaborasi/markom_folder.html', icon: 'folder-open' }
+        ]
+      },
+      {
+        type: 'group', label: 'Perancangan Kerja', icon: 'task', id: 'm-mk-perancangan',
+        children: [
+          { label: 'RRK', link: 'Markom/perancangan_kerja/markom_rrk.html', icon: 'file-text' },
+          { label: 'Milestone', link: 'Markom/perancangan_kerja/markom_Milestone.html', icon: 'flag' },
+          { label: 'Tugas', link: 'Markom/perancangan_kerja/markom_tugas.html', icon: 'check-square' },
+          { label: 'Projects', link: 'Markom/perancangan_kerja/markom_project.html', icon: 'kanban' },
+          { label: 'Laporan', link: 'Markom/perancangan_kerja/markom_laporan.html', icon: 'file-bar-chart' },
+          { label: 'Pengaduan', link: 'Markom/perancangan_kerja/markom_pengaduan.html', icon: 'alert-circle' }
+        ]
+      }
+    ],
+    brand: [
+      { type: 'heading', label: 'Menu Utama' },
+      { type: 'item', label: 'Dashboard Brand', icon: 'home', link: 'Brand/brand_dashboard.html' },
+      { type: 'item', label: 'Creator', icon: 'users', link: 'Brand/brand_creator.html' },
+      { type: 'item', label: 'Data Kerja Sama', icon: 'briefcase', link: 'Brand/brand_kerja_sama.html' },
+      { type: 'item', label: 'Data Sampel', icon: 'package', link: 'Brand/brand_sampel.html' },
+      { type: 'item', label: 'Live Schedule', icon: 'calendar', link: 'Brand/brand_live_schedule.html' },
+      { type: 'item', label: 'Report Live dan VT', icon: 'report', link: 'Brand/brand_report_live_vt.html' },
+      { type: 'item', label: 'GMV', icon: 'chart', link: 'Brand/brand_gmv.html' }
+    ],
+    mitra: [
+      { type: 'heading', label: 'Menu Utama' },
+      { type: 'item', label: 'Dashboard Mitra', icon: 'home', link: 'Mitra/mitra_dashboard.html' },
+      { type: 'item', label: 'Affiliator', icon: 'users', link: 'Mitra/mitra_affiliator.html' },
+      { type: 'item', label: 'Campaign', icon: 'briefcase', link: 'Mitra/mitra_campaign.html' },
+      { type: 'item', label: 'Performa Kreator', icon: 'chart', link: 'Mitra/mitra_performa_kreator_brand.html' },
+      { type: 'item', label: 'Laporan', icon: 'report', link: 'Mitra/mitra_laporan.html' },
+      { type: 'item', label: 'Brand', icon: 'brand', link: 'Mitra/mitra_brand.html' }
     ]
   };
 
@@ -385,6 +476,8 @@
     spv: 'user-check',
     staff: 'users',
     accounting: 'calculator',
+    seller: 'store',
+    markom: 'megaphone',
     users: 'users',
     task: 'clipboard-list',
     clock: 'clock',
@@ -454,6 +547,8 @@
     'package': `<svg style="width:15px;height:15px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
     'award': `<svg style="width:15px;height:15px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
     'sparkles': `<svg style="width:15px;height:15px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>`,
+    'briefcase': `<svg style="width:15px;height:15px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+    'seller': `<svg style="width:15px;height:15px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg>`,
     'star': `<svg style="width:15px;height:15px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
   };
 
@@ -525,7 +620,7 @@
       if (clean.startsWith('exp-')) map['pb-' + clean.slice(4)] = entry;
       if (clean.startsWith('pb-')) map['exp-' + clean.slice(3)] = entry;
       localStorage.setItem(KEY, JSON.stringify(map));
-    } catch (e) {}
+    } catch (e) { }
   };
 
   window.getAccountingReferensiUpdates = function () {
@@ -535,7 +630,7 @@
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') return parsed;
       }
-    } catch (e) {}
+    } catch (e) { }
     return {};
   };
 
@@ -551,7 +646,7 @@
         meta.content = 'notranslate';
         document.head.appendChild(meta);
       }
-    } catch (e) {}
+    } catch (e) { }
   })();
 
   const NAV_CACHE_VER = 'v=20261123_v6';
@@ -639,19 +734,31 @@
   if (role === 'spv_kol') homeLink = `${rootPrefix}SpvKol/spvkol_dashboard.html`;
   else if (role === 'staff_kol') homeLink = `${rootPrefix}StaffKol/staffkol_dashboard.html`;
   else if (role === 'accounting') homeLink = `${rootPrefix}Accounting/accounting_dashboard.html`;
+  else if (role === 'seller') homeLink = `${rootPrefix}Seller/seller_dashboard.html`;
+  else if (role === 'markom') homeLink = `${rootPrefix}Markom/markom_dashboard.html`;
+  else if (role === 'brand') homeLink = `${rootPrefix}Brand/brand_dashboard.html`;
+  else if (role === 'mitra') homeLink = `${rootPrefix}Mitra/mitra_dashboard.html`;
 
   // Info Akun & Keterangan Portal Sesuai Login dan Halaman yang Dibuka
   const roleDisplayNames = {
     admin: 'Rayi (Admin)',
     spv_kol: 'Rayi',
     staff_kol: 'Rayi (Staff)',
-    accounting: 'Ridha Ayu'
+    accounting: 'Ridha Ayu',
+    seller: 'Budi Sudarderdor',
+    markom: 'Markom',
+    brand: 'Brand',
+    mitra: 'Mitra'
   };
   const portalLabels = {
     admin: 'Beranda Admin',
     spv_kol: 'Beranda SPVKOL',
     staff_kol: 'Beranda Staff KOL',
-    accounting: 'Beranda Accounting'
+    accounting: 'Beranda Accounting',
+    seller: 'Beranda Seller',
+    markom: 'Beranda Markom',
+    brand: 'Beranda Brand',
+    mitra: 'Beranda Mitra'
   };
 
   const currentUserPic = role === 'staff_kol' ? String(localStorage.getItem('user_pic') || '').trim() : '';
@@ -662,7 +769,15 @@
       ? 'Rayi'
       : role === 'accounting'
         ? (storedUserName === 'Rida' ? 'Ridha Ayu' : (storedUserName || 'Ridha Ayu'))
-        : (storedUserName || roleDisplayNames[role] || 'Rayi (Admin)');
+        : role === 'seller'
+          ? 'Budi Sudarderdor'
+          : role === 'markom'
+            ? 'Markom'
+            : role === 'brand'
+              ? 'Brand'
+              : role === 'mitra'
+                ? 'Mitra'
+                : (storedUserName || roleDisplayNames[role] || 'Rayi (Admin)');
   const currentPortalLabel = portalLabels[role] || 'Beranda SPVKOL';
   const currentRoleLabel = role === 'spv_kol'
     ? 'SPV KOL'
@@ -670,7 +785,15 @@
       ? ('Staff KOL' + (currentUserPic ? ' — PIC ' + currentUserPic : ''))
       : role === 'accounting'
         ? 'Accounting'
-        : 'Admin';
+        : role === 'seller'
+          ? 'Seller'
+          : role === 'markom'
+            ? 'Markom'
+            : role === 'brand'
+              ? 'Brand'
+              : role === 'mitra'
+                ? 'Mitra'
+                : 'Admin';
   const rawAvatar = localStorage.getItem('user_avatar');
   const currentAvatar = (rawAvatar && !rawAvatar.includes('undefined'))
     ? (rawAvatar.startsWith('http') ? rawAvatar : rootPrefix + rawAvatar.replace(/^\/+/, ''))
@@ -1064,12 +1187,15 @@
         <img src="${rootPrefix}media/logo.png" class="brand-logo-img" style="width:38px;height:38px;object-fit:contain;flex-shrink:0;display:block;transition:transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);" alt="Logo Bisa Media" onerror="this.style.display='none'" />
         <div style="display:flex;flex-direction:column;">
           <span style="font-size:23px;font-weight:800;color:#0f172a;letter-spacing:-0.7px;font-family:'Plus Jakarta Sans','Outfit',system-ui,sans-serif;line-height:1.15;white-space:nowrap;">Bisa Media</span>
-          <span style="font-size:10px;font-weight:700;color:#0284c7;letter-spacing:0.8px;text-transform:uppercase;line-height:1.2;margin-top:1px;">${
-            role === 'accounting' ? 'Accounting' :
-            role === 'spv_kol' ? 'SPV KOL' :
-            role === 'staff_kol' ? 'Staff KOL' :
-            'Admin'
-          }</span>
+          <span style="font-size:10px;font-weight:700;color:#0284c7;letter-spacing:0.8px;text-transform:uppercase;line-height:1.2;margin-top:1px;">${role === 'accounting' ? 'Accounting' :
+      role === 'seller' ? 'Seller' :
+        role === 'markom' ? 'Markom' :
+          role === 'brand' ? 'Brand' :
+            role === 'mitra' ? 'Mitra' :
+              role === 'spv_kol' ? 'SPV KOL' :
+              role === 'staff_kol' ? 'Staff KOL' :
+                'Admin'
+    }</span>
         </div>
       </a>
       <!-- Scrollable Navigation Menu (Direct flex child: takes available height) -->
@@ -1306,7 +1432,7 @@
             }
           }
         });
-      } catch (e) {}
+      } catch (e) { }
       isEnforcingLabels = false;
     }
     enforceSidebarExactLabels();
@@ -1502,7 +1628,7 @@
       initSpvTablePagination();
     } else if (role === 'staff_kol') {
       renderStaffKolNavbar();
-    } else if (role === 'accounting') {
+    } else if (role === 'accounting' || role === 'seller' || role === 'markom' || role === 'brand' || role === 'mitra') {
       renderAccountingNavbar();
       initSpvTablePagination();
     }
@@ -1577,7 +1703,7 @@
         const customSizesAttr = table.getAttribute('data-page-sizes');
         const customSizeAttr = table.getAttribute('data-page-size');
 
-        let pageSizes = [5, 10, 25, 50];
+        let pageSizes = role === 'seller' ? [10, 25, 50] : [5, 10, 25, 50];
         let pageSize = 10;
 
         if (customSizesAttr) {
@@ -1591,7 +1717,7 @@
         if (customSizeAttr) {
           const parsed = parseInt(customSizeAttr, 10);
           if (!isNaN(parsed) && parsed > 0) pageSize = parsed;
-        } else if (!customSizesAttr && rows.length <= 5 && rows.length > 0) {
+        } else if (role !== 'seller' && !customSizesAttr && rows.length <= 5 && rows.length > 0) {
           pageSize = 5;
         }
 
@@ -1696,9 +1822,9 @@
 
           pagWrap.innerHTML = `
             <div class="hirezy-pagination-left">
-              <div class="hirezy-pagination-info">
+              ${role === 'seller' ? '' : `<div class="hirezy-pagination-info">
                 Menampilkan <b>${start}</b> - <b>${end}</b> dari <b>${currentTotal}</b> data
-              </div>
+              </div>`}
               <div class="hirezy-pagination-size">
                 <span class="hirezy-size-label">Tampilkan:</span>
                 <select class="hirezy-page-size-select" aria-label="Pilih jumlah data per halaman">
@@ -1839,6 +1965,9 @@
     const dropdown = document.getElementById('notifMenuDropdown');
     if (!dropdown) return;
     const notifications = getCampaignNotifications();
+    if (notifications.length === 0 && (role === 'accounting' || role === 'seller' || role === 'markom' || role === 'brand' || role === 'mitra')) {
+      return;
+    }
     const unreadCount = notifications.filter(function (item) { return !item.dibaca; }).length;
     const dot = document.querySelector('#notifMenuButton .hirezy-notif-dot');
     if (dot) dot.style.display = unreadCount > 0 ? '' : 'none';
@@ -1965,6 +2094,8 @@
       'spvkol_data_brand.html': 'Data Brands',
       'spvkol_produk_brand.html': 'Produk & Brands',
       'spvkol_laporan_brand.html': 'Laporan Brand',
+      'spvkol_laporan_campaign.html': 'Laporan Campaign',
+      'spvkol_laporan_kreator.html': 'Laporan Kreator',
       'spvkol_Ads_Account.html': 'Ads Account',
       'spvkol_Kategori_Produk.html': 'Kategori Produk',
       'spvkol_Leads_Kreator.html': 'Leads Kreator',
@@ -2008,7 +2139,7 @@
 
         <!-- Chat / Message Icon & Dropdown -->
         <div class="topbar-chat-dropdown-wrap" style="position: relative;">
-          <button id="chatMenuButton" class="hirezy-icon-btn" type="button" aria-label="Pesan / Chat" title="Pesan" aria-expanded="false">
+          <button id="chatMenuButton" class="hirezy-icon-btn" type="button" aria-label="Pesan / Chat" title="Pesan" aria-expanded="false" onclick="window.__toggleHirezyChatDropdown(event)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px; stroke: #64748b;">
               <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
             </svg>
@@ -2058,7 +2189,7 @@
 
         <!-- Notification Bell Icon & Dropdown -->
         <div class="topbar-notif-dropdown-wrap" style="position: relative;">
-          <button id="notifMenuButton" class="hirezy-icon-btn" type="button" aria-label="Notifikasi" title="Notifikasi" aria-expanded="false">
+          <button id="notifMenuButton" class="hirezy-icon-btn" type="button" aria-label="Notifikasi" title="Notifikasi" aria-expanded="false" onclick="window.__toggleHirezyNotifDropdown(event)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px; stroke: #64748b;">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
@@ -2340,7 +2471,42 @@
       'accounting_jenis_transaksi.html': 'Jenis Transaksi',
       'accounting_customer_project.html': 'Customer | Project',
       'accounting_data_karyawan.html': 'Data Karyawan',
-      'accounting_tagihan_berkala.html': 'Tagihan Berkala'
+      'accounting_tagihan_berkala.html': 'Tagihan Berkala',
+      'seller_dashboard.html': 'Dashboard',
+      'seller_laporan_detail.html': 'Laporan Detail',
+      'seller_rekap_order.html': 'Rekap Order',
+      'markom_dashboard.html': 'Dashboard',
+      'markom_kalender.html': 'Kalender',
+      'markom_kehadiran.html': 'Kehadiran',
+      'markom_presensi_istirahat.html': 'Absensi Istirahat',
+      'markom_presensi_lembur.html': 'Absensi Lembur',
+      'markom_operasional_dashboard.html': 'Dashboard Operasional',
+      'markom_rekap_tahunan.html': 'Rekap Tahunan',
+      'markom_crm_kreator.html': 'CRM Kreator',
+      'markom_deal_closing.html': 'Deal & Closing',
+      'markom_invoice_penjualan.html': 'Invoice Penjualan',
+      'markom_crm_seller.html': 'CRM Seller',
+      'markom_crm_public_relations.html': 'CRM Public Relations',
+      'markom_folder.html': 'My Folders',
+      'markom_rrk.html': 'RRK',
+      'markom_Milestone.html': 'Milestone',
+      'markom_tugas.html': 'Tugas',
+      'markom_project.html': 'Projects',
+      'markom_laporan.html': 'Laporan',
+      'markom_pengaduan.html': 'Pengaduan',
+      'brand_dashboard.html': 'Dashboard Brand',
+      'brand_creator.html': 'Creator',
+      'brand_kerja_sama.html': 'Data Kerja Sama',
+      'brand_sampel.html': 'Data Sampel',
+      'brand_live_schedule.html': 'Live Schedule',
+      'brand_report_live_vt.html': 'Report Live dan VT',
+      'brand_gmv.html': 'GMV',
+      'mitra_dashboard.html': 'Dashboard Mitra',
+      'mitra_affiliator.html': 'Affiliator',
+      'mitra_campaign.html': 'Campaign',
+      'mitra_performa_kreator_brand.html': 'Performa Kreator',
+      'mitra_laporan.html': 'Laporan',
+      'mitra_brand.html': 'Brand'
     };
 
     const accountingPageTitle = accountingTitles[currentFile] || (document.title ? document.title.split('|')[0].trim() : 'Dashboard');
@@ -2367,19 +2533,107 @@
           <input id="menuSearch" class="hirezy-search-input" type="search" placeholder="Cari menu atau fitur..." />
         </div>
 
-        <button class="hirezy-icon-btn" type="button" aria-label="Pesan / Chat" title="Pesan">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-          </svg>
-        </button>
+        <!-- Chat / Message Icon & Dropdown -->
+        <div class="topbar-chat-dropdown-wrap" style="position: relative;">
+          <button id="chatMenuButton" class="hirezy-icon-btn" type="button" aria-label="Pesan / Chat" title="Pesan" aria-expanded="false" onclick="window.__toggleHirezyChatDropdown(event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px; stroke: #64748b;">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+          </button>
+          <div id="chatMenuDropdown" class="user-menu-dropdown" style="width: 320px; padding: 0; border-radius: 12px; overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #f1f5f9; background: #ffffff;">
+              <div style="font-size: 14px; font-weight: 700; color: #0f172a; font-family: 'Outfit', sans-serif;">Pesan & Diskusi</div>
+              <span style="font-size: 11px; font-weight: 600; color: #0284c7; background: #e0f2fe; padding: 2px 8px; border-radius: 12px;">3 Baru</span>
+            </div>
+            <div style="max-height: 280px; overflow-y: auto; padding: 6px 0;">
+              <div class="hirezy-dropdown-msg-item" style="display: flex; gap: 10px; padding: 10px 16px; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+                <img src="${rootPrefix}media/avatar.png" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0;" />
+                <div style="flex: 1; min-width: 0;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                    <span style="font-size: 12.5px; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Aura Cantika</span>
+                    <span style="font-size: 10px; color: #94a3b8;">10m lalu</span>
+                  </div>
+                  <p style="font-size: 11.5px; color: #64748b; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3;">Halo kak, konten draft video campaign sudah siap di-review yaa...</p>
+                </div>
+              </div>
+              <div class="hirezy-dropdown-msg-item" style="display: flex; gap: 10px; padding: 10px 16px; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+                <div style="width: 34px; height: 34px; border-radius: 50%; background: #dcfce7; color: #16a34a; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">DP</div>
+                <div style="flex: 1; min-width: 0;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                    <span style="font-size: 12.5px; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Dinda Pratama</span>
+                    <span style="font-size: 10px; color: #94a3b8;">35m lalu</span>
+                  </div>
+                  <p style="font-size: 11.5px; color: #64748b; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3;">Brand Bisa Hijab request penambahan slot live malam ini.</p>
+                </div>
+              </div>
+              <div class="hirezy-dropdown-msg-item" style="display: flex; gap: 10px; padding: 10px 16px; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+                <div style="width: 34px; height: 34px; border-radius: 50%; background: #fef3c7; color: #d97706; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">FS</div>
+                <div style="flex: 1; min-width: 0;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                    <span style="font-size: 12.5px; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Fauzan Syahrul</span>
+                    <span style="font-size: 10px; color: #94a3b8;">2j lalu</span>
+                  </div>
+                  <p style="font-size: 11.5px; color: #64748b; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3;">Data rekap tracking sampel sudah selesai diinput kak.</p>
+                </div>
+              </div>
+            </div>
+            <div style="padding: 10px 16px; border-top: 1px solid #f1f5f9; background: #fafafa; text-align: center;">
+              <span style="font-size: 12px; font-weight: 600; color: #0284c7; cursor: pointer;">Buka Semua Pesan</span>
+            </div>
+          </div>
+        </div>
 
-        <button class="hirezy-icon-btn" type="button" aria-label="Notifikasi" title="Notifikasi">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-          </svg>
-          <span class="hirezy-notif-dot"></span>
-        </button>
+        <!-- Notification Bell Icon & Dropdown -->
+        <div class="topbar-notif-dropdown-wrap" style="position: relative;">
+          <button id="notifMenuButton" class="hirezy-icon-btn" type="button" aria-label="Notifikasi" title="Notifikasi" aria-expanded="false" onclick="window.__toggleHirezyNotifDropdown(event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px; stroke: #64748b;">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="hirezy-notif-dot"></span>
+          </button>
+          <div id="notifMenuDropdown" class="user-menu-dropdown" style="width: 330px; padding: 0; border-radius: 12px; overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #f1f5f9; background: #ffffff;">
+              <div style="font-size: 14px; font-weight: 700; color: #0f172a; font-family: 'Outfit', sans-serif;">Pemberitahuan</div>
+              <span style="font-size: 11px; font-weight: 600; color: #16a34a; background: #dcfce7; padding: 2px 8px; border-radius: 12px;">Aktif</span>
+            </div>
+            <div style="max-height: 280px; overflow-y: auto; padding: 6px 0;">
+              <div class="hirezy-dropdown-notif-item" style="display: flex; gap: 12px; padding: 10px 16px; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+                <div style="width: 32px; height: 32px; border-radius: 8px; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <div style="flex: 1; min-width: 0;">
+                  <div style="font-size: 12.5px; font-weight: 600; color: #1e293b; margin-bottom: 2px;">Presensi Masuk Berhasil</div>
+                  <p style="font-size: 11.5px; color: #64748b; margin: 0; line-height: 1.3;">Absensi kehadiran hari ini tercatat pukul 08:45 WIB (Tepat Waktu).</p>
+                  <span style="font-size: 10px; color: #94a3b8; display: inline-block; margin-top: 3px;">Hari ini &bull; 08:45</span>
+                </div>
+              </div>
+              <div class="hirezy-dropdown-notif-item" style="display: flex; gap: 12px; padding: 10px 16px; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+                <div style="width: 32px; height: 32px; border-radius: 8px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                </div>
+                <div style="flex: 1; min-width: 0;">
+                  <div style="font-size: 12.5px; font-weight: 600; color: #1e293b; margin-bottom: 2px;">Campaign Baru Aktif</div>
+                  <p style="font-size: 11.5px; color: #64748b; margin: 0; line-height: 1.3;">Campaign 'PayDay Bisa Hijab' telah masuk ke tahap Running.</p>
+                  <span style="font-size: 10px; color: #94a3b8; display: inline-block; margin-top: 3px;">Kemarin &bull; 14:20</span>
+                </div>
+              </div>
+              <div class="hirezy-dropdown-notif-item" style="display: flex; gap: 12px; padding: 10px 16px; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+                <div style="width: 32px; height: 32px; border-radius: 8px; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+                </div>
+                <div style="flex: 1; min-width: 0;">
+                  <div style="font-size: 12.5px; font-weight: 600; color: #1e293b; margin-bottom: 2px;">Pengajuan Lembur Disetujui</div>
+                  <p style="font-size: 11.5px; color: #64748b; margin: 0; line-height: 1.3;">Pengajuan lembur tanggal 21 Mei telah disetujui (2 Jam).</p>
+                  <span style="font-size: 10px; color: #94a3b8; display: inline-block; margin-top: 3px;">2 hari lalu</span>
+                </div>
+              </div>
+            </div>
+            <div style="padding: 10px 16px; border-top: 1px solid #f1f5f9; background: #fafafa; text-align: center;">
+              <span style="font-size: 12px; font-weight: 600; color: #0284c7; cursor: pointer;">Tandai Semua Telah Dibaca</span>
+            </div>
+          </div>
+        </div>
 
         <div class="topbar-user-dropdown-wrap">
           <button id="userMenuButton" class="hirezy-user-pill" type="button" aria-label="Menu Pengguna" aria-expanded="false" title="Menu Pengguna" onclick="window.__toggleHirezyUserDropdown(event)">
@@ -2554,6 +2808,43 @@
     }
   };
 
+  window.__toggleHirezyChatDropdown = function (event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    const chatDrop = document.getElementById('chatMenuDropdown');
+    const chatBtn = document.getElementById('chatMenuButton');
+    const notifDrop = document.getElementById('notifMenuDropdown');
+    if (!chatDrop) return;
+    const isOpen = chatDrop.classList.toggle('is-open');
+    chatDrop.classList.toggle('show', isOpen);
+    chatDrop.style.display = isOpen ? 'block' : 'none';
+    if (chatBtn) chatBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (notifDrop) {
+      notifDrop.classList.remove('is-open', 'show');
+      notifDrop.style.display = 'none';
+      document.getElementById('notifMenuButton')?.setAttribute('aria-expanded', 'false');
+    }
+    window.__toggleHirezyUserDropdown(null, false);
+  };
+
+  window.__toggleHirezyNotifDropdown = function (event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    const notifDrop = document.getElementById('notifMenuDropdown');
+    const notifBtn = document.getElementById('notifMenuButton');
+    const chatDrop = document.getElementById('chatMenuDropdown');
+    if (!notifDrop) return;
+    renderSpvNotifications();
+    const isOpen = notifDrop.classList.toggle('is-open');
+    notifDrop.classList.toggle('show', isOpen);
+    notifDrop.style.display = isOpen ? 'block' : 'none';
+    if (notifBtn) notifBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (chatDrop) {
+      chatDrop.classList.remove('is-open', 'show');
+      chatDrop.style.display = 'none';
+      document.getElementById('chatMenuButton')?.setAttribute('aria-expanded', 'false');
+    }
+    window.__toggleHirezyUserDropdown(null, false);
+  };
+
   document.addEventListener('click', function (e) {
     const chatBtn = e.target.closest('#chatMenuButton');
     const notifBtn = e.target.closest('#notifMenuButton');
@@ -2603,11 +2894,13 @@
     // Close all dropdowns if clicking outside
     if (!e.target.closest('#chatMenuDropdown') && !e.target.closest('#chatMenuButton') && chatDrop) {
       chatDrop.classList.remove('is-open', 'show');
+      chatDrop.style.display = '';
       chatDrop.closest('.topbar-user-dropdown-wrap, .topbar-dropdown-wrap')?.classList.remove('is-open');
       document.getElementById('chatMenuButton')?.setAttribute('aria-expanded', 'false');
     }
     if (!e.target.closest('#notifMenuDropdown') && !e.target.closest('#notifMenuButton') && notifDrop) {
       notifDrop.classList.remove('is-open', 'show');
+      notifDrop.style.display = '';
       notifDrop.closest('.topbar-user-dropdown-wrap, .topbar-dropdown-wrap')?.classList.remove('is-open');
       document.getElementById('notifMenuButton')?.setAttribute('aria-expanded', 'false');
     }
@@ -2907,6 +3200,9 @@
                 </div>
               </td>
             `;
+            Array.from(tbody.children).forEach(function (r) {
+              if (!r.classList.contains('app-empty-table-row')) r.remove();
+            });
             if (!emptyRow) {
               emptyRow = document.createElement('tr');
               emptyRow.className = 'app-empty-table-row db-empty-row';
@@ -3108,7 +3404,7 @@
     initAppEmptyStateSupervisor();
   }
 
-    /* ===== GLOBAL ACCOUNTING MASTER DIVISI SYNCHRONIZER ===== */
+  /* ===== GLOBAL ACCOUNTING MASTER DIVISI SYNCHRONIZER ===== */
   const ACCOUNTING_DIVISI_STORAGE_KEY = 'accounting_master_divisi_v1';
   const DEFAULT_ACCOUNTING_DIVISI_DATA = [
     { id: 'div-1', nama: 'Accounting', subPerusahaan: 'MCN' },
@@ -3268,7 +3564,7 @@
     }
   });
 
-  
+
   // Global Style: Hapus UI radio button / lingkaran di semua custom dropdown (Permintaan User)
   (function initUniversalCleanDropdownStyles() {
     if (document.getElementById('bisa-clean-dropdown-styles')) return;
@@ -3343,10 +3639,10 @@
 
       const optionalRegex = /\b(opsional|optional)\b/i;
       return optionalRegex.test(placeholder) ||
-             optionalRegex.test(ariaLabel) ||
-             optionalRegex.test(title) ||
-             optionalRegex.test(labelText) ||
-             el.hasAttribute('data-optional');
+        optionalRegex.test(ariaLabel) ||
+        optionalRegex.test(title) ||
+        optionalRegex.test(labelText) ||
+        el.hasAttribute('data-optional');
     }
 
     function isFieldVisible(el) {
@@ -3521,7 +3817,7 @@
           if (changed) {
             localStorage.setItem(key, JSON.stringify(parsed));
           }
-        } catch (e) {}
+        } catch (e) { }
       });
     }
 
@@ -3587,7 +3883,7 @@
           try {
             inp.dispatchEvent(new Event('input', { bubbles: true }));
             inp.dispatchEvent(new Event('change', { bubbles: true }));
-          } catch (e) {}
+          } catch (e) { }
         }
       });
 
@@ -3678,35 +3974,35 @@
           return '<div style="background: #ffffff; border: 1px solid #fee2e2; border-left: 3.5px solid #ef4444; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); box-sizing: border-box; min-width: 0;">' +
             '<span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #fee2e2; color: #ef4444; font-size: 11px; font-weight: 800; flex-shrink: 0;">' + (idx + 1) + '</span>' +
             '<span style="font-family: \'Outfit\', sans-serif; font-size: 13px; font-weight: 600; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;" title="' + escapeHtml(lbl) + '">' + escapeHtml(lbl) + '</span>' +
-          '</div>';
+            '</div>';
         }).join('');
 
         htmlMessage = '<div style="font-family: \'Outfit\', sans-serif; text-align: left; margin: 4px 0 0 0;">' +
           '<p style="font-size: 13.5px; color: #64748b; margin: 0 0 14px 0; text-align: center; line-height: 1.5;">' +
-            'Terdapat <b style="color: #0076C5;">' + count + ' kolom wajib</b> yang masih kosong.<br/>Silakan lengkapi kolom berikut sebelum menyimpan:' +
+          'Terdapat <b style="color: #0076C5;">' + count + ' kolom wajib</b> yang masih kosong.<br/>Silakan lengkapi kolom berikut sebelum menyimpan:' +
           '</p>' +
           '<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">' +
-            '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #e2e8f0;">' +
-              '<span style="font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px;">' +
-                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-                  '<circle cx="12" cy="12" r="10"></circle>' +
-                  '<line x1="12" y1="8" x2="12" y2="12"></line>' +
-                  '<line x1="12" y1="16" x2="12.01" y2="16"></line>' +
-                '</svg>' +
-                'Kolom Belum Terisi' +
-              '</span>' +
-              '<span style="background: #fee2e2; color: #b91c1c; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px;">' +
-                count + ' Wajib Diisi' +
-              '</span>' +
-            '</div>' +
-            '<div style="display: grid; grid-template-columns: ' + gridCols + '; gap: 8px; max-height: 190px; overflow-y: auto; padding-right: 2px;">' +
-              cardsHtml +
-            '</div>' +
+          '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #e2e8f0;">' +
+          '<span style="font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px;">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+          '<circle cx="12" cy="12" r="10"></circle>' +
+          '<line x1="12" y1="8" x2="12" y2="12"></line>' +
+          '<line x1="12" y1="16" x2="12.01" y2="16"></line>' +
+          '</svg>' +
+          'Kolom Belum Terisi' +
+          '</span>' +
+          '<span style="background: #fee2e2; color: #b91c1c; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px;">' +
+          count + ' Wajib Diisi' +
+          '</span>' +
+          '</div>' +
+          '<div style="display: grid; grid-template-columns: ' + gridCols + '; gap: 8px; max-height: 190px; overflow-y: auto; padding-right: 2px;">' +
+          cardsHtml +
+          '</div>' +
           '</div>' +
           '<p style="margin: 12px 0 0 0; font-size: 12px; color: #94a3b8; text-align: center; font-style: italic;">' +
-            'Klik tombol di bawah untuk langsung menuju kolom yang perlu diisi' +
+          'Klik tombol di bawah untuk langsung menuju kolom yang perlu diisi' +
           '</p>' +
-        '</div>';
+          '</div>';
       }
 
       function onAlertClosed() {
@@ -3719,7 +4015,7 @@
             if (typeof result.firstEmpty.scrollIntoView === 'function') {
               result.firstEmpty.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
-          } catch (errFocus) {}
+          } catch (errFocus) { }
         }
       }
 
@@ -3772,15 +4068,15 @@
       const cls = (btn.className || '').toLowerCase();
 
       const isSaveBtn = type === 'submit' ||
-                        cls.includes('simpan') ||
-                        cls.includes('btn-save') ||
-                        cls.includes('btn-submit') ||
-                        txt === 'simpan' ||
-                        txt === 'submit' ||
-                        txt.startsWith('simpan ') ||
-                        txt.startsWith('submit ') ||
-                        txt === 'tambah data' ||
-                        txt === 'simpan data';
+        cls.includes('simpan') ||
+        cls.includes('btn-save') ||
+        cls.includes('btn-submit') ||
+        txt === 'simpan' ||
+        txt === 'submit' ||
+        txt.startsWith('simpan ') ||
+        txt.startsWith('submit ') ||
+        txt === 'tambah data' ||
+        txt === 'simpan data';
 
       if (!isSaveBtn) return;
 
@@ -3840,10 +4136,10 @@
 
     const CALENDAR_ICON_SVG =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-        '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>' +
-        '<line x1="16" y1="2" x2="16" y2="6"></line>' +
-        '<line x1="8" y1="2" x2="8" y2="6"></line>' +
-        '<line x1="3" y1="10" x2="21" y2="10"></line>' +
+      '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>' +
+      '<line x1="16" y1="2" x2="16" y2="6"></line>' +
+      '<line x1="8" y1="2" x2="8" y2="6"></line>' +
+      '<line x1="3" y1="10" x2="21" y2="10"></line>' +
       '</svg>';
 
     const nativeInputValueDesc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
@@ -4264,49 +4560,49 @@
         dpPopover.setAttribute('aria-modal', 'true');
         dpPopover.innerHTML =
           '<div class="bisa-dp-header">' +
-            '<div class="bisa-dp-title" id="bisaDpTitle">' +
-              '<span class="bisa-dp-month-text" id="bisaDpMonthText">Oktober</span>' +
-              '<button type="button" class="bisa-dp-year-btn" id="bisaDpYearBtn" title="Klik untuk memilih tahun">' +
-                '<span id="bisaDpYearText">2026</span>' +
-                '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
-              '</button>' +
-            '</div>' +
-            '<div class="bisa-dp-navs">' +
-              '<button type="button" class="bisa-dp-nav-btn" id="bisaDpPrev" aria-label="Bulan sebelumnya" title="Bulan sebelumnya">' +
-                '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>' +
-              '</button>' +
-              '<button type="button" class="bisa-dp-nav-btn" id="bisaDpNext" aria-label="Bulan berikutnya" title="Bulan berikutnya">' +
-                '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>' +
-              '</button>' +
-            '</div>' +
+          '<div class="bisa-dp-title" id="bisaDpTitle">' +
+          '<span class="bisa-dp-month-text" id="bisaDpMonthText">Oktober</span>' +
+          '<button type="button" class="bisa-dp-year-btn" id="bisaDpYearBtn" title="Klik untuk memilih tahun">' +
+          '<span id="bisaDpYearText">2026</span>' +
+          '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+          '</button>' +
+          '</div>' +
+          '<div class="bisa-dp-navs">' +
+          '<button type="button" class="bisa-dp-nav-btn" id="bisaDpPrev" aria-label="Bulan sebelumnya" title="Bulan sebelumnya">' +
+          '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>' +
+          '</button>' +
+          '<button type="button" class="bisa-dp-nav-btn" id="bisaDpNext" aria-label="Bulan berikutnya" title="Bulan berikutnya">' +
+          '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>' +
+          '</button>' +
+          '</div>' +
           '</div>' +
           '<div class="bisa-dp-year-panel" id="bisaDpYearPanel">' +
-            '<div class="bisa-dp-year-panel-header">' +
-              '<button type="button" class="bisa-dp-nav-btn" id="bisaDpYearPrevRange" title="12 Tahun Sebelumnya">' +
-                '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>' +
-              '</button>' +
-              '<span class="bisa-dp-year-range-label" id="bisaDpYearRangeLabel">2022 - 2033</span>' +
-              '<button type="button" class="bisa-dp-nav-btn" id="bisaDpYearNextRange" title="12 Tahun Berikutnya">' +
-                '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>' +
-              '</button>' +
-            '</div>' +
-            '<div class="bisa-dp-year-grid" id="bisaDpYearGrid"></div>' +
+          '<div class="bisa-dp-year-panel-header">' +
+          '<button type="button" class="bisa-dp-nav-btn" id="bisaDpYearPrevRange" title="12 Tahun Sebelumnya">' +
+          '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>' +
+          '</button>' +
+          '<span class="bisa-dp-year-range-label" id="bisaDpYearRangeLabel">2022 - 2033</span>' +
+          '<button type="button" class="bisa-dp-nav-btn" id="bisaDpYearNextRange" title="12 Tahun Berikutnya">' +
+          '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>' +
+          '</button>' +
+          '</div>' +
+          '<div class="bisa-dp-year-grid" id="bisaDpYearGrid"></div>' +
           '</div>' +
           '<div id="bisaDpCalendarBody">' +
-            '<div class="bisa-dp-weekdays">' +
-              '<div class="bisa-dp-weekday">Min</div>' +
-              '<div class="bisa-dp-weekday">Sen</div>' +
-              '<div class="bisa-dp-weekday">Sel</div>' +
-              '<div class="bisa-dp-weekday">Rab</div>' +
-              '<div class="bisa-dp-weekday">Kam</div>' +
-              '<div class="bisa-dp-weekday">Jum</div>' +
-              '<div class="bisa-dp-weekday">Sab</div>' +
-            '</div>' +
-            '<div class="bisa-dp-grid" id="bisaDpGrid"></div>' +
+          '<div class="bisa-dp-weekdays">' +
+          '<div class="bisa-dp-weekday">Min</div>' +
+          '<div class="bisa-dp-weekday">Sen</div>' +
+          '<div class="bisa-dp-weekday">Sel</div>' +
+          '<div class="bisa-dp-weekday">Rab</div>' +
+          '<div class="bisa-dp-weekday">Kam</div>' +
+          '<div class="bisa-dp-weekday">Jum</div>' +
+          '<div class="bisa-dp-weekday">Sab</div>' +
+          '</div>' +
+          '<div class="bisa-dp-grid" id="bisaDpGrid"></div>' +
           '</div>' +
           '<div class="bisa-dp-footer">' +
-            '<button type="button" class="bisa-dp-action-btn bisa-dp-btn-clear" id="bisaDpClear">Clear</button>' +
-            '<button type="button" class="bisa-dp-action-btn bisa-dp-btn-today" id="bisaDpToday">Today</button>' +
+          '<button type="button" class="bisa-dp-action-btn bisa-dp-btn-clear" id="bisaDpClear">Clear</button>' +
+          '<button type="button" class="bisa-dp-action-btn bisa-dp-btn-today" id="bisaDpToday">Today</button>' +
           '</div>';
 
         dpTitle = document.getElementById('bisaDpTitle');
@@ -4629,7 +4925,7 @@
             }
           }
         });
-      } catch (e) {}
+      } catch (e) { }
 
       // Seamless value getter/setter: displays dd/mm/yyyy on screen while returning YYYY-MM-DD to ISO scripts
       try {
@@ -4648,7 +4944,7 @@
             applyDateToInput(inputEl, val);
           }
         });
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function upgradeDateInput(inputEl) {
@@ -4695,8 +4991,8 @@
       if (!wrap) {
         wrap = document.createElement('div');
         const isCompact = inputEl.classList.contains('dash-date-input') ||
-                          inputEl.classList.contains('lr-date-input') ||
-                          inputEl.classList.contains('ak-date-input');
+          inputEl.classList.contains('lr-date-input') ||
+          inputEl.classList.contains('ak-date-input');
         wrap.className = 'bisa-datepicker-wrap' + (isCompact ? ' is-compact' : '');
         inputEl.parentNode.insertBefore(wrap, inputEl);
         wrap.appendChild(inputEl);
